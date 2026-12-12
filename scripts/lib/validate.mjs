@@ -123,6 +123,9 @@ export function validate(data) {
   else if (main.category !== 'main') errors.push(`mermaid.json: mainWorkId の作品は category "main" にしてください`);
   if (works.filter((w) => w.category === 'main').length > 1) errors.push('works.json: category "main" の作品は1つだけにしてください');
   for (const k of ['logo', 'mainVisual', 'mainVisualSp', 'ogImage']) checkImage(`mermaid.json ${k}`, mermaid[k]);
+  if (mermaid.logoPositionSp != null && !/^\d+(\.\d+)?%$/.test(String(mermaid.logoPositionSp))) {
+    errors.push(`mermaid.json logoPositionSp: "33%" のように % で指定してください`);
+  }
   if (mermaid.tagColors != null) {
     for (const [tag, c] of Object.entries(mermaid.tagColors)) {
       if (!['rose', 'lavender', 'blue'].includes(c)) errors.push(`mermaid.json tagColors."${tag}": "${c}" は使えません（rose / lavender / blue のいずれか）`);

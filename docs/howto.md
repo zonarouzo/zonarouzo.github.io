@@ -106,6 +106,7 @@ HTMLを直接編集する必要はありません。
   - ロゴを差し替えるときは、原本を置き換えたうえで上記サイズを作り直す（透過を保つため PNG / WebP を使う）
 - 作者アイコン: `static/images/site/` に置き `site.json` の `about.icon`
 - 『人魚と姫』ロゴ・メインビジュアル: `static/images/mermaid/` に置き `mermaid.json` の `logo` / `mainVisual` / `mainVisualSp`（スマホ用）。表示位置は `mainVisualPosition` で調整（docs/image-specs.md）
+- スマホ版のロゴの縦位置: `data/mermaid.json` の `"logoPositionSp": "33%"` の数字を変える（小さくすると上へ、大きくすると下へ。ロゴの中心がメインビジュアルの高さの何%に来るか）
   - メインビジュアルは横長（16:9〜2:1程度、幅 2000px 前後）を推奨。
 
 ## OGP（SNS共有）の管理

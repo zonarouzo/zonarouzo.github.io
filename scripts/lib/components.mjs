@@ -350,7 +350,10 @@ export function seriesLogo(ctx, { eager = false } = {}) {
 export function visualPositionStyle(ctx) {
   const pos = ctx.data.mermaid.mainVisualPosition ?? {};
   const vars = { large: '--mv-pos', compact: '--mv-pos-compact', mobile: '--mv-pos-sp', home: '--mv-pos-home' };
-  const decl = Object.entries(vars).filter(([k]) => pos[k]).map(([k, v]) => `${v}: ${pos[k]}`).join('; ');
+  const decls = Object.entries(vars).filter(([k]) => pos[k]).map(([k, v]) => `${v}: ${pos[k]}`);
+  // スマホ用画像の上のロゴの縦位置（ロゴの中心が領域の高さの何%か）。mermaid.json の logoPositionSp
+  if (ctx.data.mermaid.logoPositionSp) decls.push(`--logo-y-sp: ${ctx.data.mermaid.logoPositionSp}`);
+  const decl = decls.join('; ');
   return decl ? ` style="${esc(decl)}"` : '';
 }
 

@@ -120,6 +120,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `mainWorkId` | 本編作品のID |
 | `logo` / `logoAlt` | シリーズ専用タイトルロゴ（null の間は文字表示） |
 | `mainVisual` / `mainVisualAlt` | メインビジュアル（null の間は水のグラデーション） |
+| `logoPositionSp` | 任意。スマホ用メインビジュアルの上のロゴの縦位置。ロゴの中心がメインビジュアルの高さの何%に来るかを `"33%"` のように指定（小さいほど上。未設定なら 44%） |
 | `tagColors` | 任意。本編ページのタグの色。`{ "百合": "rose", "王道ファンタジー": "lavender" }` のように、タグ名に `rose` / `lavender` / `blue` のいずれかを指定。未指定のタグは共通色、長さ・連載状況は常に `blue` |
 | `mainVisualSp` | 任意。スマートフォン用メインビジュアル（本編ページで画面幅640px以下のときに表示。未設定ならPC用を使用） |
 | `mainVisualPosition` | 任意。メインビジュアルの表示位置。`large`（本編PC）・`compact`（コンパクトヘッダー）・`mobile`（本編スマホ）・`home`（トップの紹介枠）に `"50% 22%"` のような「横% 縦%」を指定。詳細は docs/image-specs.md |
