@@ -30,6 +30,8 @@ export function loadData() {
   let siteUrl = process.env.SITE_URL || site.siteUrl || 'http://localhost:8000/';
   if (!siteUrl.endsWith('/')) siteUrl += '/';
   site.siteUrl = siteUrl;
+  // 作者名は site.json の author.name で一元管理（各ページでは site.authorName として参照）
+  site.authorName = site.author?.name ?? site.authorName;
 
   const workMap = new Map();
   for (const w of works) if (w && w.id && !workMap.has(w.id)) workMap.set(w.id, w);

@@ -5,6 +5,7 @@
     "test-other-01",
     "test-spinoff-04"
   ],
+  "homePickups": [],
   "spinoffGroups": [
     {
       "id": "test-group-a",

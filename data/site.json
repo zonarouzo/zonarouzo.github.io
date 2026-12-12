@@ -1,9 +1,10 @@
 {
   "siteName": "ZOvel",
   "siteUrl": "https://zonarouzo.github.io/",
-  "authorName": "ぞ",
   "description": "作家「ぞ」の小説作品を紹介するサイトです。各作品は小説投稿サイトでお読みいただけます。",
   "intro": "ZOvel（ZO＋Novel）は、作家「ぞ」の小説作品を紹介するサイトです。\n作品本文は各小説投稿サイトで公開しています。気になる作品があれば、ぜひ投稿サイトでお読みください。",
+  "nameOrigin": "ZO（ぞ）＋ Novel",
+  "catchcopy": "物語の数だけ、幸せのかたちがある",
   "logo": "images/site/logo.webp",
   "headerLogo": "images/site/logo-header.webp",
   "logoAlt": "ZOvel",
@@ -34,10 +35,30 @@
       "icon": "https://kakuyomu.jp/images/brand/favicons/app-256.png"
     }
   ],
-  "about": {
+  "author": {
+    "name": "ぞ",
     "icon": null,
+    "intro": "ハッピーエンド百合作家「ぞ」の作品紹介サイトです。",
     "bio": "【テスト用プロフィール】ここに作者の自己紹介文が入ります。正式な文章は後日差し替えます。",
+    "style": null,
     "x": null,
-    "authorPages": {}
+    "accounts": [
+      {
+        "platform": "caita",
+        "url": "https://caita.ai/profile/zozozo"
+      },
+      {
+        "platform": "narou",
+        "url": "https://mypage.syosetu.com/1765442/"
+      },
+      {
+        "platform": "genseki",
+        "url": null
+      },
+      {
+        "platform": "kakuyomu",
+        "url": "https://kakuyomu.jp/users/zozozozo"
+      }
+    ]
   }
 }

@@ -61,6 +61,27 @@ HTMLを直接編集する必要はありません。
 - 作者の指示なく、タグの追加・削除・表記変更、既存タグの分類変更、新しいカテゴリの追加をしない。
 - 作品一覧のカードに出すタグを選びたいときは、作品の `listTags` に表示したいタグを並べる（省略時は先頭から最大5個）。
 
+## 作者プロフィール・アカウントの変更
+
+作者情報は `data/site.json` の `author` だけで管理し、トップページと About の両方に反映される。
+
+- 紹介文・詳細プロフィール・作風: `author.intro` / `author.bio` / `author.style`。**作者から提供された文章だけを使い、創作・変更しない。**
+- X: `author.x` にプロフィールURL。
+- 投稿サイトの作者ページ: `author.accounts` の `url` に登録（URLが null のサイトは表示されない）。表示順は配列の順（作者が指定）。
+  ```json
+  { "platform": "genseki", "url": "https://..." }
+  ```
+- 新しい投稿サイトの場合は、先に `platforms` にサイトを追加し、`accounts` に並べたい位置で追加する。
+- URLは推測しない。作者から提供されたもの、または作品掲載ページの作者リンクで確認できたものだけを登録する。
+
+## トップページ「その他の小説」の作品の指定
+
+- `data/layout.json` の `homePickups` に作品IDを表示したい順に並べる（3〜4作品が目安）。
+  ```json
+  "homePickups": ["work-a", "work-b", "work-c"]
+  ```
+- 作者が指定した作品だけを表示し、自動では選ばない。空 `[]` の場合は案内文と一覧ページへのボタンのみ。
+
 ## 投稿サイトへのリンク追加
 
 - 作品の `links` に投稿サイトIDをキーとして追加する（`caita` / `narou` / `genseki` / `kakuyomu`）。
@@ -70,7 +91,7 @@ HTMLを直接編集する必要はありません。
   { "url": "https://...", "label": "第3章 ○○", "image": "images/cards/mermaid-ch3.jpg" }
   ```
 - **新しい投稿サイトを追加**する場合は `data/site.json` の `platforms` に `{ "id": "newsite", "name": "サイト名", "display": "button" }` を追加する（配列順が表示順）。
-- 作者ページへのリンクは `site.json` の `about.authorPages` に同じ形式で登録する。
+- 作者ページへのリンクは `site.json` の `author.accounts` に登録する（下記「作者プロフィール・アカウントの変更」）。
 - R18サイト（ムーンライトノベルズ等）へのリンクは登録不可（検証でエラーになる）。
 
 ## 表紙画像の追加・変更
@@ -112,7 +133,7 @@ HTMLを直接編集する必要はありません。
   - 横長ロゴ → `static/images/site/logo.webp`（幅1400px、トップページ用）、`logo-header.webp`（幅480px、ヘッダー用）。`site.json` の `logo` / `headerLogo` で指定
   - 正方形ロゴ → `static/favicon.png`（48px）、`static/images/site/icon-192.png`（192px）、`static/apple-touch-icon.png`（180px・白背景）、`static/images/site/logo-square.png`（512px）
   - ロゴを差し替えるときは、原本を置き換えたうえで上記サイズを作り直す（透過を保つため PNG / WebP を使う）
-- 作者アイコン: `static/images/site/` に置き `site.json` の `about.icon`
+- 作者アイコン: 正方形の画像を `static/images/site/author-icon.webp` などに置き、`site.json` の `author.icon` にパスを指定（円形に切り抜いて表示）
 - 『人魚と姫』ロゴ・メインビジュアル: `static/images/mermaid/` に置き `mermaid.json` の `logo` / `mainVisual` / `mainVisualSp`（スマホ用）。表示位置は `mainVisualPosition` で調整（docs/image-specs.md）
 - スマホ版のロゴの縦位置: `data/mermaid.json` の `"logoPositionSp": "33%"` の数字を変える（小さくすると上へ、大きくすると下へ。ロゴの中心がメインビジュアルの高さの何%に来るか）
   - メインビジュアルは横長（16:9〜2:1程度、幅 2000px 前後）を推奨。

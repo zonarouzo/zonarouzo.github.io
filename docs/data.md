@@ -87,7 +87,8 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 }
 ```
 
-- `featured`: トップページのおすすめ作品（この順で表示）。本編 `mermaid-main` も指定可能。
+- `homePickups`: トップページ「その他の小説」に表紙付きで載せる作品（この順で表示。3〜4作品が目安）。**作者が指定した作品のみ**表示し、公開日・人気・ランダムなどで自動選出しない。空の場合は案内文と一覧ページへのボタンだけを表示。原則「その他の小説」（category: other）の作品を指定する（それ以外は警告）。
+- `featured`: おすすめ作品（この順で表示）。**現在トップページでは使用していません**（今後使う可能性があるため残しています）。
 - `spinoffGroups` / `otherNovelGroups`: グループの配列（この順で表示）。
   - `id`（必須）: ページ内リンク用ID（半角英小文字・数字・ハイフン）。全グループで一意。
   - `title`（任意）: グループ名。**省略すると見出しなし**の単純な一覧になり、目次にも出ません。
@@ -99,19 +100,50 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 
 | 項目 | 内容 |
 |---|---|
-| `siteName` / `authorName` | サイト名 / 作者名 |
+| `siteName` | サイト名（ページタイトル・OGPなど） |
 | `siteUrl` | 公開URL（ローカルビルド時のOGP用。Actions では実際の公開URLで上書き） |
 | `description` | サイトの説明（OGP/検索用の既定値） |
-| `intro` | トップ・Aboutのサイト紹介文 |
-| `logo` / `logoAlt` | サイトロゴ画像（トップページに大きく表示。null の間は文字ロゴ） |
+| `intro` | サイトについての説明（About の「ZOvelについて」） |
+| `nameOrigin` | サイト名の由来（About。例「ZO（ぞ）＋ Novel」） |
+| `catchcopy` | サイトのキャッチコピー（About。「物語の数だけ、幸せのかたちがある」） |
+| `logo` / `logoAlt` | サイトロゴ画像（About の「ZOvelについて」に大きく表示） |
 | `headerLogo` | ヘッダー用の小さいロゴ画像（省略時は `logo`） |
 | `ogImage` | 共通OGP画像 |
 | `xAccount` | X のアカウント名（`@xxx`。設定すると `twitter:site` を出力） |
 | `platforms` | 投稿サイトの定義。配列順が表示順。`display: "card"` はリンクカード、`"button"` は控えめなボタン。`icon` にサイトのfaviconのURL（またはサイト内の画像パス）を指定するとリンクの横に表示 |
-| `about.icon` | 作者アイコン画像 |
-| `about.bio` | 自己紹介文 |
-| `about.x` | X プロフィールURL |
-| `about.authorPages` | 投稿サイトの作者ページ。形式は作品の `links` と同じ（例: `{"caita": [{"url": "..."}]}`） |
+| `author` | 作者プロフィール（下記）。トップページと About で共通 |
+
+### author — 作者プロフィール（トップページ・About で共通）
+
+```json
+"author": {
+  "name": "ぞ",
+  "icon": null,
+  "intro": "ハッピーエンド百合作家「ぞ」の作品紹介サイトです。",
+  "bio": "詳細プロフィール",
+  "style": null,
+  "x": null,
+  "accounts": [
+    { "platform": "caita", "url": "https://caita.ai/profile/..." },
+    { "platform": "narou", "url": "https://mypage.syosetu.com/.../" },
+    { "platform": "genseki", "url": null },
+    { "platform": "kakuyomu", "url": "https://kakuyomu.jp/users/..." }
+  ]
+}
+```
+
+| 項目 | 内容 |
+|---|---|
+| `name` | 作者名（必須。ヘッダー・フッター・各ページで使用） |
+| `icon` | 作者アイコン画像（`static/images/site/` に置いたパス、または外部URL）。null の間は名前の頭文字の丸い仮アイコン |
+| `intro` | 短い紹介文（トップページのプロフィール。トップページの description / OGP 説明文にも使用） |
+| `bio` | 詳細プロフィール（About） |
+| `style` | 作風についての紹介（About。任意） |
+| `x` | X のプロフィールURL（任意。登録するとトップのプロフィール付近と About に控えめに表示） |
+| `accounts` | 小説投稿サイトの作者ページ。**配列順が表示順**（作者が指定）。`platform` は `platforms` の `id`。`url` が null・空のサイトは表示しない |
+
+- 投稿サイトの名前・アイコンは `platforms` の定義を使います（作品リンクと共通）。
+- アカウントURLは、作者から提供されたもの、または作品の掲載ページにある作者リンクで確認できたものだけを登録します。推測したURLは登録しません。
 
 ## data/mermaid.json — 『人魚と姫』シリーズページ
 
@@ -125,6 +157,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `mainVisualSp` | 任意。スマートフォン用メインビジュアル（本編ページで画面幅640px以下のときに表示。未設定ならPC用を使用） |
 | `mainVisualPosition` | 任意。メインビジュアルの表示位置。`large`（本編PC）・`compact`（コンパクトヘッダー）・`mobile`（本編スマホ）・`home`（トップの紹介枠）に `"50% 22%"` のような「横% 縦%」を指定。詳細は docs/image-specs.md |
 | `catchcopy` | キャッチコピー |
+| `homeTags` | トップページの紹介枠に表示するタグ（この順。共通のタグ配色を使用）。一行紹介文（`tagline`）はトップページの紹介枠には表示しない |
 | `description` | OGP/検索用の説明文 |
 | `ogImage` | シリーズページのOGP画像 |
 | `spinoffIntro` | スピンオフページの導入文 |
@@ -169,7 +202,8 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | 『人魚と姫』本編ページ | 全タグ（`tags` → `length` → `status`。目安8〜10個） |
 | 各作品の詳細ページ | 全タグ（同上） |
 | 作品一覧（スピンオフ・その他の小説・関連作品） | `listTags`（作者が指定）。省略時は全タグの先頭から最大5個 |
-| トップページのおすすめ作品 | 現在は表示しない（表紙・タイトルを優先）。表示する場合は最大3個 |
+| トップページ『人魚と姫』紹介枠 | `mermaid.json` の `homeTags`（現在3個） |
+| トップページ「その他の小説」 | 現在は表示しない（表紙・タイトルを優先）。表示する場合は最大3個 |
 
 ## 検証（`npm run validate` / `npm run build`）
 

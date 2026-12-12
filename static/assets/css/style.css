@@ -392,14 +392,71 @@ main.theme-mermaid .link-card:hover .link-card__title { color: var(--mm-blue); }
 
 /* ---------- top page ---------- */
 .page-home > section { width: min(100% - 2.5rem, var(--content-width)); margin-inline: auto; }
-.home-intro { text-align: center; padding: 2.5rem 0 2.5rem; }
-.home-logo { margin: 0; font-weight: 400; }
-.home-logo img { margin-inline: auto; width: min(100%, 640px); height: auto; }
-.home-logo__text { font-family: var(--font-logo); font-style: italic; font-size: clamp(3rem, 12vw, 4.75rem); letter-spacing: 0.02em; line-height: 1.1; }
-.home-intro__sub { margin: 0.25rem 0 1.25rem; color: var(--color-text-muted); font-size: 0.9rem; letter-spacing: 0.15em; }
-.home-intro__text { max-width: 36em; margin-inline: auto; font-size: 0.95rem; }
-.home-intro__text p { margin: 0 0 0.5em; }
-.home-section { margin-top: 3.5rem; }
+/* 作者プロフィール（トップページ冒頭。コンパクトにまとめ、スマホの初期表示で投稿サイトのリンクが見えるようにする） */
+.author-profile { text-align: center; padding: 2rem 0 0; }
+.author-icon { display: block; width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; object-fit: cover; }
+.author-icon--placeholder {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(150deg, var(--color-accent-soft), #e6d9c6); color: var(--color-accent-strong);
+  font-family: var(--font-heading); font-size: 1.9rem; font-weight: 600; line-height: 1;
+  border: 2px solid var(--color-surface); box-shadow: var(--shadow);
+}
+.author-profile__name { margin: 0.5rem 0 0; font-size: 1.6rem; letter-spacing: 0.08em; line-height: 1.3; }
+.author-profile__intro {
+  margin: 0.35rem 0 0; font-size: 0.95rem; color: var(--color-text);
+  /* 1文字だけの改行を避ける（折り返す場合は「」の前後など自然な位置で） */
+  text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
+}
+.author-profile__x { display: inline-block; margin-top: 0.35rem; font-size: 0.85rem; color: var(--color-text-muted); }
+
+/* 小説投稿サイトの作者ページへのリンク（トップページ・About 共通）。PC 4列、スマホ 2列 */
+.home-accounts { margin-top: 1.75rem; }
+.home-accounts__title {
+  margin: 0 0 0.75rem; text-align: center; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.15em; color: var(--color-text-muted);
+}
+.account-links { --account-gap: 0.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--account-gap); }
+.account-links > li { flex: 0 1 calc((100% - var(--account-gap) * 3) / 4); display: flex; min-width: 0; container-type: inline-size; }
+.account-card {
+  flex: 1; display: flex; align-items: center; gap: 0.6rem; min-width: 0; padding: 0.8rem 0.9rem;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
+  color: var(--color-text); text-decoration: none; box-shadow: var(--shadow);
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.account-card:hover { border-color: var(--color-accent); box-shadow: var(--shadow-hover); color: var(--color-text); }
+.account-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.account-card__icon { flex: none; display: flex; }
+.account-card__icon .platform-icon { width: 24px; height: 24px; border-radius: 5px; }
+.account-card__initial {
+  width: 24px; height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 0.8rem; font-weight: 600;
+}
+/* サイト名は途中で改行しない（収まらない場合だけ折り返す） */
+.account-card__name { flex: 1; min-width: 0; font-weight: 600; font-size: 0.92rem; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.account-card__ext { flex: none; display: inline-flex; color: var(--color-text-muted); }
+.account-card__ext .ext-svg { width: 16px; height: 16px; }
+.account-card:hover .account-card__ext { color: var(--color-accent-strong); }
+@media (max-width: 720px) {
+  .account-links { --account-gap: 0.6rem; }
+  .account-links > li { flex-basis: calc((100% - var(--account-gap)) / 2); }
+}
+/* カードの幅が狭いとき（スマホ・About の4列など）は、アイコンの下にサイト名を置き、外部リンクアイコンを右上に置く */
+@container (max-width: 230px) {
+  /* 外部リンクアイコンはアイコンの高さの右上にあるため、サイト名は横幅いっぱいまで使える */
+  .account-card { position: relative; flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0.75rem 0.5rem 0.65rem; text-align: center; }
+  .account-card__name { flex: none; font-size: 0.88rem; }
+  .account-card__ext { position: absolute; top: 0.45rem; right: 0.45rem; }
+  .account-card__ext .ext-svg { width: 14px; height: 14px; }
+}
+@media (max-width: 480px) {
+  .author-profile { padding-top: 1.5rem; }
+  .author-icon { width: 64px; height: 64px; }
+  .author-profile__name { font-size: 1.45rem; }
+  .author-profile__intro { font-size: 0.9rem; }
+  .home-accounts { margin-top: 1.25rem; }
+}
+
+.page-home .home-feature { margin-top: 2.5rem; }
+.home-section { margin-top: 3rem; }
 
 .home-feature {
   display: grid; grid-template-columns: 1.15fr 1fr; overflow: hidden; border-radius: calc(var(--radius) * 1.5);
@@ -412,13 +469,17 @@ main.theme-mermaid .link-card:hover .link-card__title { color: var(--mm-blue); }
 .home-feature__title { margin: 0.25rem 0 0.5rem; font-size: 1.9rem; color: var(--series-deep); }
 .home-feature__title .series-logo { max-height: 90px; width: auto; }
 .home-feature__catch { font-family: var(--font-heading); font-size: 1.05rem; margin: 0 0 0.5rem; }
-.home-feature__text { margin: 0; color: var(--color-text-muted); font-size: 0.9rem; }
+.home-feature__tags { margin: 0.25rem 0 0; }
 @media (max-width: 720px) {
   .home-feature { grid-template-columns: 1fr; }
   .home-feature__visual { min-height: 0; aspect-ratio: 16 / 9; }
   .home-feature__body { padding: 1.5rem 1.25rem 1.75rem; }
 }
-.home-other p { margin: 0; }
+.home-other__lead { margin: 0; text-align: center; }
+.home-other__more { justify-content: center; margin-top: 1.75rem; }
+/* トップページのピックアップ：作品数に合わせて列を作り、中央に寄せる（PC 3〜4列、スマホ 2列） */
+.gallery--pickup { grid-template-columns: repeat(auto-fit, minmax(170px, 220px)); justify-content: center; gap: 1.75rem 1.5rem; }
+@media (max-width: 480px) { .gallery--pickup { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.9rem; } }
 
 /* ---------- 『人魚と姫』series hero & sub nav ---------- */
 .series-hero { position: relative; overflow: hidden; color: var(--series-deep); }
@@ -544,9 +605,17 @@ main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
   display: flex; gap: 1.5rem; align-items: flex-start; padding: 1.5rem; border-radius: var(--radius);
   background: var(--color-surface); border: 1px solid var(--color-border);
 }
-.profile__icon { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; flex: none; }
+.profile .author-icon { width: 120px; height: 120px; margin: 0; flex: none; }
+.profile .author-icon--placeholder { font-size: 3rem; }
+.profile__x { margin: 0.75rem 0 0; font-size: 0.92rem; }
+.about-site__logo { width: min(100%, 520px); height: auto; margin: 0.5rem auto 0; }
+.about-site__logo-text { margin: 0; text-align: center; font-family: var(--font-logo); font-style: italic; font-size: clamp(2.5rem, 10vw, 3.5rem); line-height: 1.2; }
+.about-site__catch { margin: 0.25rem 0 1.25rem; text-align: center; font-family: var(--font-heading); letter-spacing: 0.12em; color: var(--color-accent-strong); }
+.about-site__origin { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 1rem; padding: 0.75rem 1rem; background: var(--color-accent-soft); border-radius: var(--radius-small); }
+.about-site__origin dt { font-weight: 600; color: var(--color-accent-strong); }
+.about-site__origin dd { margin: 0; }
 .profile__label { margin: 0; font-size: 0.78rem; color: var(--color-text-muted); letter-spacing: 0.15em; }
-.profile__name { margin: 0 0 0.75rem; font-size: 1.6rem; }
+.profile__name { margin: 0 0 0.75rem; font-size: 1.6rem; font-family: var(--font-heading); font-weight: 600; line-height: 1.4; }
 @media (max-width: 540px) { .profile { flex-direction: column; align-items: center; text-align: center; } }
 /* メインビジュアル未登録時はタイトル背景の帯を表示しない */
 .series-hero__visual--placeholder + .series-hero__caption { background: none; }

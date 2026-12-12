@@ -2,7 +2,7 @@
 import { workPath, workTagNames } from './data.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, heroCatch, seriesLogo, visualPositionStyle, img,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -10,18 +10,26 @@ const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).
 export function homePage(data) {
   const ctx = makeCtx(data, '');
   const { site, mermaid, layout: lay } = data;
-  const main = data.workMap.get(mermaid.mainWorkId);
-  const featured = resolveIds(data, lay.featured);
-  const logo = site.logo
-    ? `<img src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}" width="1400" height="467">`
-    : `<span class="home-logo__text">${esc(site.siteName)}</span>`;
+  const author = site.author ?? {};
+  // トップページ「その他の小説」のピックアップ：layout.json の homePickups（作者が指定した順。自動選出しない）
+  const pickups = resolveIds(data, lay.homePickups);
   const seriesLogoHtml = seriesLogo(ctx);
+  const xLink = author.x
+    ? `<a class="author-profile__x" href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a>`
+    : '';
+  const accounts = accountLinks(ctx);
 
-  const body = `<section class="home-intro">
-  <h1 class="home-logo">${logo}</h1>
-  <p class="home-intro__sub">作家「${esc(site.authorName)}」の小説作品紹介サイト</p>
-  <div class="home-intro__text">${paragraphs(site.intro)}</div>
+  const body = `<section class="author-profile" aria-labelledby="author-name">
+  ${authorIcon(ctx, { size: 72, eager: true })}
+  <h1 class="author-profile__name" id="author-name">${esc(site.authorName)}</h1>
+  ${when(author.intro, () => `<p class="author-profile__intro">${esc(author.intro)}</p>`)}
+  ${xLink}
 </section>
+
+${when(accounts, () => `<section class="home-accounts" aria-labelledby="accounts-title">
+  <h2 class="home-accounts__title" id="accounts-title">小説投稿サイト</h2>
+  ${accounts}
+</section>`)}
 
 <section class="home-feature theme-mermaid" aria-labelledby="home-feature-title">
   <div class="home-feature__visual${mermaid.mainVisual ? '' : ' series-hero__visual--placeholder'}"${visualPositionStyle(ctx)}>${when(mermaid.mainVisual, () => img(ctx, { src: mermaid.mainVisual, alt: mermaid.mainVisualAlt || '', width: 2000, height: 667 }))}</div>
@@ -29,7 +37,7 @@ export function homePage(data) {
     <p class="home-feature__label">メイン連載</p>
     <h2 class="home-feature__title" id="home-feature-title">${seriesLogoHtml}</h2>
     ${when(mermaid.catchcopy, () => `<p class="home-feature__catch">${esc(mermaid.catchcopy)}</p>`)}
-    ${when(main?.tagline, () => `<p class="home-feature__text">${esc(main.tagline)}</p>`)}
+    ${tagChips(ctx, mermaid.homeTags ?? [], { className: 'home-feature__tags' })}
     <p class="button-row">
       <a class="button button--primary" href="${ctx.url('mermaid/')}">シリーズページへ</a>
       <a class="button" href="${ctx.url('mermaid/spinoffs/')}">スピンオフ一覧</a>
@@ -37,18 +45,16 @@ export function homePage(data) {
   </div>
 </section>
 
-${when(featured.length, () => `<section class="home-section" aria-labelledby="featured-title">
-  <h2 class="section-title" id="featured-title">おすすめ作品</h2>
-  ${gallery(ctx, featured)}
-</section>`)}
-
 <section class="home-section home-other" aria-labelledby="other-title">
   <h2 class="section-title" id="other-title">その他の小説</h2>
-  <p>『${esc(mermaid.title)}』とは別の、中編・短編小説を紹介しています。</p>
-  <p class="button-row"><a class="button" href="${ctx.url('novels/')}">その他の小説を見る</a></p>
+  ${pickups.length ? gallery(ctx, pickups, { className: 'gallery--pickup' }) : `<p class="home-other__lead">『${esc(mermaid.title)}』とは別の、中編・短編小説を紹介しています。</p>`}
+  <p class="button-row home-other__more"><a class="button" href="${ctx.url('novels/')}">その他の小説をすべて見る</a></p>
 </section>`;
 
-  return { path: '', html: layout(ctx, { section: 'home', mainClass: 'page-home', body }) };
+  return {
+    path: '',
+    html: layout(ctx, { section: 'home', mainClass: 'page-home', body, description: author.intro || site.description }),
+  };
 }
 
 export function mermaidMainPage(data) {
@@ -171,33 +177,37 @@ export function novelsPage(data) {
 export function aboutPage(data) {
   const ctx = makeCtx(data, 'about/');
   const { site } = data;
-  const about = site.about ?? {};
-  const authorLinks = [];
-  if (about.x) authorLinks.push({ name: 'X', url: about.x });
-  for (const p of site.platforms ?? []) {
-    for (const l of about.authorPages?.[p.id] ?? []) authorLinks.push({ name: p.name, url: l.url, label: l.label, platform: p });
-  }
+  const author = site.author ?? {};
+  const accounts = accountLinks(ctx);
+  const logo = site.logo
+    ? `<img class="about-site__logo" src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}" width="1400" height="467">`
+    : `<p class="about-site__logo-text">${esc(site.siteName)}</p>`;
   const body = `<div class="container container--narrow">
   <header class="page-header">
     <h1 class="page-title">About</h1>
   </header>
-  <section class="profile">
-    ${when(about.icon, () => `<img class="profile__icon" src="${esc(ctx.url(about.icon))}" alt="${esc(site.authorName)}のアイコン" width="120" height="120">`)}
-    <div class="profile__body">
-      <p class="profile__label">作者</p>
-      <h2 class="profile__name">${esc(site.authorName)}</h2>
-      ${when(about.bio, () => `<div class="prose">${paragraphs(about.bio)}</div>`)}
+  <section class="prose-section about-author" aria-labelledby="about-author-title">
+    <h2 class="section-title" id="about-author-title">作者について</h2>
+    <div class="profile">
+      ${authorIcon(ctx, { size: 120 })}
+      <div class="profile__body">
+        <p class="profile__name">${esc(site.authorName)}</p>
+        ${when(author.bio, () => `<div class="prose">${paragraphs(author.bio)}</div>`)}
+        ${when(author.style, () => `<div class="prose profile__style">${paragraphs(author.style)}</div>`)}
+        ${when(author.x, () => `<p class="profile__x"><a href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）<span class="ext-icon" aria-hidden="true">↗</span><span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a></p>`)}
+      </div>
     </div>
   </section>
-  ${when(authorLinks.length, () => `<section class="prose-section">
-    <h2 class="section-title">リンク</h2>
-    <ul class="platform-links">
-${authorLinks.map((l) => `      <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${platformIcon(ctx, l.platform)}${esc(l.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span><span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a></li>`).join('\n')}
-    </ul>
+  ${when(accounts, () => `<section class="prose-section" aria-labelledby="about-accounts-title">
+    <h2 class="section-title" id="about-accounts-title">小説投稿サイト</h2>
+    ${accounts}
   </section>`)}
-  <section class="prose-section">
-    <h2 class="section-title">このサイトについて</h2>
-    <div class="prose">${paragraphs(site.intro)}</div>
+  <section class="prose-section about-site" aria-labelledby="about-site-title">
+    <h2 class="section-title" id="about-site-title">${esc(site.siteName)}について</h2>
+    ${logo}
+    ${when(site.catchcopy, () => `<p class="about-site__catch">${esc(site.catchcopy)}</p>`)}
+    ${when(site.nameOrigin, () => `<dl class="about-site__origin"><dt>サイト名の由来</dt><dd>${esc(site.nameOrigin)}</dd></dl>`)}
+    ${when(site.intro, () => `<div class="prose">${paragraphs(site.intro)}</div>`)}
   </section>
 </div>`;
   return {

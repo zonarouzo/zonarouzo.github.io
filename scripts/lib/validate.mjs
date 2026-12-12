@@ -13,7 +13,7 @@ const WORK_FIELDS = new Set([
 ]);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt']);
 // 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
-const FORBIDDEN_HOSTS = ['noc.syosetu.com', 'mnlt.syosetu.com', 'mid.syosetu.com', 'novel18.syosetu.com'];
+const FORBIDDEN_HOSTS = ['noc.syosetu.com', 'mnlt.syosetu.com', 'mid.syosetu.com', 'novel18.syosetu.com', 'xmypage.syosetu.com'];
 const TEST_HOSTS = ['example.com', 'example.org', 'example.net'];
 
 export function validate(data) {
@@ -63,7 +63,8 @@ export function validate(data) {
   };
 
   // --- site.json ---
-  for (const k of ['siteName', 'authorName']) if (!site[k]) errors.push(`site.json: ${k} は必須です`);
+  if (!site.siteName) errors.push('site.json: siteName は必須です');
+  if (!site.authorName) errors.push('site.json: author.name は必須です');
   try { new URL(site.siteUrl); } catch { errors.push(`site.json: siteUrl が不正です`); }
   checkImage('site.json logo', site.logo);
   checkImage('site.json headerLogo', site.headerLogo);
@@ -76,10 +77,17 @@ export function validate(data) {
     checkImage(`site.json platforms (${p.id}) icon`, p.icon);
     seenP.add(p.id);
   }
-  if (site.about) {
-    checkImage('site.json about.icon', site.about.icon);
-    if (site.about.x) checkUrl('site.json about.x', site.about.x);
-    checkLinks('site.json about.authorPages', site.about.authorPages);
+  // 作者プロフィール（トップページ・About で共通）
+  const author = site.author ?? {};
+  checkImage('site.json author.icon', author.icon);
+  if (author.x) checkUrl('site.json author.x', author.x);
+  if (author.accounts != null && !Array.isArray(author.accounts)) errors.push('site.json author.accounts は配列です');
+  const seenA = new Set();
+  for (const a of Array.isArray(author.accounts) ? author.accounts : []) {
+    if (!seenP.has(a?.platform)) errors.push(`site.json author.accounts: 未定義の投稿サイトID "${a?.platform}"`);
+    if (seenA.has(a?.platform)) errors.push(`site.json author.accounts: 投稿サイト "${a?.platform}" が重複しています`);
+    seenA.add(a?.platform);
+    if (a?.url) checkUrl(`site.json author.accounts (${a.platform})`, a.url);
   }
 
   // --- works.json ---
@@ -126,6 +134,13 @@ export function validate(data) {
   if (mermaid.logoPositionSp != null && !/^\d+(\.\d+)?%$/.test(String(mermaid.logoPositionSp))) {
     errors.push(`mermaid.json logoPositionSp: "33%" のように % で指定してください`);
   }
+  if (mermaid.homeTags != null) {
+    if (!Array.isArray(mermaid.homeTags) || mermaid.homeTags.some((t) => typeof t !== 'string')) errors.push('mermaid.json homeTags は文字列の配列です');
+    else {
+      const mainTags = workTagNames(data.workMap.get(mermaid.mainWorkId));
+      for (const t of mermaid.homeTags) if (!mainTags.includes(t)) warnings.push(`mermaid.json homeTags の "${t}" が本編のタグにありません`);
+    }
+  }
   // タグの配色カテゴリ（data/tags.json）
   for (const [tag, c] of data.tagMap ?? []) {
     if (!TAG_CATEGORIES.includes(c)) errors.push(`tags.json "${tag}": "${c}" は使えません（${TAG_CATEGORIES.join(' / ')} のいずれか）`);
@@ -156,6 +171,15 @@ export function validate(data) {
   if (!Array.isArray(layout.featured)) errors.push('layout.json: featured は配列です');
   (layout.featured ?? []).forEach((id) => ref('layout.json featured', id));
   if (new Set(layout.featured ?? []).size !== (layout.featured ?? []).length) warnings.push('layout.json featured: 同じ作品が重複しています');
+
+  // トップページ「その他の小説」のピックアップ（作者が指定した順に表示。自動選出しない）
+  if (layout.homePickups != null && !Array.isArray(layout.homePickups)) errors.push('layout.json: homePickups は配列です');
+  for (const id of Array.isArray(layout.homePickups) ? layout.homePickups : []) {
+    ref('layout.json homePickups', id);
+    const w = data.workMap.get(id);
+    if (w && w.category !== 'other') warnings.push(`layout.json homePickups: "${id}" は「その他の小説」の作品ではありません`);
+  }
+  if (Array.isArray(layout.homePickups) && new Set(layout.homePickups).size !== layout.homePickups.length) warnings.push('layout.json homePickups: 同じ作品が重複しています');
 
   const groupIds = new Set();
   const listed = { spinoffGroups: new Set(), otherNovelGroups: new Set() };

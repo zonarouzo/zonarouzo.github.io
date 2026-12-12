@@ -253,9 +253,9 @@ ${workList(ctx, g.items, { headingLevel: g.title ? 3 : 2 })}
 }
 
 /** トップページ用のギャラリー（表紙中心） */
-export function gallery(ctx, works) {
+export function gallery(ctx, works, { className = '' } = {}) {
   if (!works.length) return '';
-  return `<ul class="gallery">
+  return `<ul class="gallery${className ? ` ${className}` : ''}">
 ${works
   .map((w) => `  <li class="gallery__item">
     <a href="${ctx.url(workPath(w))}">
@@ -397,6 +397,37 @@ ${SUB_NAV.map((n) => {
 }).join('\n')}
   </ul>
 </nav>`;
+}
+
+/**
+ * 作者アイコン（site.json の author.icon）。未登録の間は作者名の頭文字の丸い仮アイコン。
+ */
+export function authorIcon(ctx, { size = 72, eager = false } = {}) {
+  const author = ctx.data.site.author ?? {};
+  const name = ctx.data.site.authorName;
+  if (author.icon) {
+    return img(ctx, { src: author.icon, alt: `${name}のアイコン`, width: size, height: size, className: 'author-icon', eager });
+  }
+  return `<span class="author-icon author-icon--placeholder" role="img" aria-label="${esc(name)}のアイコン（仮）">${esc([...name][0] ?? '')}</span>`;
+}
+
+/**
+ * 小説投稿サイトの作者ページへのリンク集（トップページ・About で共通）。
+ * site.json の author.accounts の順に表示し、URL未登録のサイトは出力しない。
+ */
+export function accountLinks(ctx) {
+  const { site, platformMap } = ctx.data;
+  const items = (site.author?.accounts ?? [])
+    .filter((a) => a?.url && platformMap.has(a.platform))
+    .map((a) => ({ ...a, p: platformMap.get(a.platform) }));
+  if (!items.length) return '';
+  return `<ul class="account-links">
+${items.map(({ url, p }) => `  <li><a class="account-card" href="${esc(url)}" target="_blank" rel="noopener">
+    <span class="account-card__icon">${p.icon ? platformIcon(ctx, p) : `<span class="account-card__initial" aria-hidden="true">${esc([...p.name][0])}</span>`}</span>
+    <span class="account-card__name">${esc(p.name)}<span class="visually-hidden">の作者ページ</span></span>
+    <span class="account-card__ext">${EXT_SVG}</span>${EXT_NOTE}
+  </a></li>`).join('\n')}
+</ul>`;
 }
 
 /** X 共有ボタン（JavaScript不要のインテントリンク） */
