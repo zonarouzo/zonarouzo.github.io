@@ -543,20 +543,20 @@ function specialPageAbs(ctx, work) {
 export function workShareText(ctx, work) {
   const blocks = [`『${work.title}』`];
   if (work.tagline) blocks.push(work.tagline);
-  const lines = [];
+  // 投稿サイトごと（特設ページも）に空行で区切る
   for (const p of ctx.data.site.platforms ?? []) {
     const list = (work.links?.[p.id] ?? []).filter((l) => l?.url);
     if (!list.length) continue;
-    lines.push(`■ ${p.name}`);
+    const lines = [`■ ${p.name}`];
     for (const l of list) {
       const note = linkNote(work, l);
       if (note) lines.push(note);
       lines.push(l.url);
     }
+    blocks.push(lines.join('\n'));
   }
   const sp = specialPageAbs(ctx, work);
-  if (sp) lines.push('■ 特設ページ', sp);
-  if (lines.length) blocks.push(lines.join('\n'));
+  if (sp) blocks.push(`■ 特設ページ\n${sp}`);
   return blocks.join('\n\n');
 }
 
