@@ -362,14 +362,19 @@ export function heroCatch(mermaid) {
 export function mermaidHero(ctx, { large = false, current, headingIsTitle = false }) {
   const { mermaid } = ctx.data;
   const logo = seriesLogo(ctx, { eager: large });
-  const visual = mermaid.mainVisual
+  const pcVisual = mermaid.mainVisual
     ? img(ctx, { src: mermaid.mainVisual, alt: mermaid.mainVisualAlt || '', width: 2000, height: 667, eager: large })
     : '';
+  // 本編の大きなビジュアルは、スマホ用画像（mainVisualSp）があれば 640px 以下で出し分ける（読み込まれるのはどちらか1枚）
+  const spVisual = large && mermaid.mainVisual && mermaid.mainVisualSp;
+  const visual = spVisual
+    ? `<picture><source media="(max-width: 640px)" srcset="${esc(ctx.url(mermaid.mainVisualSp))}" width="1290" height="751">${pcVisual}</picture>`
+    : pcVisual;
   const titleEl = headingIsTitle
     ? `<h1 class="series-hero__title">${logo}</h1>`
     : `<p class="series-hero__title"><a href="${ctx.url('mermaid/')}">${logo}</a></p>`;
   // メインビジュアルがある場合はタイトルを左寄せ（画像の右側に人物がいる構図に合わせる）
-  const mod = visual ? ' series-hero--with-visual' : '';
+  const mod = (visual ? ' series-hero--with-visual' : '') + (spVisual ? ' series-hero--with-sp-visual' : '');
   return `<div class="series-hero ${large ? 'series-hero--large' : 'series-hero--compact'}${mod}"${visualPositionStyle(ctx)}>
   <div class="series-hero__visual${visual ? '' : ' series-hero__visual--placeholder'}">${visual}</div>
   <div class="series-hero__caption">

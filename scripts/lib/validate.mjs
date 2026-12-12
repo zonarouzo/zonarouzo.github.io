@@ -122,7 +122,7 @@ export function validate(data) {
   if (!main) errors.push(`mermaid.json: mainWorkId "${mermaid.mainWorkId}" の作品が works.json にありません`);
   else if (main.category !== 'main') errors.push(`mermaid.json: mainWorkId の作品は category "main" にしてください`);
   if (works.filter((w) => w.category === 'main').length > 1) errors.push('works.json: category "main" の作品は1つだけにしてください');
-  for (const k of ['logo', 'mainVisual', 'ogImage']) checkImage(`mermaid.json ${k}`, mermaid[k]);
+  for (const k of ['logo', 'mainVisual', 'mainVisualSp', 'ogImage']) checkImage(`mermaid.json ${k}`, mermaid[k]);
   if (mermaid.mainVisualPosition != null) {
     const allowed = ['large', 'compact', 'mobile', 'home'];
     for (const [k, val] of Object.entries(mermaid.mainVisualPosition)) {

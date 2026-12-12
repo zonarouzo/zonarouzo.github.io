@@ -4,11 +4,12 @@
   "logo": "images/mermaid/logo.webp",
   "logoAlt": "人魚と姫",
   "mainVisual": "images/mermaid/main-visual.webp",
+  "mainVisualSp": "images/mermaid/main-visual-sp.webp",
   "mainVisualAlt": "",
   "mainVisualPosition": {
     "large": "50% 22%",
     "compact": "50% 30%",
-    "mobile": "62% 30%",
+    "mobile": "50% 40%",
     "home": "85% 30%"
   },
   "catchcopy": "世界を救うための結婚相手は、親友の人魚でした。",

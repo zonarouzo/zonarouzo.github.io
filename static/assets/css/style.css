@@ -524,3 +524,11 @@ ul { padding: 0; margin: 0; list-style: none; }
   }
   .series-catch + .series-tags { margin-top: 0.75rem; }
 }
+/* スマホ用メインビジュアル（<picture> で出し分け）。人物が右側にいる構図のため、ロゴは左上に置く */
+.series-hero__visual picture { display: contents; }
+@media (max-width: 640px) {
+  .series-hero--with-sp-visual.series-hero--large { justify-content: flex-start; }
+  .series-hero--with-sp-visual .series-hero__caption {
+    --logo-w: min(47vw, 220px); margin: 3.5% 0 0 3%;
+  }
+}

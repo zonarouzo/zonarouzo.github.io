@@ -120,6 +120,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `mainWorkId` | 本編作品のID |
 | `logo` / `logoAlt` | シリーズ専用タイトルロゴ（null の間は文字表示） |
 | `mainVisual` / `mainVisualAlt` | メインビジュアル（null の間は水のグラデーション） |
+| `mainVisualSp` | 任意。スマートフォン用メインビジュアル（本編ページで画面幅640px以下のときに表示。未設定ならPC用を使用） |
 | `mainVisualPosition` | 任意。メインビジュアルの表示位置。`large`（本編PC）・`compact`（コンパクトヘッダー）・`mobile`（本編スマホ）・`home`（トップの紹介枠）に `"50% 22%"` のような「横% 縦%」を指定。詳細は docs/image-specs.md |
 | `catchcopy` | キャッチコピー |
 | `description` | OGP/検索用の説明文 |
