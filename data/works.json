@@ -7,20 +7,28 @@
       "category": "main",
       "cover": "https://caita-image.com/image/01KGCQ8YMB2PBMSMPYWW4VHZJA.jpeg",
       "tagline": "求められた救世の結婚。姫は親友の人魚の手を取る。百合×王道ファンタジー",
-      "synopsis": "世界を救うため、結婚を求められたフィオーレ王国の姫、サクラ。\n知らない誰かとの結婚なんて絶対に嫌！　そんな彼女に、親友の人魚ルリは「なら、わたしとケッコンすればいいんじゃない？」と提案する。\n予言を成就させるために始まった、姫と人魚の不思議な結婚生活。愛と優しさに溢れる、百合×王道ファンタジー！",
+      "tags": [
+        "百合",
+        "王道ファンタジー"
+      ],
+      "length": "長編",
+      "status": "連載中",
+      "synopsis": "世界を救うため、結婚を求められたフィオーレ王国の姫、サクラ。\n\n知らない誰かとの結婚なんて絶対に嫌！　そんな彼女に、親友の人魚ルリは「なら、わたしとケッコンすればいいんじゃない？」と提案する。\n\n予言を成就させるために始まった、姫と人魚の不思議な結婚生活。愛と優しさに溢れる、百合×王道ファンタジー！",
       "links": {
         "caita": [
           {
             "url": "https://caita.ai/series/01KGCSJZ1RBQDZB05VKKEB3SVZ",
             "title": "人魚と姫【１】(一章〜四章)",
             "image": "https://caita-image.com/image/01KGCQ8YMB2PBMSMPYWW4VHZJA.jpeg",
-            "imageAlt": "『人魚と姫【１】』表紙"
+            "displayTitle": "人魚と姫【１】",
+            "label": "一章〜四章"
           },
           {
             "url": "https://caita.ai/series/01M1B82JJM9WQ8MFK5VK8HEBX4",
             "title": "人魚と姫【２】(五章)",
             "image": "https://caita-image.com/image/01M1B806PBRR30NFWKEQVM65EZ.png",
-            "imageAlt": "『人魚と姫【２】』表紙"
+            "displayTitle": "人魚と姫【２】",
+            "label": "五章"
           }
         ],
         "narou": [

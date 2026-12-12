@@ -81,7 +81,7 @@ body {
   flex-direction: column;
   min-height: 100vh;
 }
-main { flex: 1; background: var(--color-bg); padding-bottom: 4rem; }
+main { flex: 1; background: var(--color-bg); padding-bottom: 3rem; }
 img { max-width: 100%; height: auto; display: block; }
 [hidden] { display: none !important; }
 a { color: var(--color-link); text-underline-offset: 0.2em; }
@@ -151,9 +151,10 @@ ul { padding: 0; margin: 0; list-style: none; }
   border-bottom: 1px solid var(--color-border);
 }
 .section-title--sub { font-size: 1rem; border-bottom: 0; color: var(--color-text-muted); margin-bottom: 0.6rem; }
-.prose p { margin: 0 0 1em; }
-.prose-section, .read-section, .related { margin-top: 2.5rem; }
-.read-section--sub { margin-top: 1.75rem; }
+.prose p { margin: 0 0 0.8em; }
+.prose p:last-child { margin-bottom: 0; }
+.prose-section, .read-section, .related { margin-top: 2.25rem; }
+.read-section--sub { margin-top: 1.5rem; }
 .empty-note { color: var(--color-text-muted); }
 
 .button-row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0 0; }
@@ -264,32 +265,43 @@ ul { padding: 0; margin: 0; list-style: none; }
 @media (max-width: 480px) { .gallery { gap: 1.25rem 0.9rem; } .gallery__title { font-size: 0.9rem; } }
 
 /* ---------- platform links ---------- */
-.link-cards { display: grid; gap: 0.85rem; }
+.link-cards {
+  display: grid; gap: 1rem;
+  /* PC・タブレットは2列（1枚あたり最小330px）、狭い画面は1列。カードが1枚でも横長にならない */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+}
+.link-cards > li { display: flex; }
 .link-card {
-  display: flex; align-items: stretch; gap: 1rem; padding: 0.85rem;
+  position: relative; flex: 1; display: flex; align-items: stretch; gap: 1rem; padding: 0.85rem;
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
-  color: var(--color-text); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s;
+  color: var(--color-text); text-decoration: none; box-shadow: var(--shadow);
+  transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
 }
 .link-card:hover { box-shadow: var(--shadow-hover); border-color: var(--color-accent); color: var(--color-text); }
-.link-card__thumb { flex: 0 0 88px; }
+.link-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.link-card__thumb { flex: 0 0 88px; align-self: flex-start; }
 .link-card__placeholder {
   position: relative; overflow: hidden;
   width: 100%; aspect-ratio: var(--card-image-aspect); border-radius: var(--radius-small);
-}
-.link-card__placeholder > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.link-card__placeholder {
   display: flex; align-items: center; justify-content: center; font-family: var(--font-logo); font-size: 1rem;
   background: linear-gradient(160deg, var(--color-placeholder-from), var(--color-placeholder-to)); color: var(--color-accent-strong);
 }
-.link-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
-.link-card__site { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--color-text-muted); }
-.link-card__title { font-family: var(--font-heading); font-weight: 600; line-height: 1.5; }
-.link-card__label { font-size: 0.9rem; }
-.link-card__note { font-size: 0.8rem; color: var(--color-text-muted); }
-.link-card__cta { margin-top: auto; padding-top: 0.3rem; font-size: 0.82rem; color: var(--color-accent-strong); font-weight: 600; }
+.link-card__placeholder > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.link-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.link-card__title {
+  font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; line-height: 1.5;
+  overflow-wrap: anywhere; color: var(--color-text);
+}
+.link-card:hover .link-card__title { color: var(--color-accent-strong); }
+.link-card__label { margin-top: 0.15rem; font-size: 0.88rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.link-card__note { margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-text-muted); }
+.link-card__footer { margin-top: auto; padding-top: 0.6rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.link-card__site { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--color-text-muted); letter-spacing: 0.03em; }
+.link-card__site .platform-icon { width: 18px; height: 18px; }
+.link-card__ext { display: inline-flex; color: var(--color-text-muted); transition: color 0.15s; }
+.link-card:hover .link-card__ext { color: var(--color-accent-strong); }
 .ext-icon { margin-left: 0.25em; font-size: 0.85em; }
 .platform-icon { width: 16px; height: 16px; flex: none; object-fit: contain; border-radius: 3px; }
-.link-card__site { display: inline-flex; align-items: center; gap: 0.35rem; }
 
 .platform-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .platform-link {
@@ -300,7 +312,10 @@ ul { padding: 0; margin: 0; list-style: none; }
 .platform-link:hover { border-color: var(--color-accent); color: var(--color-accent-strong); }
 .platform-link__label { color: var(--color-text-muted); font-size: 0.8rem; }
 
-.share { margin-top: 2.5rem; }
+.share {
+  margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);
+  display: flex; justify-content: flex-end;
+}
 .share-x {
   display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 1.1rem; border-radius: 999px;
   background: #1a1a1a; color: #fff; text-decoration: none; font-size: 0.85rem;
@@ -357,15 +372,30 @@ ul { padding: 0; margin: 0; list-style: none; }
 }
 .series-logo { margin-inline: auto; width: auto; }
 .series-hero__catch {
-  font-family: var(--font-heading); margin: 0.75rem auto 0; max-width: 32em; font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+  /* 折り返しは句読点の位置を優先し、行の長さを揃える（句読点がない長文は任意の位置で折り返す） */
+  text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
+  font-family: var(--font-heading); margin: 0.6rem auto 0; max-width: 32em; font-size: clamp(0.95rem, 2.4vw, 1.15rem);
   text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95);
 }
-.series-hero--large { min-height: clamp(300px, 56vw, 560px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2.5rem; }
-.series-hero--large .series-logo-text { font-size: clamp(2.2rem, 7vw, 3.6rem); }
-.series-hero--large .series-logo { max-height: clamp(80px, 16vw, 160px); }
+/*
+ * 本編のメインビジュアル領域：PC 240〜320px（画面幅・画面の高さの両方で上限をかける）、スマートフォン 210〜250px。
+ * 画面幅に比例して無制限に大きくならず、高さの小さいPCでも画面を占有しない。
+ */
+.series-hero--large {
+  height: clamp(240px, min(24vw, 40vh), 320px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 0.5rem 0 1.25rem;
+}
+.series-hero--large .series-logo-text { font-size: clamp(2.2rem, 5vw, 3.2rem); }
+.series-hero--large .series-logo { max-height: clamp(64px, 11vw, 120px); }
+@media (max-width: 640px) {
+  .series-hero--large { height: clamp(210px, 58vw, 250px); padding-bottom: 1rem; }
+}
 /* 大きなメインビジュアル画像がある場合は文字を下部に半透明帯で表示 */
 .series-hero--large .series-hero__caption { background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.55)); border-radius: var(--radius); padding: 0.75rem 1.5rem; }
-.series-hero--compact { min-height: 0; padding: 1.4rem 0; }
+/* スピンオフ・年表・スピンオフ詳細：PC 136px、スマートフォン 112px */
+.series-hero--compact { height: 136px; display: flex; align-items: center; justify-content: center; padding: 0; }
+@media (max-width: 640px) { .series-hero--compact { height: 112px; } }
 .series-hero--compact .series-logo-text { font-size: clamp(1.3rem, 4vw, 1.7rem); }
 .series-hero--compact .series-logo { max-height: 56px; }
 
@@ -380,16 +410,34 @@ ul { padding: 0; margin: 0; list-style: none; }
 .sub-nav small { font-size: 0.68rem; color: var(--color-text-muted); font-weight: 400; }
 @media (max-width: 480px) { .sub-nav a { padding: 0.65rem 0.7rem; font-size: 0.86rem; } }
 
-.series-meta { text-align: center; padding-top: 2rem; }
-.series-meta__tagline { margin: 0; font-family: var(--font-heading); }
-.series-meta .meta-chips, .series-meta .tags { justify-content: center; }
-.guide-box {
-  margin-top: 3rem; padding: 1.5rem; border-radius: var(--radius); text-align: center;
-  background: var(--color-accent-soft); border: 1px solid var(--color-border);
+/* 本編ページのタグ（表示のみ。ボタンと誤認されないよう枠線・影なしの控えめな表示） */
+.series-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1.5rem 0 0; }
+.series-tags li {
+  font-size: 0.78rem; line-height: 1.6; padding: 0.1rem 0.65rem; border-radius: 4px;
+  background: var(--color-accent-soft); color: var(--color-accent-strong); cursor: default;
 }
-.guide-box__title { margin: 0 0 0.5rem; font-size: 1.15rem; }
-.guide-box p { margin: 0; }
-.guide-box .button-row { justify-content: center; }
+.series-tags + .prose-section { margin-top: 1.75rem; }
+
+/* スピンオフへの誘導カード（カード全体がリンク） */
+.guide-card-section { margin-top: 2.25rem; }
+.guide-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 1.25rem; border-radius: var(--radius);
+  background: var(--color-accent-soft); border: 1px solid var(--color-border);
+  color: var(--color-text); text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.guide-card:hover { border-color: var(--color-accent); box-shadow: var(--shadow); color: var(--color-text); }
+.guide-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.guide-card__text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.guide-card__title { font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; }
+.guide-card__desc { font-size: 0.88rem; color: var(--color-text-muted); }
+.guide-card__more { flex: none; display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.88rem; font-weight: 600; color: var(--color-accent-strong); }
+.guide-card__arrow { font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
+.guide-card:hover .guide-card__arrow { transform: translateX(3px); }
+@media (max-width: 540px) {
+  .guide-card { flex-direction: column; align-items: stretch; gap: 0.35rem; padding: 0.9rem 1rem; }
+  .guide-card__more { align-self: flex-end; }
+}
 
 .coming-soon {
   padding: 3rem 1.5rem; text-align: center; border-radius: var(--radius);

@@ -11,7 +11,7 @@ const WORK_FIELDS = new Set([
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
   'spoilerWarning', 'description',
 ]);
-const LINK_FIELDS = new Set(['url', 'label', 'title', 'note', 'image', 'imageAlt']);
+const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt']);
 // 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
 const FORBIDDEN_HOSTS = ['noc.syosetu.com', 'mnlt.syosetu.com', 'mid.syosetu.com', 'novel18.syosetu.com'];
 const TEST_HOSTS = ['example.com', 'example.org', 'example.net'];

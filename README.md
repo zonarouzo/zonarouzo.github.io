@@ -20,7 +20,7 @@
 | [x] | ZOvel 横長ロゴ | 透過PNG | トップページ・ヘッダー（`design/logo/` に原本） |
 | [x] | ZOvel 正方形ロゴ | 透過PNG | ファビコン・ホーム画面アイコン |
 | [ ] | 『人魚と姫』タイトルロゴ | 透過PNG、横長、幅1500px以上 | シリーズページ・トップの紹介枠（`mermaid.json` の `logo`） |
-| [ ] | 『人魚と姫』メインビジュアル | JPEG/PNG、横長（16:9〜2:1）、幅2000px前後 | 本編ページの大きなビジュアル、スピンオフ・年表のコンパクトなヘッダー、トップの紹介枠（`mainVisual`） |
+| [ ] | 『人魚と姫』メインビジュアル | PC用 3200×800（4:1）、スマホ用 1290×750 の WebP。詳細は docs/image-specs.md | 本編ページの大きなビジュアル、スピンオフ・年表のコンパクトなヘッダー、トップの紹介枠（`mainVisual`） |
 | [ ] | 各作品の表紙 | JPEG/PNG、比率を統一（現在の表示枠は3:4）、長辺1200px程度 | 一覧・詳細・おすすめ（`works.json` の `cover`）。**表紙の縦横比を教えてください**（表示枠を合わせます） |
 | [x] | 投稿サイトのアイコン（Caita・小説家になろう・カクヨム） | 各サイトのfavicon | リンクの横に表示（`site.json` の `platforms[].icon`、外部URLを直接表示）。原石航路は掲載作品ができたら登録 |
 | [ ] | 作者アイコン | 正方形、400px以上 | About ページ（`site.json` の `about.icon`） |
@@ -127,5 +127,6 @@ CLAUDE.md             Claude Code 向けの運用ルール
 | [docs/data.md](docs/data.md) | 作品データ・掲載順データの仕様 |
 | [docs/howto.md](docs/howto.md) | 作品の追加/変更、掲載順・グループ、投稿サイトリンク、画像、OGPの管理手順 |
 | [docs/deploy.md](docs/deploy.md) | GitHub Pages への公開方法 |
+| [docs/image-specs.md](docs/image-specs.md) | メインビジュアル等の画像素材の仕様（表示サイズ・安全領域） |
 | [docs/timeline-plan.md](docs/timeline-plan.md) | 年表の将来的な実装方針 |
 | [docs/content-policy.md](docs/content-policy.md) | 公開コンテンツに関する注意事項 |

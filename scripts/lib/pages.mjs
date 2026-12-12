@@ -2,7 +2,7 @@
 import { workPath } from './data.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, metaChips, tagList, workList,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, seriesTags,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -57,25 +57,29 @@ export function mermaidMainPage(data) {
   const ctx = makeCtx(data, 'mermaid/');
   const { mermaid } = data;
   const main = data.workMap.get(mermaid.mainWorkId);
-  const spinoffCount = data.works.filter((w) => w.category === 'spinoff').length;
+  // スピンオフ一覧に掲載されている作品数（複数グループに掲載されていても1作品として数える）
+  const spinoffIds = new Set(
+    (data.layout.spinoffGroups ?? []).flatMap((g) => g.works ?? []).filter((id) => data.workMap.has(id)),
+  );
+  const spinoffCount = spinoffIds.size;
 
   const body = `${mermaidHero(ctx, { large: true, current: 'main', headingIsTitle: true })}
 <div class="container container--narrow">
-  ${when(main?.tagline || main?.length || main?.status || main?.tags?.length, () => `<div class="series-meta">
-    ${when(main.tagline, () => `<p class="series-meta__tagline">${esc(main.tagline)}</p>`)}
-    ${metaChips(main)}
-    ${tagList(main)}
-  </div>`)}
+  ${seriesTags(main)}
   ${when(main?.spoilerWarning, () => `<div class="notice notice--warning"><p class="notice__title">ネタバレについて</p><p>${esc(main.spoilerWarning)}</p></div>`)}
   ${when(main?.synopsis, () => `<section class="prose-section">
     <h2 class="section-title">あらすじ</h2>
     <div class="prose">${paragraphs(main.synopsis)}</div>
   </section>`)}
   ${platformLinks(ctx, main, main?.links)}
-  <section class="guide-box">
-    <h2 class="guide-box__title">スピンオフ作品</h2>
-    <p>『${esc(mermaid.title)}』には、本編とあわせて楽しめるスピンオフ作品があります。${spinoffCount ? `（${spinoffCount}作品）` : ''}</p>
-    <p class="button-row"><a class="button button--primary" href="${ctx.url('mermaid/spinoffs/')}">スピンオフ一覧へ</a></p>
+  <section class="guide-card-section" aria-labelledby="guide-spinoff-title">
+    <a class="guide-card" href="${ctx.url('mermaid/spinoffs/')}">
+      <span class="guide-card__text">
+        <span class="guide-card__title" id="guide-spinoff-title">スピンオフ作品</span>
+        ${when(mermaid.spinoffCardText, () => `<span class="guide-card__desc">${esc(mermaid.spinoffCardText)}</span>`)}
+      </span>
+      <span class="guide-card__more">${spinoffCount ? `${spinoffCount}作品を見る` : '一覧を見る'}<span class="guide-card__arrow" aria-hidden="true">›</span></span>
+    </a>
   </section>
   ${shareX(ctx, `『${mermaid.title}』 | ${data.site.siteName}`)}
 </div>`;

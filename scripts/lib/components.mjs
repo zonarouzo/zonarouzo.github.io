@@ -307,19 +307,30 @@ ${buttons
   return html;
 }
 
+/** 外部リンクアイコン（SVG） */
+const EXT_SVG = '<svg class="ext-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/**
+ * リンクカード（Caitaなど display:"card" の投稿サイト）
+ * 構成：左に表紙／右上にタイトル・補足／右下の左端にサイト名、右端に外部リンクアイコン
+ * タイトルは displayTitle（表示用）→ title（正式タイトル）→ 作品タイトルの順に使う。
+ */
 function linkCard(ctx, work, p, l) {
   const image = l.image || work?.cover;
+  const title = l.displayTitle || l.title || work?.title || '';
   const thumb = `<div class="link-card__placeholder"><span aria-hidden="true">${esc(p.name)}</span>${when(image, () =>
-    img(ctx, { src: image, alt: l.imageAlt || '', width: 96, height: 128 }))}</div>`;
-  return `  <li><a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener">
+    img(ctx, { src: image, alt: '', width: 88, height: 117 }))}</div>`;
+  return `  <li><a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener"${l.title && l.title !== title ? ` title="${esc(l.title)}"` : ''}>
     <div class="link-card__thumb">${thumb}</div>
     <div class="link-card__body">
-      <span class="link-card__site">${platformIcon(ctx, p)}${esc(p.name)}</span>
-      <span class="link-card__title">${esc(l.title || work?.title || '')}</span>
+      <span class="link-card__title">${esc(title)}</span>
       ${when(l.label, () => `<span class="link-card__label">${esc(l.label)}</span>`)}
       ${when(l.note, () => `<span class="link-card__note">${esc(l.note)}</span>`)}
-      <span class="link-card__cta">${esc(p.name)}で読む<span class="ext-icon" aria-hidden="true">↗</span>${EXT_NOTE}</span>
-    </div>
+      <span class="link-card__footer">
+        <span class="link-card__site">${platformIcon(ctx, p)}${esc(p.name)}</span>
+        <span class="link-card__ext">${EXT_SVG}</span>
+      </span>
+    </div>${EXT_NOTE}
   </a></li>`;
 }
 
@@ -361,4 +372,11 @@ export function shareX(ctx, text) {
   return `<div class="share">
   <a class="share-x" href="${esc(u.href)}" target="_blank" rel="noopener"><span aria-hidden="true">𝕏</span> でシェア${EXT_NOTE}</a>
 </div>`;
+}
+
+/** 本編ページ用のタグ表示（tags → length → status の順。クリック不可の表示のみ） */
+export function seriesTags(work) {
+  const items = [...(work?.tags ?? []), work?.length, work?.status].filter(present);
+  if (!items.length) return '';
+  return `<ul class="series-tags" aria-label="作品の特徴">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 }
