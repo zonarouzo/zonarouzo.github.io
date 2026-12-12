@@ -26,7 +26,8 @@
     {
       "id": "genseki",
       "name": "原石航路",
-      "display": "button"
+      "display": "button",
+      "icon": "https://gensekikoro.com/apple-icon.png"
     },
     {
       "id": "kakuyomu",
@@ -53,7 +54,7 @@
       },
       {
         "platform": "genseki",
-        "url": null
+        "url": "https://gensekikoro.com/u/zozozo"
       },
       {
         "platform": "kakuyomu",
