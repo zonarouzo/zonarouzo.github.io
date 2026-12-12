@@ -1,8 +1,9 @@
 // 各ページの組み立て。戻り値は { path, html }。
-import { workPath, workTagNames, searchOrder, TAG_CATEGORIES } from './data.mjs';
+import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision } from './data.mjs';
+import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupedWorks, gallery, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -328,4 +329,93 @@ export function searchData(data) {
       })),
     }),
   };
+}
+
+/**
+ * 掲載順マネージャー用の公開データ（assets/data/order.json）。ビルドのたびに管理データから自動生成する。
+ * 公開中の作品（スピンオフ・その他の小説）の ID・タイトル・分類・表紙の縮小版URLと、現在の掲載順だけを含む。
+ */
+export function orderData(data) {
+  const works = orderWorks(data).map((w) => ({
+    id: w.id,
+    title: w.title,
+    category: w.category,
+    // 表紙：外部画像は縮小版（取得できるホストのみ）、サイト内の画像はルートからの相対パス
+    thumb: w.cover ? resized(w.cover, 96) || w.cover : '',
+  }));
+  return {
+    path: 'assets/data/order.json',
+    json: JSON.stringify({ revision: orderRevision(data), generatedAt: new Date().toISOString(), works, layout: normalizeOrder(data.layout) }),
+  };
+}
+
+/**
+ * ZOvel 掲載順マネージャー（tools/order-editor/）。
+ * 作者が掲載順・グループ構成を編集して JSON を出力するための管理ツール。公開サイトへは一切書き込まない。
+ * - 共通ヘッダー・ナビ・フッターは使わず、専用の簡潔なヘッダーにする。ナビ・フッター・サイトマップには載せない。noindex。
+ * - URL を知っていれば誰でも開けるページなので、認証情報やトークンは扱わない（編集内容は利用者のブラウザ内だけ）。
+ * - 画面は static/assets/js/order-editor.js が組み立てる。
+ */
+export function orderEditorPage(data) {
+  const ctx = makeCtx(data, 'tools/order-editor/');
+  const { site } = data;
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>掲載順マネージャー | ${esc(site.siteName)}</title>
+<link rel="icon" href="${ctx.url('favicon.png')}" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
+<link rel="stylesheet" href="${ctx.url('assets/css/order-editor.css')}">
+<script type="module" src="${ctx.url('assets/js/order-editor.js')}"></script>
+</head>
+<body class="oe-body">
+<header class="oe-header">
+  <div class="oe-header__inner">
+    <p class="oe-header__title">${esc(site.siteName)} 掲載順マネージャー</p>
+    <a class="oe-header__back" href="${ctx.url('')}">サイトへ戻る</a>
+  </div>
+</header>
+<main id="oe-app" class="oe-main" data-root="${ctx.url('')}">
+  <details class="oe-help">
+    <summary>このツールについて・使い方</summary>
+    <div class="oe-help__body">
+      <p><strong>この画面での操作だけでは、公開サイトは変わりません。</strong>編集内容はこの端末のブラウザ内にだけ保存されます。</p>
+      <ol>
+        <li>作品の左の <span class="oe-help__grip" aria-hidden="true">⠿</span> をつかんで、上下にドラッグして並べ替えます（グループの見出しの <span class="oe-help__grip" aria-hidden="true">⠿</span> でグループごと移動）。別のグループへドラッグすると「移動」になります。</li>
+        <li>同じ作品を別のグループにも載せるときは、作品の「⋯」→「別のグループにも掲載」か、グループの「＋ 作品を追加」を使います。</li>
+        <li>編集が終わったら、下の「JSON出力」でファイルを保存するかコピーして、Claude Code に渡してください。内容を確認したうえで公開サイトに反映されます。</li>
+      </ol>
+      <p>このページはURLを知っていれば誰でも開けますが、ここでの操作が公開サイトに影響することはありません。</p>
+    </div>
+  </details>
+  <div class="oe-status" data-oe-status>
+    <p class="oe-status__main" data-oe-status-main>公開中の掲載順を読み込んでいます…</p>
+    <p class="oe-status__sub" data-oe-status-sub></p>
+  </div>
+  <div class="oe-tabs" role="tablist" aria-label="編集する一覧">
+    <button type="button" role="tab" id="oe-tab-top" aria-controls="oe-panel" data-oe-tab="top">トップ</button>
+    <button type="button" role="tab" id="oe-tab-spinoffGroups" aria-controls="oe-panel" data-oe-tab="spinoffGroups">スピンオフ</button>
+    <button type="button" role="tab" id="oe-tab-otherNovelGroups" aria-controls="oe-panel" data-oe-tab="otherNovelGroups">その他の小説</button>
+  </div>
+  <section class="oe-panel" id="oe-panel" role="tabpanel" data-oe-panel></section>
+  <noscript><p class="oe-noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>
+</main>
+<nav class="oe-toolbar" aria-label="編集の操作">
+  <div class="oe-toolbar__inner">
+    <button type="button" class="oe-tool" data-oe-cmd="undo" disabled><span class="oe-tool__icon" aria-hidden="true">↶</span><span class="oe-tool__label">取り消し</span></button>
+    <button type="button" class="oe-tool" data-oe-cmd="redo" disabled><span class="oe-tool__icon" aria-hidden="true">↷</span><span class="oe-tool__label">やり直し</span></button>
+    <button type="button" class="oe-tool" data-oe-cmd="reset" disabled><span class="oe-tool__icon" aria-hidden="true">⟲</span><span class="oe-tool__label">リセット</span></button>
+    <button type="button" class="oe-tool" data-oe-cmd="import" disabled><span class="oe-tool__icon" aria-hidden="true">⇩</span><span class="oe-tool__label">JSON読込</span></button>
+    <button type="button" class="oe-tool oe-tool--primary" data-oe-cmd="export" disabled><span class="oe-tool__icon" aria-hidden="true">⇧</span><span class="oe-tool__label">JSON出力</span></button>
+  </div>
+</nav>
+<div class="oe-toast" role="status" aria-live="polite" data-oe-toast></div>
+</body>
+</html>
+`;
+  return { path: 'tools/order-editor/', html };
 }

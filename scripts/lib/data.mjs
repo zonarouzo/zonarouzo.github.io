@@ -2,6 +2,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
+import { revisionSource } from '../../static/assets/js/order-core.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const DATA_DIR = path.join(ROOT, 'data');
@@ -125,4 +127,17 @@ export function searchOrder(data) {
   fromGroups(data.layout.spinoffGroups, 'spinoff');
   fromGroups(data.layout.otherNovelGroups, 'other');
   return out;
+}
+
+/**
+ * 掲載順マネージャーで扱う作品（スピンオフ・その他の小説）。作品情報は ID・タイトル・分類・表紙だけ。
+ * 『人魚と姫』本編は管理対象外。
+ */
+export const orderWorks = (data) =>
+  data.works.filter((w) => w.category === 'spinoff' || w.category === 'other')
+    .map((w) => ({ id: w.id, title: w.title, category: w.category, cover: w.cover || '' }));
+
+/** 公開中の掲載順データの識別情報（作品の追加・分類変更・掲載順の変更で変わる。作品の文言修正では変わらない） */
+export function orderRevision(data) {
+  return crypto.createHash('sha256').update(revisionSource(orderWorks(data), data.layout)).digest('hex').slice(0, 12);
 }

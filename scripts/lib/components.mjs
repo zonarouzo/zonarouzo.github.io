@@ -30,7 +30,7 @@ export const isExternal = (p) => /^https?:\/\//i.test(String(p ?? ''));
  */
 const RESIZABLE_HOSTS = { 'caita-image.com': 'w' };
 
-function resized(src, w) {
+export function resized(src, w) {
   try {
     const u = new URL(src);
     const param = RESIZABLE_HOSTS[u.hostname];

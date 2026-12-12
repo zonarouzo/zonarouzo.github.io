@@ -106,6 +106,8 @@ static/               そのまま公開されるファイル
   assets/css/style.css  スタイル（配色・フォントはCSS変数）
   assets/js/share.js    汎用シェア（Web Share API／コピー用ダイアログ）
   assets/js/search.js   作品検索（データはビルド時に assets/data/search.json として自動生成）
+  assets/js/order-editor.js / order-core.mjs / assets/css/order-editor.css
+                        掲載順マネージャー（/tools/order-editor/。データは assets/data/order.json として自動生成）
   images/covers/      表紙画像
   images/cards/       リンクカード用画像
   images/mermaid/     『人魚と姫』ロゴ・メインビジュアル
@@ -120,6 +122,7 @@ scripts/
   validate.mjs        データ検証
   preview.mjs         ローカル確認用サーバー
   edit-data.mjs       GitHub Actions（手動実行）からのデータ修正
+  apply-order.mjs     掲載順マネージャーの JSON を layout.json に反映（npm run apply-order）
   lib/data.mjs        データ読み込み
   lib/validate.mjs    検証ルール
   lib/components.mjs  共通部品（ヘッダー・フッター・作品カード・リンクカード・シェア等）
@@ -137,6 +140,7 @@ CLAUDE.md             Claude Code 向けの運用ルール
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | サイトの目的・基本設計・ページ構成・URL・デザイン方針・未実装機能 |
 | [docs/data.md](docs/data.md) | 作品データ・掲載順データの仕様 |
+| [docs/order-editor.md](docs/order-editor.md) | 掲載順マネージャー（管理ツール）の使い方・JSON の反映手順・新規作品の掲載順ルール |
 | [docs/howto.md](docs/howto.md) | 作品の追加/変更、掲載順・グループ、投稿サイトリンク、画像、OGPの管理手順 |
 | [docs/deploy.md](docs/deploy.md) | GitHub Pages への公開方法 |
 | [docs/image-specs.md](docs/image-specs.md) | メインビジュアル等の画像素材の仕様（表示サイズ・安全領域） |
