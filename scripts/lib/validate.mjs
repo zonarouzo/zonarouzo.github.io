@@ -123,6 +123,13 @@ export function validate(data) {
   else if (main.category !== 'main') errors.push(`mermaid.json: mainWorkId の作品は category "main" にしてください`);
   if (works.filter((w) => w.category === 'main').length > 1) errors.push('works.json: category "main" の作品は1つだけにしてください');
   for (const k of ['logo', 'mainVisual', 'ogImage']) checkImage(`mermaid.json ${k}`, mermaid[k]);
+  if (mermaid.mainVisualPosition != null) {
+    const allowed = ['large', 'compact', 'mobile', 'home'];
+    for (const [k, val] of Object.entries(mermaid.mainVisualPosition)) {
+      if (!allowed.includes(k)) errors.push(`mermaid.json mainVisualPosition: 未知の項目 "${k}"（${allowed.join(' / ')}）`);
+      else if (!/^-?\d+(\.\d+)?%\s+-?\d+(\.\d+)?%$/.test(String(val))) errors.push(`mermaid.json mainVisualPosition.${k}: "横% 縦%" の形式で指定してください（例 "50% 22%"）`);
+    }
+  }
 
   // --- layout.json ---
   const ref = (where, id) => { if (!ids.has(id)) errors.push(`${where}: 存在しない作品ID "${id}"`); };

@@ -338,7 +338,7 @@ ul { padding: 0; margin: 0; list-style: none; }
   border: 1px solid var(--color-border); box-shadow: var(--shadow); background: var(--color-surface);
 }
 .home-feature__visual { min-height: 280px; background: var(--series-visual); position: relative; }
-.home-feature__visual img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.home-feature__visual img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; object-position: var(--mv-pos-home, 50% 50%); }
 .home-feature__body { padding: 2rem 2rem 2.25rem; }
 .home-feature__label { margin: 0; font-size: 0.78rem; letter-spacing: 0.2em; color: var(--color-accent); }
 .home-feature__title { margin: 0.25rem 0 0.5rem; font-size: 1.9rem; color: var(--series-deep); }
@@ -355,7 +355,11 @@ ul { padding: 0; margin: 0; list-style: none; }
 /* ---------- 『人魚と姫』series hero & sub nav ---------- */
 .series-hero { position: relative; overflow: hidden; color: var(--series-deep); }
 .series-hero__visual { position: absolute; inset: 0; background: var(--series-visual); }
-.series-hero__visual img { width: 100%; height: 100%; object-fit: cover; }
+.series-hero__visual img { width: 100%; height: 100%; object-fit: cover; object-position: var(--mv-pos, 50% 50%); }
+.series-hero--compact .series-hero__visual img { object-position: var(--mv-pos-compact, var(--mv-pos, 50% 50%)); }
+@media (max-width: 640px) {
+  .series-hero--large .series-hero__visual img { object-position: var(--mv-pos-sp, var(--mv-pos, 50% 50%)); }
+}
 /* メインビジュアル未登録時の装飾（波模様） */
 .series-hero__visual--placeholder {
   background:
@@ -382,14 +386,15 @@ ul { padding: 0; margin: 0; list-style: none; }
  * 画面幅に比例して無制限に大きくならず、高さの小さいPCでも画面を占有しない。
  */
 .series-hero--large {
-  height: clamp(240px, min(24vw, 40vh), 320px);
+  --hero-h: clamp(240px, min(24vw, 40vh), 320px);
+  height: var(--hero-h);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding: 0.5rem 0 1.25rem;
 }
 .series-hero--large .series-logo-text { font-size: clamp(2.2rem, 5vw, 3.2rem); }
 .series-hero--large .series-logo { max-height: clamp(64px, 11vw, 120px); }
 @media (max-width: 640px) {
-  .series-hero--large { height: clamp(210px, 58vw, 250px); padding-bottom: 1rem; }
+  .series-hero--large { --hero-h: clamp(210px, 58vw, 250px); padding-bottom: 1rem; }
 }
 /* 大きなメインビジュアル画像がある場合は文字を下部に半透明帯で表示 */
 .series-hero--large .series-hero__caption { background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.55)); border-radius: var(--radius); padding: 0.75rem 1.5rem; }
@@ -473,3 +478,32 @@ ul { padding: 0; margin: 0; list-style: none; }
 @media (max-width: 540px) { .profile { flex-direction: column; align-items: center; text-align: center; } }
 /* メインビジュアル未登録時はタイトル背景の帯を表示しない */
 .series-hero__visual--placeholder + .series-hero__caption { background: none; }
+
+/* ---------- メインビジュアルあり：タイトル（ロゴ）とキャッチコピーを左寄せで重ねる ---------- */
+.series-hero--with-visual.series-hero--large { align-items: flex-start; padding: 0; }
+.series-hero--with-visual.series-hero--compact { justify-content: flex-start; }
+.series-hero--with-visual .series-hero__caption {
+  text-align: left; background: none; padding: 0;
+  /* 本文コンテナ（--content-width）の左端にそろえる */
+  margin-left: max(1.25rem, calc((100% - var(--content-width)) / 2));
+}
+.series-hero--with-visual .series-logo {
+  margin: 0;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+}
+/* ロゴ幅：画面幅の44%・520px・（領域の高さ−キャッチコピー分）×ロゴの縦横比2.5 のうち最小 */
+.series-hero--with-visual.series-hero--large .series-logo {
+  width: min(44vw, 520px, calc((var(--hero-h) - 84px) * 2.5)); max-height: none; height: auto;
+}
+.series-hero--with-visual .series-hero__catch {
+  margin: 0.25rem 0 0; max-width: min(46vw, 560px);
+  color: #17405a; font-weight: 600;
+  text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 16px rgba(255, 255, 255, 0.95);
+}
+.series-hero--with-visual.series-hero--compact .series-logo { height: 64px; width: auto; max-height: none; }
+@media (max-width: 640px) {
+  .series-hero--with-visual .series-hero__caption { margin-left: 0.9rem; }
+  .series-hero--with-visual.series-hero--large .series-logo { width: min(58vw, calc((var(--hero-h) - 70px) * 2.5)); }
+  .series-hero--with-visual .series-hero__catch { max-width: 60vw; font-size: 0.82rem; }
+  .series-hero--with-visual.series-hero--compact .series-logo { height: 52px; }
+}

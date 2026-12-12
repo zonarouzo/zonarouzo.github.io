@@ -335,18 +335,37 @@ function linkCard(ctx, work, p, l) {
 }
 
 /** 『人魚と姫』シリーズ共通ヘッダー（大：本編／小：スピンオフ・年表・スピンオフ詳細） */
+/** 『人魚と姫』のロゴ（画像がなければ文字） */
+export function seriesLogo(ctx, { eager = false } = {}) {
+  const { mermaid } = ctx.data;
+  return mermaid.logo
+    ? img(ctx, { src: mermaid.logo, alt: mermaid.logoAlt || mermaid.title, className: 'series-logo', width: 1200, height: 480, eager })
+    : `<span class="series-logo-text">${esc(mermaid.title)}</span>`;
+}
+
+/**
+ * メインビジュアルの表示位置（object-position）を CSS 変数として渡す style 属性。
+ * mermaid.json の mainVisualPosition: { large, compact, mobile, home }
+ */
+export function visualPositionStyle(ctx) {
+  const pos = ctx.data.mermaid.mainVisualPosition ?? {};
+  const vars = { large: '--mv-pos', compact: '--mv-pos-compact', mobile: '--mv-pos-sp', home: '--mv-pos-home' };
+  const decl = Object.entries(vars).filter(([k]) => pos[k]).map(([k, v]) => `${v}: ${pos[k]}`).join('; ');
+  return decl ? ` style="${esc(decl)}"` : '';
+}
+
 export function mermaidHero(ctx, { large = false, current, headingIsTitle = false }) {
   const { mermaid } = ctx.data;
-  const logo = mermaid.logo
-    ? `<img class="series-logo" src="${esc(ctx.url(mermaid.logo))}" alt="${esc(mermaid.logoAlt || mermaid.title)}">`
-    : `<span class="series-logo-text">${esc(mermaid.title)}</span>`;
+  const logo = seriesLogo(ctx, { eager: large });
   const visual = mermaid.mainVisual
-    ? `<img src="${esc(ctx.url(mermaid.mainVisual))}" alt="${esc(mermaid.mainVisualAlt || '')}"${large ? '' : ' loading="lazy"'}>`
+    ? img(ctx, { src: mermaid.mainVisual, alt: mermaid.mainVisualAlt || '', width: 2000, height: 667, eager: large })
     : '';
   const titleEl = headingIsTitle
     ? `<h1 class="series-hero__title">${logo}</h1>`
     : `<p class="series-hero__title"><a href="${ctx.url('mermaid/')}">${logo}</a></p>`;
-  return `<div class="series-hero ${large ? 'series-hero--large' : 'series-hero--compact'}">
+  // メインビジュアルがある場合はタイトルを左寄せ（画像の右側に人物がいる構図に合わせる）
+  const mod = visual ? ' series-hero--with-visual' : '';
+  return `<div class="series-hero ${large ? 'series-hero--large' : 'series-hero--compact'}${mod}"${visualPositionStyle(ctx)}>
   <div class="series-hero__visual${visual ? '' : ' series-hero__visual--placeholder'}">${visual}</div>
   <div class="series-hero__caption">
     ${titleEl}

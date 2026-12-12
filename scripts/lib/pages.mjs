@@ -2,7 +2,7 @@
 import { workPath } from './data.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, metaChips, tagList, workList,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, seriesTags,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, seriesTags, seriesLogo, visualPositionStyle, img,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -15,9 +15,7 @@ export function homePage(data) {
   const logo = site.logo
     ? `<img src="${esc(ctx.url(site.logo))}" alt="${esc(site.logoAlt || site.siteName)}" width="1400" height="467">`
     : `<span class="home-logo__text">${esc(site.siteName)}</span>`;
-  const seriesLogo = mermaid.logo
-    ? `<img class="series-logo" src="${esc(ctx.url(mermaid.logo))}" alt="${esc(mermaid.logoAlt || mermaid.title)}">`
-    : `<span class="series-logo-text">${esc(mermaid.title)}</span>`;
+  const seriesLogoHtml = seriesLogo(ctx);
 
   const body = `<section class="home-intro">
   <h1 class="home-logo">${logo}</h1>
@@ -26,10 +24,10 @@ export function homePage(data) {
 </section>
 
 <section class="home-feature theme-mermaid" aria-labelledby="home-feature-title">
-  <div class="home-feature__visual${mermaid.mainVisual ? '' : ' series-hero__visual--placeholder'}">${when(mermaid.mainVisual, () => `<img src="${esc(ctx.url(mermaid.mainVisual))}" alt="${esc(mermaid.mainVisualAlt || '')}">`)}</div>
+  <div class="home-feature__visual${mermaid.mainVisual ? '' : ' series-hero__visual--placeholder'}"${visualPositionStyle(ctx)}>${when(mermaid.mainVisual, () => img(ctx, { src: mermaid.mainVisual, alt: mermaid.mainVisualAlt || '', width: 2000, height: 667 }))}</div>
   <div class="home-feature__body">
     <p class="home-feature__label">メイン連載</p>
-    <h2 class="home-feature__title" id="home-feature-title">${seriesLogo}</h2>
+    <h2 class="home-feature__title" id="home-feature-title">${seriesLogoHtml}</h2>
     ${when(mermaid.catchcopy, () => `<p class="home-feature__catch">${esc(mermaid.catchcopy)}</p>`)}
     ${when(main?.tagline, () => `<p class="home-feature__text">${esc(main.tagline)}</p>`)}
     <p class="button-row">
