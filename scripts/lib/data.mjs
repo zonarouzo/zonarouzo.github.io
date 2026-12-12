@@ -55,11 +55,13 @@ export function workTagNames(work) {
   return [...new Set(names)];
 }
 
-/** 作品一覧のカードに出すタグ：listTags があればそれ、なければ全タグの先頭から最大5個 */
-export const LIST_TAG_LIMIT = 5;
+/**
+ * 作品一覧のカードに出すタグ：listTags があればそれ、なければ登録されている全タグ。
+ * （一般作品は個別ページがなく、カードで紹介が完結するため、既定で全タグを表示する）
+ */
 export function workListTagNames(work) {
   if (Array.isArray(work?.listTags) && work.listTags.length) return [...new Set(work.listTags)];
-  return workTagNames(work).slice(0, LIST_TAG_LIMIT);
+  return workTagNames(work);
 }
 
 /** 作品ページのサイト内パス（末尾スラッシュ付き、先頭スラッシュなし） */
