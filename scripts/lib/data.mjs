@@ -91,7 +91,7 @@ export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
  * - メインの投稿サイト：mainPlatform（作品ごとの指定）→ Caita → site.json の platforms の順で最初にURLがあるサイト
  * - 代表URL：メインの投稿サイトの中で "main": true のリンク、なければ先頭
  * - サブ：代表URL以外のすべてのリンク（site.json の platforms の順、同じサイト内は登録順）
- * @returns {{ main: {p, l} | null, subs: {p, l}[] }}
+ * @returns {{ main: {p, l} | null, subs: {p, l}[], all: {p, l}[] }}  all は全リンク（platforms の順・サイト内は登録順）
  */
 export function readLinksOf(data, work) {
   const entries = [];
@@ -100,10 +100,29 @@ export function readLinksOf(data, work) {
     if (!Array.isArray(list)) continue;
     for (const l of list) if (l && typeof l.url === 'string' && l.url) entries.push({ p, l });
   }
-  if (!entries.length) return { main: null, subs: [] };
+  if (!entries.length) return { main: null, subs: [], all: [] };
   const has = (pid) => entries.some((e) => e.p.id === pid);
   const mainPid = [work.mainPlatform, 'caita'].find((pid) => pid && has(pid)) ?? entries[0].p.id;
   const ofMain = entries.filter((e) => e.p.id === mainPid);
   const main = ofMain.find((e) => e.l.main === true) ?? ofMain[0];
-  return { main, subs: entries.filter((e) => e !== main) };
+  return { main, subs: entries.filter((e) => e !== main), all: entries };
+}
+
+/**
+ * 作品検索の対象作品（作品単位・重複なし）を、作者指定の掲載順で返す：
+ * 『人魚と姫』本編 → スピンオフ（spinoffGroups の順。複数グループの作品は最初の位置）→ グループ未登録のスピンオフ（登録順）
+ * → その他の小説（otherNovelGroups の順）→ グループ未登録のその他の小説（登録順）
+ */
+export function searchOrder(data) {
+  const seen = new Set();
+  const out = [];
+  const add = (w) => { if (w && !seen.has(w.id)) { seen.add(w.id); out.push(w); } };
+  data.works.filter((w) => w.category === 'main').forEach(add);
+  const fromGroups = (groups, cat) => {
+    for (const g of groups ?? []) for (const id of g.works ?? []) { const w = data.workMap.get(id); if (w?.category === cat) add(w); }
+    data.works.filter((w) => w.category === cat).forEach(add);
+  };
+  fromGroups(data.layout.spinoffGroups, 'spinoff');
+  fromGroups(data.layout.otherNovelGroups, 'other');
+  return out;
 }

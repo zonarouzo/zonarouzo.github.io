@@ -1,7 +1,7 @@
 // 各ページの組み立て。戻り値は { path, html }。
-import { workPath, workTagNames } from './data.mjs';
+import { workPath, workTagNames, searchOrder, TAG_CATEGORIES } from './data.mjs';
 import {
-  esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList,
+  esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
   groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
@@ -297,4 +297,35 @@ export function notFoundPage(data) {
   <p class="button-row"><a class="button button--primary" href="./">トップページへ</a></p>
 </div>`;
   return { file: '404.html', html: layout(ctx, { title: 'ページが見つかりません', section: '', body, noindex: true, baseHref }) };
+}
+
+/**
+ * 作品検索用のデータ（assets/data/search.json）。ビルドのたびに管理データから自動生成する（手動管理しない）。
+ * - works: 作者指定の掲載順（searchOrder）・作品単位で重複なし。html は一覧と同じ共通作品カード
+ *   （サイトのルートを基準にした相対パスで出力し、search.js が読み込み時にページの位置に合わせて解決する）
+ * - tags: 検索候補の並び順（data/tags.json の順 → 未分類は作品での初出順）と配色カテゴリ
+ */
+export function searchData(data) {
+  const ctx = makeCtx(data, '');
+  const works = searchOrder(data);
+  const used = [];
+  for (const w of works) for (const t of workTagNames(w)) if (!used.includes(t)) used.push(t);
+  const classified = [...data.tagMap.keys()].filter((t) => used.includes(t));
+  const tags = [...classified, ...used.filter((t) => !data.tagMap.has(t))].map((name) => {
+    const c = data.tagMap.get(name);
+    return { name, category: TAG_CATEGORIES.includes(c) ? c : 'other' };
+  });
+  return {
+    path: 'assets/data/search.json',
+    json: JSON.stringify({
+      tags,
+      works: works.map((w) => ({
+        id: w.id,
+        title: w.title,
+        scope: w.series === 'mermaid' ? 'mermaid' : 'other',
+        tags: workTagNames(w),
+        html: workCard(ctx, w, { showCategory: true }),
+      })),
+    }),
+  };
 }

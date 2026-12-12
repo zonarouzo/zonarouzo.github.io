@@ -51,7 +51,8 @@
       if (e.target.closest('[data-close]') || e.target === dialog) dialog.close(); // 背景クリックでも閉じる
     });
     dialog.addEventListener('close', () => {
-      document.documentElement.classList.remove('is-dialog-open');
+      // 作品検索の画面が開いたままなら背景のスクロール停止は続ける
+      if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('is-dialog-open');
       clearTimeout(statusTimer);
       if (opener && document.contains(opener)) opener.focus(); // 元のシェアボタンへフォーカスを戻す
     });

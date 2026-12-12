@@ -2,6 +2,9 @@
 // すべてのページはここの部品を組み合わせて生成する。
 import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf } from './data.mjs';
 
+/** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
+const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
+
 /** HTMLエスケープ */
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -115,11 +118,15 @@ export function siteHeader(ctx, section) {
   return `<header class="site-header">
   <div class="site-header__inner">
     <a class="site-logo" href="${ctx.url('')}">${logo}</a>
-    <nav class="main-nav" aria-label="メインナビゲーション">
-      <ul>
-${NAV.map((n) => `        <li><a href="${ctx.url(n.path)}"${navAttrs(ctx, n.path, n.key, section)}>${esc(n.label)}</a></li>`).join('\n')}
-      </ul>
-    </nav>
+    <div class="site-header__right">
+      <nav class="main-nav" aria-label="メインナビゲーション">
+        <ul>
+${NAV.map((n) => `          <li><a href="${ctx.url(n.path)}"${navAttrs(ctx, n.path, n.key, section)}>${esc(n.label)}</a></li>`).join('\n')}
+        </ul>
+      </nav>
+      <span class="site-header__sep" aria-hidden="true"></span>
+      <button type="button" class="search-open" data-search-open aria-label="作品検索" title="作品検索">${SEARCH_SVG}</button>
+    </div>
   </div>
 </header>`;
 }
@@ -169,6 +176,7 @@ ${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n`
 <link rel="apple-touch-icon" href="${ctx.url('apple-touch-icon.png')}">
 <link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
 <script src="${ctx.url('assets/js/share.js')}" defer></script>
+<script src="${ctx.url('assets/js/search.js')}" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -197,8 +205,8 @@ export function cover(ctx, work, { lazy = true, width = 240, decorative = false 
 }
 
 /**
- * タグ一覧（表示のみ。クリック不可）。配色は data/tags.json の分類で決まり、どのページでも同じ。
- * 未分類のタグは共通色（tag--other）で表示する。
+ * タグ一覧。配色は data/tags.json の分類で決まり、どのページでも同じ。未分類のタグは共通色（tag--other）。
+ * 各タグはボタンで、押すとそのタグを選んだ状態で作品検索を開く（static/assets/js/search.js。検索対象は「すべて」）。
  */
 export function tagChips(ctx, names, { className = '' } = {}) {
   if (!names?.length) return '';
@@ -206,7 +214,7 @@ export function tagChips(ctx, names, { className = '' } = {}) {
   return `<ul class="${cls}" aria-label="タグ">${names
     .map((t) => {
       const cat = ctx.data.tagMap?.get(t);
-      return `<li class="tag tag--${TAG_CATEGORIES.includes(cat) ? cat : 'other'}">${esc(t)}</li>`;
+      return `<li><button type="button" class="tag tag--${TAG_CATEGORIES.includes(cat) ? cat : 'other'} tag--button" data-search-tag="${esc(t)}" aria-label="${esc(t)}（このタグで作品を探す）">${esc(t)}</button></li>`;
     })
     .join('')}</ul>`;
 }
@@ -228,39 +236,53 @@ function specialLink(ctx, work, className) {
     : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>作品特設ページ</span><span class="${className}-mark" aria-hidden="true">↗</span>${EXT_NOTE}</a>`;
 }
 
+/** 検索結果で表示する作品の分類 */
+const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫・スピンオフ', other: 'その他の小説' };
+
 /**
- * 作品カード（スピンオフ・その他の小説・関連作品で共通）。
- * カードだけで作品紹介が完結し、投稿サイトへ直接誘導する。リンク・ボタンは入れ子にせず、次の4つが独立している：
- *   1. メイン領域（表紙・タイトル・紹介文・タグ・メインの投稿サイト）… 代表URLへ
- *   2. サブリンク（代表URL以外の投稿サイト・URL）… 登録がある時だけ
- *   3. シェアボタン（汎用シェア。全作品）
- *   4. 作品特設ページ … 登録がある時だけ
+ * 作品カード（スピンオフ・その他の小説・関連作品・作品検索の結果で共通）。
+ * カードだけで作品紹介が完結し、投稿サイトへ直接誘導する。リンク・ボタンは入れ子にせず、次がそれぞれ独立している：
+ *   1. メイン領域 … タイトルのリンクをメイン領域全体に広げる（表紙・タイトル・紹介文の部分を押すと代表URLへ）
+ *   2. タグ … ボタン（メイン領域のリンクより手前に重ねる）。押すとタグ検索
+ *   3. サブリンク（代表URL以外の投稿サイト・URL）… 登録がある時だけ
+ *   4. シェアボタン（汎用シェア。全作品）
+ *   5. 作品特設ページ … 登録がある時だけ
  * 投稿サイトのURLが1件もない作品はメイン領域をリンクにしない（リンクを捏造しない）。
+ * 『人魚と姫』本編（作品検索の結果でのみ表示）は、メイン領域をサイト内の本編ページへのリンクにし、投稿サイトのリンクはすべてサブリンクに並べる。
+ * @param {object} o  headingLevel, showCategory（作品の分類を表示。作品検索の結果用）
  */
-export function workCard(ctx, work, { headingLevel = 3 } = {}) {
+export function workCard(ctx, work, { headingLevel = 3, showCategory = false } = {}) {
   const h = `h${headingLevel}`;
-  const { main, subs } = readLinksOf(ctx.data, work);
+  const isMain = work.category === 'main';
+  const { main, subs, all } = readLinksOf(ctx.data, work);
+  // メイン領域のリンク先
+  const target = isMain
+    ? { href: ctx.url(workPath(work)), internal: true, site: `<span class="work-card__site work-card__site--internal">シリーズページへ</span><span class="work-card__ext work-card__ext--internal" aria-hidden="true">›</span>`, note: '（シリーズページへ）' }
+    : main
+      ? {
+        href: main.l.url, internal: false,
+        site: `<span class="work-card__site">${platformIcon(ctx, main.p)}<span class="work-card__site-name">${esc(main.p.name)}</span>${when(main.l.label, () => `<span class="work-card__site-label">${esc(main.l.label)}</span>`)}</span><span class="work-card__ext">${EXT_SVG}</span>`,
+        note: `（${main.p.name}${main.l.label ? ` ${main.l.label}` : ''}・外部サイトが新しいタブで開きます）`,
+      }
+      : null;
+  const titleHtml = target
+    ? `<a class="work-card__link" href="${esc(target.href)}"${target.internal ? '' : ` ${EXT_ATTRS}`}>${esc(work.title)}<span class="visually-hidden">${esc(target.note)}</span></a>`
+    : esc(work.title);
+  const subList = isMain ? all : subs;
   // メイン領域はグリッド配置：PC は表紙の右にタイトル・紹介文・タグ・投稿サイト、スマホはタグと投稿サイトをカード全幅に
-  const inner = `<div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!main })}</div>
+  const mainArea = `<div class="work-card__main${target ? '' : ' work-card__main--static'}">
+    <div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!target })}</div>
     <div class="work-card__head">
-      <${h} class="work-card__title">${esc(work.title)}</${h}>
+      ${when(showCategory, () => `<p class="work-card__category">${esc(CATEGORY_LABEL[work.category] ?? '')}</p>`)}
+      <${h} class="work-card__title">${titleHtml}</${h}>
       ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
     </div>
     ${tagChips(ctx, workListTagNames(work), { className: 'work-card__tags' })}
-    ${when(main, () => `<div class="work-card__footer">
-      <span class="work-card__site">${platformIcon(ctx, main.p)}<span class="work-card__site-name">${esc(main.p.name)}</span>${when(main.l.label, () => `<span class="work-card__site-label">${esc(main.l.label)}</span>`)}</span>
-      <span class="work-card__ext">${EXT_SVG}</span>
-    </div>${EXT_NOTE}`)}`;
-  const mainArea = main
-    ? `<a class="work-card__main" href="${esc(main.l.url)}" ${EXT_ATTRS}>
-    ${inner}
-  </a>`
-    : `<div class="work-card__main work-card__main--static">
-    ${inner}
+    ${when(target, () => `<div class="work-card__footer" aria-hidden="true">${target.site}</div>`)}
   </div>`;
-  const subHtml = subs.length
-    ? `<ul class="work-card__subs" aria-label="ほかの投稿サイト・話">
-${subs.map(({ p, l }) => {
+  const subHtml = subList.length
+    ? `<ul class="work-card__subs" aria-label="${isMain ? '投稿サイト' : 'ほかの投稿サイト・話'}">
+${subList.map(({ p, l }) => {
   const { short, full } = platformLabel(p);
   const name = full + (l.label ? ` ${l.label}` : '');
   return `      <li><a class="work-card__sub" href="${esc(l.url)}" ${EXT_ATTRS}${short !== full ? ` title="${esc(name)}"` : ''}>${platformIcon(ctx, p)}${short !== full
@@ -269,9 +291,9 @@ ${subs.map(({ p, l }) => {
 }).join('\n')}
     </ul>`
     : '';
-  const special = specialLink(ctx, work, 'work-card__special');
+  const special = isMain ? '' : specialLink(ctx, work, 'work-card__special');
   // 下部：サブリンクとシェアボタン（右寄せ。収まらなければ次の行の右端へ）、その下に特設ページ
-  return `<li class="work-card">
+  return `<li class="work-card" data-work-id="${esc(work.id)}">
   ${mainArea}
   <div class="work-card__links">
     <div class="work-card__actions">

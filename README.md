@@ -105,6 +105,7 @@ data/                 管理データ（作品情報・掲載順など）← 通
 static/               そのまま公開されるファイル
   assets/css/style.css  スタイル（配色・フォントはCSS変数）
   assets/js/share.js    汎用シェア（Web Share API／コピー用ダイアログ）
+  assets/js/search.js   作品検索（データはビルド時に assets/data/search.json として自動生成）
   images/covers/      表紙画像
   images/cards/       リンクカード用画像
   images/mermaid/     『人魚と姫』ロゴ・メインビジュアル

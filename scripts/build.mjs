@@ -8,7 +8,7 @@ import path from 'node:path';
 import { loadData, OUT_DIR, STATIC_DIR, hasInternalPage } from './lib/data.mjs';
 import { validate, report } from './lib/validate.mjs';
 import {
-  homePage, mermaidMainPage, spinoffsPage, timelinePage, novelsPage, aboutPage, workPage, notFoundPage,
+  homePage, mermaidMainPage, spinoffsPage, timelinePage, novelsPage, aboutPage, workPage, notFoundPage, searchData,
 } from './lib/pages.mjs';
 
 const data = loadData();
@@ -39,6 +39,11 @@ for (const p of pages) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, p.html);
 }
+// 作品検索用データ（管理データから自動生成）
+const search = searchData(data);
+fs.mkdirSync(path.dirname(path.join(OUT_DIR, search.path)), { recursive: true });
+fs.writeFileSync(path.join(OUT_DIR, search.path), search.json);
+
 const nf = notFoundPage(data);
 fs.writeFileSync(path.join(OUT_DIR, nf.file), nf.html);
 
