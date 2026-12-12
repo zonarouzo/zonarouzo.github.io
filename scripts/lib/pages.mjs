@@ -2,7 +2,7 @@
 import { workPath, workTagNames } from './data.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -86,7 +86,7 @@ export function mermaidMainPage(data) {
       <span class="guide-card__more">${spinoffCount ? `${spinoffCount}作品を見る` : '一覧を見る'}<span class="guide-card__arrow" aria-hidden="true">›</span></span>
     </a>
   </section>
-  ${shareX(ctx, `『${mermaid.title}』 | ${data.site.siteName}`)}
+  ${when(main, () => shareSection(workShareText(ctx, main)))}
 </div>`;
 
   return {
@@ -158,7 +158,6 @@ export function novelsPage(data) {
   const body = `<div class="container">
   <header class="page-header">
     <h1 class="page-title">その他の小説</h1>
-    <p class="page-lead">『${esc(data.mermaid.title)}』とは関係のない、中編・短編などの小説です。</p>
   </header>
   ${groupedWorks(ctx, data.layout.otherNovelGroups ?? [], { toc: true })}
 </div>`;
@@ -263,7 +262,7 @@ export function workPage(data, work) {
       <div class="prose">${paragraphs(work.synopsis)}</div>
     </section>`)}
     ${platformLinks(ctx, work, work.links)}
-    ${shareX(ctx, `『${work.title}』 | ${data.site.siteName}`)}
+    ${shareSection(workShareText(ctx, work))}
     ${when(related.length, () => `<section class="related">
       <h2 class="section-title">関連作品</h2>
       ${workList(ctx, related)}

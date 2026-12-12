@@ -168,6 +168,7 @@ ${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n`
 <link rel="icon" href="${ctx.url('images/site/icon-192.png')}" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="${ctx.url('apple-touch-icon.png')}">
 <link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
+<script src="${ctx.url('assets/js/share.js')}" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -229,25 +230,27 @@ function specialLink(ctx, work, className) {
 
 /**
  * 作品カード（スピンオフ・その他の小説・関連作品で共通）。
- * カードだけで作品紹介が完結し、投稿サイトへ直接誘導する。リンクは入れ子にせず、次の3領域が独立したリンク：
+ * カードだけで作品紹介が完結し、投稿サイトへ直接誘導する。リンク・ボタンは入れ子にせず、次の4つが独立している：
  *   1. メイン領域（表紙・タイトル・紹介文・タグ・メインの投稿サイト）… 代表URLへ
  *   2. サブリンク（代表URL以外の投稿サイト・URL）… 登録がある時だけ
- *   3. 作品特設ページ … 登録がある時だけ
+ *   3. シェアボタン（汎用シェア。全作品）
+ *   4. 作品特設ページ … 登録がある時だけ
  * 投稿サイトのURLが1件もない作品はメイン領域をリンクにしない（リンクを捏造しない）。
  */
 export function workCard(ctx, work, { headingLevel = 3 } = {}) {
   const h = `h${headingLevel}`;
   const { main, subs } = readLinksOf(ctx.data, work);
+  // メイン領域はグリッド配置：PC は表紙の右にタイトル・紹介文・タグ・投稿サイト、スマホはタグと投稿サイトをカード全幅に
   const inner = `<div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!main })}</div>
-    <div class="work-card__body">
+    <div class="work-card__head">
       <${h} class="work-card__title">${esc(work.title)}</${h}>
       ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
-      ${tagChips(ctx, workListTagNames(work))}
-      ${when(main, () => `<div class="work-card__footer">
-        <span class="work-card__site">${platformIcon(ctx, main.p)}<span class="work-card__site-name">${esc(main.p.name)}</span>${when(main.l.label, () => `<span class="work-card__site-label">${esc(main.l.label)}</span>`)}</span>
-        <span class="work-card__ext">${EXT_SVG}</span>
-      </div>${EXT_NOTE}`)}
-    </div>`;
+    </div>
+    ${tagChips(ctx, workListTagNames(work), { className: 'work-card__tags' })}
+    ${when(main, () => `<div class="work-card__footer">
+      <span class="work-card__site">${platformIcon(ctx, main.p)}<span class="work-card__site-name">${esc(main.p.name)}</span>${when(main.l.label, () => `<span class="work-card__site-label">${esc(main.l.label)}</span>`)}</span>
+      <span class="work-card__ext">${EXT_SVG}</span>
+    </div>${EXT_NOTE}`)}`;
   const mainArea = main
     ? `<a class="work-card__main" href="${esc(main.l.url)}" ${EXT_ATTRS}>
     ${inner}
@@ -267,12 +270,16 @@ ${subs.map(({ p, l }) => {
     </ul>`
     : '';
   const special = specialLink(ctx, work, 'work-card__special');
+  // 下部：サブリンクとシェアボタン（右寄せ。収まらなければ次の行の右端へ）、その下に特設ページ
   return `<li class="work-card">
   ${mainArea}
-  ${when(subHtml || special, () => `<div class="work-card__links">
-    ${subHtml}
+  <div class="work-card__links">
+    <div class="work-card__actions">
+      ${subHtml}
+      ${shareButton(workShareText(ctx, work), { label: `『${work.title}』`, className: 'work-card__share' })}
+    </div>
     ${special}
-  </div>`)}
+  </div>
 </li>`;
 }
 
@@ -508,13 +515,68 @@ ${items.map(({ url, p }) => `  <li><a class="account-card" href="${esc(url)}" ta
 </ul>`;
 }
 
-/** X 共有ボタン（JavaScript不要のインテントリンク） */
-export function shareX(ctx, text) {
-  const u = new URL('https://x.com/intent/tweet');
-  u.searchParams.set('text', text);
-  u.searchParams.set('url', ctx.abs(ctx.pagePath));
-  return `<div class="share">
-  <a class="share-x" href="${esc(u.href)}" target="_blank" rel="noopener"><span aria-hidden="true">𝕏</span> でシェア${EXT_NOTE}</a>
-</div>`;
+/* ---------- シェア（特定のSNSに依存しない汎用シェア） ----------
+ * 共有テキストはビルド時に管理データから生成し、ボタンの data-share-text に埋め込む。
+ * ボタンを押すと static/assets/js/share.js が端末の標準共有メニュー（Web Share API）を開き、
+ * 非対応・失敗時はコピー用のダイアログを表示する。共有文にハッシュタグ・作者名・タグ等は自動追加しない。
+ */
+
+/** リンクの補足（章・巻など）。displayTitle が作品タイトルで始まる場合は重複部分を省く（例：人魚と姫【１】＋一章〜四章 → 【１】一章〜四章） */
+function linkNote(work, l) {
+  let head = l.displayTitle ?? '';
+  if (head && work.title && head.startsWith(work.title)) head = head.slice(work.title.length).trim();
+  return `${head}${l.label ?? ''}`.trim();
 }
 
+/** 作品の特設ページの絶対URL（本編は『人魚と姫』本編ページ）。なければ null */
+function specialPageAbs(ctx, work) {
+  if (work.category === 'main' && work.series === 'mermaid') return ctx.abs(workPath(work));
+  const sp = specialPageOf(work);
+  if (!sp) return null;
+  return sp.internal ? ctx.abs(sp.href) : sp.href;
+}
+
+/**
+ * 作品の共有テキスト：『タイトル』／一行紹介文／投稿サイトごとの全URL（site.json の platforms の順、サイト内は登録順）／特設ページ。
+ * 未登録の項目は行ごと省略する。URLは登録されたものをそのまま使う。
+ */
+export function workShareText(ctx, work) {
+  const blocks = [`『${work.title}』`];
+  if (work.tagline) blocks.push(work.tagline);
+  const lines = [];
+  for (const p of ctx.data.site.platforms ?? []) {
+    const list = (work.links?.[p.id] ?? []).filter((l) => l?.url);
+    if (!list.length) continue;
+    lines.push(`■ ${p.name}`);
+    for (const l of list) {
+      const note = linkNote(work, l);
+      if (note) lines.push(note);
+      lines.push(l.url);
+    }
+  }
+  const sp = specialPageAbs(ctx, work);
+  if (sp) lines.push('■ 特設ページ', sp);
+  if (lines.length) blocks.push(lines.join('\n'));
+  return blocks.join('\n\n');
+}
+
+/** サイト・ページそのものの共有テキスト：タイトル／短い説明（あれば）／ページURL */
+export function pageShareText(ctx, { title, description } = {}) {
+  return [title || ctx.data.site.siteName, description, ctx.abs(ctx.pagePath)].filter(Boolean).join('\n\n');
+}
+
+/** 共有アイコン（Lucide「share-2」ISC License をもとにしたインラインSVG） */
+const SHARE_SVG = '<svg class="share-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></g></svg>';
+
+/** シェアボタン（共通）。label は読み上げ用の補足（例：作品名） */
+export function shareButton(text, { label = '', className = '' } = {}) {
+  const cls = ['share-button', className].filter(Boolean).join(' ');
+  return `<button type="button" class="${cls}" data-share-text="${esc(text)}"${label ? ` aria-label="${esc(label)}をシェア"` : ''}>${SHARE_SVG}<span>シェア</span></button>`;
+}
+
+/** ページ下部のシェア欄（本編ページ・特設ページ）。作品ページでは作品の共有テキストを使う */
+export function shareSection(text) {
+  return `<div class="share">
+  ${shareButton(text)}
+</div>`;
+}

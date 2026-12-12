@@ -104,6 +104,7 @@ data/                 管理データ（作品情報・掲載順など）← 通
   tags.json           タグと配色カテゴリ（4系統）の対応表（サイト全体で共通）
 static/               そのまま公開されるファイル
   assets/css/style.css  スタイル（配色・フォントはCSS変数）
+  assets/js/share.js    汎用シェア（Web Share API／コピー用ダイアログ）
   images/covers/      表紙画像
   images/cards/       リンクカード用画像
   images/mermaid/     『人魚と姫』ロゴ・メインビジュアル
@@ -120,7 +121,7 @@ scripts/
   edit-data.mjs       GitHub Actions（手動実行）からのデータ修正
   lib/data.mjs        データ読み込み
   lib/validate.mjs    検証ルール
-  lib/components.mjs  共通部品（ヘッダー・フッター・作品カード・リンクカード等）
+  lib/components.mjs  共通部品（ヘッダー・フッター・作品カード・リンクカード・シェア等）
   lib/pages.mjs       各ページの組み立て
 docs/                 設計・運用ドキュメント
 .github/workflows/deploy.yml        GitHub Pages へのデプロイ

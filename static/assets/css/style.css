@@ -20,6 +20,7 @@
   --color-accent-strong: #6f5038;
   --color-accent-soft: #f2ebe1;
   --color-link: #7a5a3f;
+  --color-work-title: #493a30;  /* 作品カードのタイトル（濃いブラウン） */
   --color-on-accent: #ffffff;
   --color-warning-bg: #fff7e8;
   --color-warning-border: #e7c88d;
@@ -106,6 +107,7 @@ main.theme-mermaid {
   --color-accent-strong: var(--mm-heading);
   --color-accent-soft: var(--mm-blue-soft);
   --color-link: #3d5a96;
+  --color-work-title: var(--mm-heading);
   --color-placeholder-from: var(--mm-blue-soft);
   --color-placeholder-to: var(--mm-lavender-soft);
   --shadow: 0 1px 2px rgba(52, 75, 121, 0.05), 0 4px 14px rgba(52, 75, 121, 0.06);
@@ -284,9 +286,12 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
   box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s;
 }
-/* メイン領域：表紙・タイトル・紹介文・タグ・メインの投稿サイト（全体で1つのリンク） */
+/* メイン領域：表紙・タイトル・紹介文・タグ・メインの投稿サイト（全体で1つのリンク）
+   PC：表紙の右にタイトル・紹介文・タグ・投稿サイト／スマホ：上段は表紙＋タイトル・紹介文、タグと投稿サイトはカード全幅 */
 .work-card__main {
-  flex: 1; display: flex; gap: 1rem; padding: 1rem; min-width: 0;
+  flex: 1; display: grid; min-width: 0; padding: 1rem; column-gap: 1rem;
+  grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto 1fr;
+  grid-template-areas: "cover head" "cover tags" "cover foot";
   color: var(--color-text); text-decoration: none; border-radius: var(--radius) var(--radius) 0 0;
   transition: background-color 0.15s;
 }
@@ -294,13 +299,15 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
 a.work-card__main:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-accent-soft) 40%, transparent); }
 a.work-card__main:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 .work-card:has(> a.work-card__main:hover) { box-shadow: var(--shadow-hover); border-color: var(--color-accent); }
-.work-card__cover { flex: 0 0 96px; align-self: flex-start; }
+.work-card__cover { grid-area: cover; align-self: start; }
 .work-card__cover .cover-placeholder { font-size: 0.65rem; padding: 8%; }
-.work-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.work-card__title { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; }
+.work-card__head { grid-area: head; min-width: 0; }
+/* 作品タイトルはカード内で最も目立つ文字（明朝・太字・濃いブラウン。シリーズページは青紺） */
+.work-card__title { font-size: 1.16rem; font-weight: 700; line-height: 1.5; letter-spacing: 0.03em; color: var(--color-work-title); margin: 0; overflow-wrap: anywhere; }
 a.work-card__main:hover .work-card__title { color: var(--color-accent-strong); }
-.work-card__tagline { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.7; color: var(--color-text-muted); overflow-wrap: anywhere; }
-.work-card__footer { margin-top: auto; padding-top: 0.7rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.work-card__tagline { margin: 0.45rem 0 0; font-size: 0.85rem; line-height: 1.7; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.work-card__tags { grid-area: tags; margin-top: 0.65rem; }
+.work-card__footer { grid-area: foot; align-self: end; padding-top: 0.7rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .work-card__site { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.15rem 0.4rem; min-width: 0; font-size: 0.85rem; color: var(--color-text-muted); letter-spacing: 0.03em; }
 .work-card__site .platform-icon { width: 18px; height: 18px; }
 .work-card__site-label { font-size: 0.8rem; overflow-wrap: anywhere; }
@@ -308,12 +315,14 @@ a.work-card__main:hover .work-card__title { color: var(--color-accent-strong); }
 .work-card__site-label::before { content: "・"; }
 .work-card__ext { flex: none; display: inline-flex; color: var(--color-text-muted); transition: color 0.15s; }
 a.work-card__main:hover .work-card__ext { color: var(--color-accent-strong); }
-/* サブリンク・作品特設ページ（登録がある時だけ。細い区切り線の下に控えめに表示） */
-.work-card__links { border-top: 1px solid var(--color-border); padding: 0.2rem 1rem; display: flex; flex-direction: column; }
+/* 下部：サブリンク＋シェアボタン（右寄せ。収まらなければ次の行の右端）、その下に作品特設ページ（登録がある時だけ） */
+.work-card__links { border-top: 1px solid var(--color-border); padding: 0 1rem; display: flex; flex-direction: column; }
 .work-card__links > * + * { border-top: 1px dashed var(--color-border); }
-.work-card__subs { display: flex; flex-wrap: wrap; gap: 0 1.1rem; padding: 0.3rem 0; }
+.work-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.75rem; padding: 0.4rem 0; }
+.work-card__subs { display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+.work-card__share { margin-left: auto; }
 .work-card__sub, .work-card__special {
-  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0; min-height: 2rem;
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0; min-height: 2.25rem;
   font-size: 0.84rem; color: var(--color-text-muted); text-decoration: none; border-radius: 4px;
 }
 .work-card__sub .platform-icon { width: 15px; height: 15px; }
@@ -322,12 +331,14 @@ a.work-card__main:hover .work-card__ext { color: var(--color-accent-strong); }
 .work-card__sub:hover, .work-card__special:hover { color: var(--color-accent-strong); text-decoration: underline; }
 .work-card__special { display: flex; color: var(--color-link); padding: 0.45rem 0; }
 .work-card__special-mark { margin-left: auto; font-size: 1.1em; }
-@media (max-width: 480px) {
-  .work-card__main { padding: 0.85rem; gap: 0.85rem; }
-  .work-card__links { padding: 0.15rem 0.85rem; }
-  .work-card__cover { flex-basis: 80px; }
+@media (max-width: 600px) {
+  .work-card__main {
+    padding: 0.9rem; column-gap: 0.85rem; grid-template-columns: 80px minmax(0, 1fr); grid-template-rows: auto auto auto;
+    grid-template-areas: "cover head" "tags tags" "foot foot";
+  }
+  .work-card__tags { margin-top: 0.8rem; }
+  .work-card__links { padding: 0 0.9rem; }
 }
-main.theme-mermaid .work-card__title { color: var(--mm-heading); }
 main.theme-mermaid a.work-card__main:hover .work-card__title { color: var(--mm-blue); }
 main.theme-mermaid .work-card:has(> a.work-card__main:hover) { border-color: var(--mm-line-strong); }
 
@@ -424,11 +435,52 @@ main.theme-mermaid .link-card:hover .link-card__title { color: var(--mm-blue); }
   margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);
   display: flex; justify-content: flex-end;
 }
-.share-x {
-  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 1.1rem; border-radius: 999px;
-  background: #1a1a1a; color: #fff; text-decoration: none; font-size: 0.85rem;
+/* 汎用シェアボタン（作品カード・本編ページ・特設ページで共通。控えめな白いボタン） */
+.share-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.25rem; padding: 0.3rem 0.8rem;
+  background: var(--color-surface); color: var(--color-link); border: 1px solid var(--color-border); border-radius: var(--radius-small);
+  font: inherit; font-size: 0.82rem; letter-spacing: 0.05em; line-height: 1.2; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.share-x:hover { background: #000; color: #fff; }
+.share-button:hover { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-accent-strong); }
+.share-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.share-svg { flex: none; }
+.share .share-button { font-size: 0.88rem; padding: 0.45rem 1.1rem; }
+main.theme-mermaid .share-button:hover { border-color: var(--mm-line-strong); }
+
+/* シェア用ダイアログ（Web Share API 非対応・失敗時。static/assets/js/share.js が生成） */
+html.is-dialog-open { overflow: hidden; }
+.share-dialog {
+  width: min(100% - 2rem, 34rem); max-height: min(88dvh, 44rem); padding: 1.1rem 1.25rem 1.25rem;
+  border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text);
+  box-shadow: 0 12px 40px rgba(40, 30, 20, 0.2);
+}
+.share-dialog[open] { display: flex; flex-direction: column; }
+.share-dialog::backdrop { background: rgba(40, 32, 26, 0.45); }
+.share-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.share-dialog__title { margin: 0; font-size: 1.1rem; }
+.share-dialog__close {
+  flex: none; width: 2.5rem; height: 2.5rem; margin: -0.4rem -0.6rem -0.4rem 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--color-text-muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
+}
+.share-dialog__close:hover { background: var(--color-accent-soft); color: var(--color-text); }
+.share-dialog__text {
+  flex: 1 1 auto; min-height: 6rem; overflow: auto; padding: 0.85rem 1rem;
+  background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-small);
+  font-size: 0.9rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
+  user-select: text; -webkit-user-select: text;
+}
+.share-dialog__status { min-height: 1.5em; margin: 0.6rem 0 0; font-size: 0.85rem; text-align: center; }
+.share-dialog__status.is-success { color: #2f6b3a; }
+.share-dialog__status.is-error { color: #a33a2c; }
+.share-dialog__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.4rem; }
+.share-dialog__copy, .share-dialog__cancel {
+  min-height: 2.75rem; padding: 0.5rem 1.4rem; border-radius: var(--radius-small); font: inherit; font-size: 0.92rem; cursor: pointer;
+}
+.share-dialog__copy { background: var(--color-accent); color: var(--color-on-accent); border: 1px solid var(--color-accent); }
+.share-dialog__copy:hover { background: var(--color-accent-strong); border-color: var(--color-accent-strong); }
+.share-dialog__cancel { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+.share-dialog__cancel:hover { border-color: var(--color-accent); }
 
 /* ---------- top page ---------- */
 .page-home > section { width: min(100% - 2.5rem, var(--content-width)); margin-inline: auto; }
