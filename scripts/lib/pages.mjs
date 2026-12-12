@@ -2,7 +2,7 @@
 import { workPath } from './data.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, metaChips, tagList, workList,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, seriesTags, seriesLogo, visualPositionStyle, img,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, seriesTags, heroCatch, seriesLogo, visualPositionStyle, img,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -63,6 +63,7 @@ export function mermaidMainPage(data) {
 
   const body = `${mermaidHero(ctx, { large: true, current: 'main', headingIsTitle: true })}
 <div class="container container--narrow">
+  ${when(data.mermaid.mainVisual && data.mermaid.catchcopy, () => `<p class="series-catch">${esc(heroCatch(data.mermaid))}</p>`)}
   ${seriesTags(main)}
   ${when(main?.spoilerWarning, () => `<div class="notice notice--warning"><p class="notice__title">ネタバレについて</p><p>${esc(main.spoilerWarning)}</p></div>`)}
   ${when(main?.synopsis, () => `<section class="prose-section">

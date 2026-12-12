@@ -483,27 +483,44 @@ ul { padding: 0; margin: 0; list-style: none; }
 .series-hero--with-visual.series-hero--large { align-items: flex-start; padding: 0; }
 .series-hero--with-visual.series-hero--compact { justify-content: flex-start; }
 .series-hero--with-visual .series-hero__caption {
-  text-align: left; background: none; padding: 0;
+  /* ロゴ幅：画面幅の44%・520px・（領域の高さ−キャッチコピー分）×ロゴの縦横比2.5 のうち最小 */
+  --logo-w: min(44vw, 520px, calc((var(--hero-h, 240px) - 84px) * 2.5));
+  text-align: center; background: none; padding: 0;
   /* 本文コンテナ（--content-width）の左端にそろえる */
   margin-left: max(1.25rem, calc((100% - var(--content-width)) / 2));
 }
+/* 白い光彩（使用イメージに合わせる） */
 .series-hero--with-visual .series-logo {
   margin: 0;
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
+  /* 上下左右にずらした影を重ねて白い縁取りにし、外側に白いぼかしを加える（太さは --logo-stroke） */
+  --logo-stroke: 2px;
+  filter:
+    drop-shadow(var(--logo-stroke) 0 0 #fff) drop-shadow(calc(var(--logo-stroke) * -1) 0 0 #fff)
+    drop-shadow(0 var(--logo-stroke) 0 #fff) drop-shadow(0 calc(var(--logo-stroke) * -1) 0 #fff)
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.9));
 }
-/* ロゴ幅：画面幅の44%・520px・（領域の高さ−キャッチコピー分）×ロゴの縦横比2.5 のうち最小 */
-.series-hero--with-visual.series-hero--large .series-logo {
-  width: min(44vw, 520px, calc((var(--hero-h) - 84px) * 2.5)); max-height: none; height: auto;
-}
+.series-hero--with-visual.series-hero--large .series-logo { width: var(--logo-w); max-height: none; height: auto; }
+/* キャッチコピーはロゴの幅に合わせて1行・中央寄せ（文字サイズをロゴ幅から計算） */
 .series-hero--with-visual .series-hero__catch {
-  margin: 0.25rem 0 0; max-width: min(46vw, 560px);
-  color: #17405a; font-weight: 600;
-  text-shadow: 0 0 3px #fff, 0 0 8px #fff, 0 0 16px rgba(255, 255, 255, 0.95);
+  width: var(--logo-w); max-width: none; margin: 0.2rem 0 0;
+  font-size: calc(var(--logo-w) / 24); white-space: nowrap; letter-spacing: 0.02em;
+  color: #17405a; font-weight: 700;
+  /* 白い縁取り（文字の外側だけに描く）＋白いぼかし */
+  -webkit-text-stroke: 0.22em #fff; paint-order: stroke fill;
+  text-shadow: 0 0 6px #fff, 0 0 12px #fff, 0 0 20px rgba(255, 255, 255, 0.9);
 }
 .series-hero--with-visual.series-hero--compact .series-logo { height: 64px; width: auto; max-height: none; }
+/* スマートフォン用のキャッチコピー（本文側、タグの上に表示）。PCでは非表示 */
+.series-catch { display: none; }
 @media (max-width: 640px) {
-  .series-hero--with-visual .series-hero__caption { margin-left: 0.9rem; }
-  .series-hero--with-visual.series-hero--large .series-logo { width: min(58vw, calc((var(--hero-h) - 70px) * 2.5)); }
-  .series-hero--with-visual .series-hero__catch { max-width: 60vw; font-size: 0.82rem; }
+  .series-hero--with-visual .series-hero__caption { margin-left: 0.9rem; --logo-w: min(68vw, calc((var(--hero-h) - 40px) * 2.5)); }
+  .series-hero--with-visual .series-hero__catch { display: none; }
   .series-hero--with-visual.series-hero--compact .series-logo { height: 52px; }
+  .series-hero--with-visual .series-logo { --logo-stroke: 1.5px; }
+  .series-catch {
+    display: block; margin: 1.5rem 0 0; text-align: center;
+    font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: #17405a;
+    text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .series-catch + .series-tags { margin-top: 0.75rem; }
 }

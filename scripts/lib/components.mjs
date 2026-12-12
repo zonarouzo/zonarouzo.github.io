@@ -354,6 +354,11 @@ export function visualPositionStyle(ctx) {
   return decl ? ` style="${esc(decl)}"` : '';
 }
 
+/** メインビジュアル上に表示するキャッチコピー（作者の了承を得て、末尾の「。」を表示時のみ省く） */
+export function heroCatch(mermaid) {
+  return (mermaid.catchcopy ?? '').replace(/。$/, '');
+}
+
 export function mermaidHero(ctx, { large = false, current, headingIsTitle = false }) {
   const { mermaid } = ctx.data;
   const logo = seriesLogo(ctx, { eager: large });
@@ -369,7 +374,7 @@ export function mermaidHero(ctx, { large = false, current, headingIsTitle = fals
   <div class="series-hero__visual${visual ? '' : ' series-hero__visual--placeholder'}">${visual}</div>
   <div class="series-hero__caption">
     ${titleEl}
-    ${when(large && mermaid.catchcopy, () => `<p class="series-hero__catch">${esc(mermaid.catchcopy)}</p>`)}
+    ${when(large && mermaid.catchcopy, () => `<p class="series-hero__catch">${esc(heroCatch(mermaid))}</p>`)}
   </div>
 </div>
 <nav class="sub-nav" aria-label="『${esc(mermaid.title)}』メニュー">
