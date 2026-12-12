@@ -66,6 +66,60 @@
     var(--color-bg);
 }
 
+/*
+ * 『人魚と姫』シリーズページ専用の配色（本編・スピンオフ・年表・シリーズ作品の詳細ページの <main>）。
+ * メインビジュアルの色（ルリの青・紫／サクラのピンク／海の水色／ロゴの金色）を淡く取り入れる。
+ * トップページの紹介枠（section.theme-mermaid）や共通ヘッダー・フッターには適用しない。
+ * 配色を変えるときは --mm-* の値を変更する。
+ */
+main.theme-mermaid {
+  /* パレット */
+  --mm-bg-sky: #f0f7ff;        /* 背景・淡い水色（上） */
+  --mm-bg-lavender: #faf6fc;   /* 背景・淡いラベンダー（下） */
+  --mm-heading: #344b79;       /* 見出し・深い青紺 */
+  --mm-text: #36343f;          /* 本文 */
+  --mm-text-muted: #5e6075;    /* 補足文字 */
+  --mm-line: #dcdff2;          /* 区切り線・枠線（淡い青紫） */
+  --mm-line-strong: #b6bde3;   /* ホバー時の枠線 */
+  --mm-blue: #4a63a8;          /* アクセント（ロゴに合わせた青） */
+  --mm-blue-soft: #e3edf9;     /* 淡い青 */
+  --mm-lavender-soft: #eae5f8; /* ラベンダー */
+  --mm-pink-soft: #f5e3ef;     /* 淡いピンク */
+  --mm-gold: #c8aa69;          /* 補助的な金色（ごく小さな装飾のみ） */
+  /* タグの文字色（各背景色の上でコントラスト比 4.5 以上） */
+  --mm-tag-rose: #8e3f69;
+  --mm-tag-purple: #5f4796;
+  --mm-tag-blue: #2f5a8f;
+  --mm-tag-neutral-bg: #eef0f6;
+  --mm-tag-neutral: #4a4f66;
+
+  /* 共通部品が参照する変数をシリーズ用に置き換える */
+  --color-bg: var(--mm-bg-sky);
+  --color-text: var(--mm-text);
+  --color-text-muted: var(--mm-text-muted);
+  --color-border: var(--mm-line);
+  --color-accent: var(--mm-blue);
+  --color-accent-strong: var(--mm-heading);
+  --color-accent-soft: var(--mm-blue-soft);
+  --color-link: #3d5a96;
+  --color-placeholder-from: var(--mm-blue-soft);
+  --color-placeholder-to: var(--mm-lavender-soft);
+  --shadow: 0 1px 2px rgba(52, 75, 121, 0.05), 0 4px 14px rgba(52, 75, 121, 0.06);
+  --shadow-hover: 0 2px 4px rgba(52, 75, 121, 0.06), 0 8px 22px rgba(52, 75, 121, 0.09);
+  /* ごく淡い水色 → ラベンダーのグラデーション（ページ全体の高さで変化） */
+  background: linear-gradient(180deg, var(--mm-bg-sky) 0%, #f5f6fd 55%, var(--mm-bg-lavender) 100%);
+}
+main.theme-mermaid .page-title,
+main.theme-mermaid .work-detail__title,
+main.theme-mermaid .section-title:not(.section-title--sub),
+main.theme-mermaid .work-group__title { color: var(--mm-heading); }
+/* セクション見出しの下線：淡い青紫の線の左端に、金色の短い線を添える */
+main.theme-mermaid .section-title { position: relative; }
+main.theme-mermaid .section-title::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; width: 2.5rem; height: 1px; background: var(--mm-gold);
+}
+main.theme-mermaid .section-title--sub::after { content: none; }
+
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
@@ -211,6 +265,8 @@ ul { padding: 0; margin: 0; list-style: none; }
 .cover-frame > span { padding: 12%; }
 .cover-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .cover-placeholder--mermaid { background: linear-gradient(160deg, #e3f2f8, #a8d0e4); color: #1d4a66; }
+/* シリーズページ内の表紙の代替表示：淡い青 → ラベンダー（トップページでは従来の水色のまま） */
+main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160deg, var(--mm-blue-soft), var(--mm-lavender-soft)); color: var(--mm-heading); }
 
 /* ---------- work list (list format) ---------- */
 .work-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 1rem; }
@@ -293,6 +349,10 @@ ul { padding: 0; margin: 0; list-style: none; }
   overflow-wrap: anywhere; color: var(--color-text);
 }
 .link-card:hover .link-card__title { color: var(--color-accent-strong); }
+/* シリーズページ：白背景のまま、タイトルを青紺に。ホバーは枠線の色と影だけを控えめに変える */
+main.theme-mermaid .link-card__title { color: var(--mm-heading); }
+main.theme-mermaid .link-card:hover { border-color: var(--mm-line-strong); }
+main.theme-mermaid .link-card:hover .link-card__title { color: var(--mm-blue); }
 .link-card__label { margin-top: 0.15rem; font-size: 0.88rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
 .link-card__note { margin-top: 0.15rem; font-size: 0.8rem; color: var(--color-text-muted); }
 .link-card__footer { margin-top: auto; padding-top: 0.6rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
@@ -413,6 +473,8 @@ ul { padding: 0; margin: 0; list-style: none; }
 .sub-nav a:hover { color: var(--color-accent-strong); }
 .sub-nav a.is-active { color: var(--color-accent-strong); border-bottom-color: var(--color-accent); font-weight: 600; }
 .sub-nav small { font-size: 0.68rem; color: var(--color-text-muted); font-weight: 400; }
+main.theme-mermaid .sub-nav a.is-active { color: var(--mm-heading); border-bottom-color: var(--mm-blue); }
+main.theme-mermaid .sub-nav a:hover { color: var(--mm-heading); }
 @media (max-width: 480px) { .sub-nav a { padding: 0.65rem 0.7rem; font-size: 0.86rem; } }
 
 /* 本編ページのタグ（表示のみ。ボタンと誤認されないよう枠線・影なしの控えめな表示） */
@@ -421,6 +483,11 @@ ul { padding: 0; margin: 0; list-style: none; }
   font-size: 0.78rem; line-height: 1.6; padding: 0.1rem 0.65rem; border-radius: 4px;
   background: var(--color-accent-soft); color: var(--color-accent-strong); cursor: default;
 }
+/* タグの色分け（mermaid.json の tagColors で指定。rose / lavender / blue の3種類＋共通色のみ） */
+main.theme-mermaid .series-tags li { background: var(--mm-tag-neutral-bg); color: var(--mm-tag-neutral); }
+main.theme-mermaid .series-tags .tag--rose { background: var(--mm-pink-soft); color: var(--mm-tag-rose); }
+main.theme-mermaid .series-tags .tag--lavender { background: var(--mm-lavender-soft); color: var(--mm-tag-purple); }
+main.theme-mermaid .series-tags .tag--blue { background: var(--mm-blue-soft); color: var(--mm-tag-blue); }
 .series-tags + .prose-section { margin-top: 1.75rem; }
 
 /* スピンオフへの誘導カード（カード全体がリンク） */
@@ -433,6 +500,12 @@ ul { padding: 0; margin: 0; list-style: none; }
 }
 .guide-card:hover { border-color: var(--color-accent); box-shadow: var(--shadow); color: var(--color-text); }
 .guide-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+/* シリーズページ：淡い青 → ラベンダー → ピンクの控えめなグラデーション */
+main.theme-mermaid .guide-card {
+  background: linear-gradient(110deg, var(--mm-blue-soft) 0%, var(--mm-lavender-soft) 60%, var(--mm-pink-soft) 100%);
+}
+main.theme-mermaid .guide-card:hover { border-color: var(--mm-line-strong); }
+main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
 .guide-card__text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .guide-card__title { font-family: var(--font-heading); font-weight: 600; font-size: 1.05rem; }
 .guide-card__desc { font-size: 0.88rem; color: var(--color-text-muted); }
@@ -506,8 +579,8 @@ ul { padding: 0; margin: 0; list-style: none; }
   font-size: calc(var(--logo-w) / 24); white-space: nowrap; letter-spacing: 0.02em;
   color: #17405a; font-weight: 700;
   /* 白い縁取り（文字の外側だけに描く）＋白いぼかし */
-  -webkit-text-stroke: 0.22em #fff; paint-order: stroke fill;
-  text-shadow: 0 0 6px #fff, 0 0 12px #fff, 0 0 20px rgba(255, 255, 255, 0.9);
+  -webkit-text-stroke: 0.12em rgba(255, 255, 255, 0.95); paint-order: stroke fill;
+  text-shadow: 0 0 4px #fff, 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(255, 255, 255, 0.85), 0 0 22px rgba(255, 255, 255, 0.7);
 }
 .series-hero--with-visual.series-hero--compact .series-logo { height: 64px; width: auto; max-height: none; }
 /* スマートフォン用のキャッチコピー（本文側、タグの上に表示）。PCでは非表示 */
@@ -519,7 +592,7 @@ ul { padding: 0; margin: 0; list-style: none; }
   .series-hero--with-visual .series-logo { --logo-stroke: 1.5px; }
   .series-catch {
     display: block; margin: 1.5rem 0 0; text-align: center;
-    font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: #17405a;
+    font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: var(--mm-heading, #17405a);
     text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
   }
   .series-catch + .series-tags { margin-top: 0.75rem; }

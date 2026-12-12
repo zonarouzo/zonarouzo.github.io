@@ -404,8 +404,16 @@ export function shareX(ctx, text) {
 }
 
 /** 本編ページ用のタグ表示（tags → length → status の順。クリック不可の表示のみ） */
-export function seriesTags(work) {
-  const items = [...(work?.tags ?? []), work?.length, work?.status].filter(present);
+export const TAG_COLORS = ['rose', 'lavender', 'blue'];
+export function seriesTags(work, tagColors = {}) {
+  // 色分け：tags は mermaid.json の tagColors で指定した色（未指定は共通色）、長さ・状態は常に青
+  const items = [
+    ...(work?.tags ?? []).map((t) => [t, tagColors[t]]),
+    [work?.length, 'blue'],
+    [work?.status, 'blue'],
+  ].filter(([t]) => present(t));
   if (!items.length) return '';
-  return `<ul class="series-tags" aria-label="作品の特徴">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  return `<ul class="series-tags" aria-label="作品の特徴">${items
+    .map(([t, c]) => `<li${TAG_COLORS.includes(c) ? ` class="tag--${c}"` : ''}>${esc(t)}</li>`)
+    .join('')}</ul>`;
 }

@@ -64,7 +64,7 @@ export function mermaidMainPage(data) {
   const body = `${mermaidHero(ctx, { large: true, current: 'main', headingIsTitle: true })}
 <div class="container container--narrow">
   ${when(data.mermaid.mainVisual && data.mermaid.catchcopy, () => `<p class="series-catch">${esc(heroCatch(data.mermaid))}</p>`)}
-  ${seriesTags(main)}
+  ${seriesTags(main, data.mermaid.tagColors ?? {})}
   ${when(main?.spoilerWarning, () => `<div class="notice notice--warning"><p class="notice__title">ネタバレについて</p><p>${esc(main.spoilerWarning)}</p></div>`)}
   ${when(main?.synopsis, () => `<section class="prose-section">
     <h2 class="section-title">あらすじ</h2>

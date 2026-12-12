@@ -12,6 +12,10 @@
     "mobile": "50% 40%",
     "home": "85% 30%"
   },
+  "tagColors": {
+    "百合": "rose",
+    "王道ファンタジー": "lavender"
+  },
   "catchcopy": "世界を救うための結婚相手は、親友の人魚でした。",
   "description": "作家「ぞ」のメイン連載『人魚と姫』のシリーズページです。",
   "ogImage": null,
