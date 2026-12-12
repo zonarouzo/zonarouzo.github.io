@@ -49,138 +49,33 @@
       }
     },
     {
-      "id": "test-spinoff-01",
-      "title": "【テスト】スピンオフ作品A",
-      "series": "mermaid",
-      "category": "spinoff",
-      "tagline": "【テスト用】一行紹介文のサンプルです。三十〜五十文字程度を想定しています。",
-      "synopsis": "【テスト用あらすじ】詳細ページにのみ表示される正式なあらすじのサンプルです。\n\n段落は空行で区切ります。",
+      "id": "sennen-majo",
+      "title": "千年の孤独を溶かされた魔女",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KYMMYTKD9DB02686STCCF1NW.jpeg",
+      "tagline": "孤独な魔女の心を開いたのは、たった一人の町娘。",
       "tags": [
-        "テスト",
-        "短編"
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド",
+        "ツンデレ",
+        "甘々",
+        "異種族"
       ],
-      "length": "短編",
-      "status": "完結",
       "links": {
         "caita": [
           {
-            "url": "https://example.com/test/spinoff-a"
+            "url": "https://caita.ai/series/01KZXBCW4PEVY1XE0YPBC4KBKR"
           }
         ],
         "narou": [
           {
-            "url": "https://example.com/test/spinoff-a-narou"
-          }
-        ]
-      },
-      "specialPage": true,
-      "related": [
-        "test-spinoff-02",
-        "test-spinoff-03"
-      ],
-      "readingGuide": "【テスト】本編◯章まで読了後の閲覧を推奨します。",
-      "readableWithoutMain": true,
-      "spoilerWarning": "【テスト】本編◯章までのネタバレを含みます。"
-    },
-    {
-      "id": "test-spinoff-02",
-      "title": "【テスト】スピンオフ作品B（Caita未掲載）",
-      "series": "mermaid",
-      "category": "spinoff",
-      "tagline": "【テスト用】Caita以外の投稿サイトのみに掲載されている場合の表示確認用です。",
-      "tags": [
-        "テスト"
-      ],
-      "length": "中編",
-      "links": {
-        "kakuyomu": [
-          {
-            "url": "https://example.com/test/spinoff-b-kakuyomu"
-          }
-        ]
-      },
-      "readableWithoutMain": false
-    },
-    {
-      "id": "test-spinoff-03",
-      "title": "【テスト】スピンオフ作品C（任意項目なし）",
-      "series": "mermaid",
-      "category": "spinoff",
-      "tagline": "【テスト用】任意項目を省略した最小構成の作品です。"
-    },
-    {
-      "id": "test-spinoff-04",
-      "title": "【テスト】スピンオフ作品D（複数のCaitaリンク）",
-      "series": "mermaid",
-      "category": "spinoff",
-      "tagline": "【テスト用】1作品に複数のCaitaリンクカードを登録した場合の表示確認用です。",
-      "tags": [
-        "テスト",
-        "連作"
-      ],
-      "status": "連載中",
-      "links": {
-        "caita": [
-          {
-            "url": "https://example.com/test/spinoff-d-1",
-            "label": "【テスト】前編"
-          },
-          {
-            "url": "https://example.com/test/spinoff-d-2",
-            "label": "【テスト】後編",
-            "note": "【テスト】補足情報の表示例"
-          }
-        ]
-      }
-    },
-    {
-      "id": "test-other-01",
-      "title": "【テスト】その他の小説A",
-      "category": "other",
-      "tagline": "【テスト用】『人魚と姫』と関係のない独立作品の表示確認用です。",
-      "synopsis": "【テスト用あらすじ】独立作品のあらすじサンプルです。",
-      "tags": [
-        "テスト",
-        "短編"
-      ],
-      "length": "短編",
-      "status": "完結",
-      "links": {
-        "caita": [
-          {
-            "url": "https://example.com/test/other-a"
-          }
-        ],
-        "genseki": [
-          {
-            "url": "https://example.com/test/other-a-genseki"
-          }
-        ]
-      },
-      "related": [
-        "test-other-02"
-      ]
-    },
-    {
-      "id": "test-other-02",
-      "title": "【テスト】その他の小説B",
-      "category": "other",
-      "tagline": "【テスト用】二作品目の表示確認用です。",
-      "tags": [
-        "テスト",
-        "中編"
-      ],
-      "length": "中編",
-      "status": "連載中",
-      "links": {
-        "narou": [
-          {
-            "url": "https://example.com/test/other-b-narou"
+            "url": "https://ncode.syosetu.com/n6652mq/"
           }
         ],
         "kakuyomu": [
           {
-            "url": "https://example.com/test/other-b-kakuyomu"
+            "url": "https://kakuyomu.jp/works/2912051606938410365"
           }
         ]
       }

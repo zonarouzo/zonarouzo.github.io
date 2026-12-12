@@ -1,28 +1,15 @@
 {
   "featured": [
-    "mermaid-main",
-    "test-spinoff-01",
-    "test-other-01",
-    "test-spinoff-04"
+    "mermaid-main"
   ],
   "homePickups": [],
-  "spinoffGroups": [
-    {
-      "id": "test-group-a",
-      "title": "【テスト】はじめての方におすすめ",
-      "description": "【テスト用】グループの説明文の表示例です（任意項目）。",
-      "works": ["test-spinoff-01", "test-spinoff-03"]
-    },
-    {
-      "id": "test-group-b",
-      "title": "【テスト】グループB",
-      "works": ["test-spinoff-04", "test-spinoff-02", "test-spinoff-01"]
-    }
-  ],
+  "spinoffGroups": [],
   "otherNovelGroups": [
     {
       "id": "other-all",
-      "works": ["test-other-01", "test-other-02"]
+      "works": [
+        "sennen-majo"
+      ]
     }
   ]
 }
