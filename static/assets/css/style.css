@@ -601,7 +601,12 @@ main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
 .series-hero__visual picture { display: contents; }
 @media (max-width: 640px) {
   .series-hero--with-sp-visual.series-hero--large { justify-content: flex-start; }
+  /*
+   * ロゴの中心をメインビジュアル領域の高さの 44% に置く（領域に対する相対位置。画面幅が変わっても比率は同じ）。
+   * ロゴ画像の見える部分は画像の上下ほぼ中央（縦 3〜96%）にあるため、画像の中心で合わせている。
+   */
   .series-hero--with-sp-visual .series-hero__caption {
-    --logo-w: min(47vw, 220px); margin: 3.5% 0 0 3%;
+    --logo-w: min(47vw, 220px);
+    position: absolute; left: 3%; top: 44%; transform: translateY(-50%); margin: 0;
   }
 }
