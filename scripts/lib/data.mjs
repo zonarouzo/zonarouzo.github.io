@@ -67,3 +67,41 @@ export function workPath(work) {
   if (work.category === 'main' && work.series === 'mermaid') return 'mermaid/';
   return `works/${work.id}/`;
 }
+
+/**
+ * 作品の特設ページ（works.json の specialPage）。
+ * - true … このサイト内に特設ページ（works/{id}/）を生成する
+ * - "https://〜" … 外部の特設ページへリンクする
+ * 未設定なら null（一般作品は詳細ページを作らず、一覧カードから投稿サイトへ直接誘導する）
+ */
+export function specialPageOf(work) {
+  if (!work || work.category === 'main') return null;
+  if (work.specialPage === true) return { internal: true, href: workPath(work) };
+  if (typeof work.specialPage === 'string' && /^https?:\/\//i.test(work.specialPage)) return { internal: false, href: work.specialPage };
+  return null;
+}
+
+/** サイト内に特設ページを生成する作品か */
+export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
+
+/**
+ * 作品の読書リンクを「メイン」と「サブ」に振り分ける。
+ * - メインの投稿サイト：mainPlatform（作品ごとの指定）→ Caita → site.json の platforms の順で最初にURLがあるサイト
+ * - 代表URL：メインの投稿サイトの中で "main": true のリンク、なければ先頭
+ * - サブ：代表URL以外のすべてのリンク（site.json の platforms の順、同じサイト内は登録順）
+ * @returns {{ main: {p, l} | null, subs: {p, l}[] }}
+ */
+export function readLinksOf(data, work) {
+  const entries = [];
+  for (const p of data.site.platforms ?? []) {
+    const list = work?.links?.[p.id];
+    if (!Array.isArray(list)) continue;
+    for (const l of list) if (l && typeof l.url === 'string' && l.url) entries.push({ p, l });
+  }
+  if (!entries.length) return { main: null, subs: [] };
+  const has = (pid) => entries.some((e) => e.p.id === pid);
+  const mainPid = [work.mainPlatform, 'caita'].find((pid) => pid && has(pid)) ?? entries[0].p.id;
+  const ofMain = entries.filter((e) => e.p.id === mainPid);
+  const main = ofMain.find((e) => e.l.main === true) ?? ofMain[0];
+  return { main, subs: entries.filter((e) => e !== main) };
+}

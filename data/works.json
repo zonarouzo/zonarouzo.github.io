@@ -73,6 +73,7 @@
           }
         ]
       },
+      "specialPage": true,
       "related": [
         "test-spinoff-02",
         "test-spinoff-03"

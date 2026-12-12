@@ -1,7 +1,7 @@
 // 管理データの簡易検証。errors があればビルドを中止する。
 import fs from 'node:fs';
 import path from 'node:path';
-import { STATIC_DIR, TAG_CATEGORIES, workTagNames } from './data.mjs';
+import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf } from './data.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const CATEGORIES = ['main', 'spinoff', 'other'];
@@ -9,9 +9,9 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description', 'listTags',
+  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage',
 ]);
-const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt']);
+const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt', 'main']);
 // 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
 const FORBIDDEN_HOSTS = ['noc.syosetu.com', 'mnlt.syosetu.com', 'mid.syosetu.com', 'novel18.syosetu.com', 'xmypage.syosetu.com'];
 const TEST_HOSTS = ['example.com', 'example.org', 'example.net'];
@@ -58,7 +58,11 @@ export function validate(data) {
         checkUrl(w, l.url);
         checkImage(`${w}.image`, l.image);
         for (const k of Object.keys(l)) if (!LINK_FIELDS.has(k)) warnings.push(`${w}: 未知の項目 "${k}"`);
+        if (l.main != null && typeof l.main !== 'boolean') errors.push(`${w}: main は true / false です`);
       });
+      if (list.filter((l) => l?.main === true).length > 1) warnings.push(`${where}.${pid}: "main": true が複数あります（先に書かれたものを代表URLにします）`);
+      // 同じサイトに複数のURLがある場合、カードで区別できるよう label（章・巻など）が必要
+      if (list.length > 1 && list.some((l) => !l?.label)) warnings.push(`${where}.${pid}: 同じサイトに複数のURLがあります。カードで区別できるよう各リンクに label を付けてください`);
     }
   };
 
@@ -114,6 +118,20 @@ export function validate(data) {
     checkImage(`${where} cover`, w.cover);
     checkImage(`${where} ogImage`, w.ogImage);
     checkLinks(`${where} links`, w.links);
+    // 一覧カードのリンク（メインの投稿サイト・特設ページ）
+    if (w.mainPlatform != null) {
+      if (!platformIds.has(w.mainPlatform)) errors.push(`${where}: mainPlatform "${w.mainPlatform}" は data/site.json の platforms にありません`);
+      else if (!(w.links?.[w.mainPlatform] ?? []).length) warnings.push(`${where}: mainPlatform "${w.mainPlatform}" のURLが links にありません（既定の順でメインの投稿サイトを選びます）`);
+    }
+    if (w.specialPage != null) {
+      if (w.category === 'main') warnings.push(`${where}: 本編の specialPage は使われません（本編ページは mermaid/ です）`);
+      else if (w.specialPage === true) { /* サイト内に特設ページ works/{id}/ を生成 */ }
+      else if (typeof w.specialPage === 'string') checkUrl(`${where} specialPage`, w.specialPage);
+      else if (w.specialPage !== false) errors.push(`${where}: specialPage は true（サイト内に特設ページを作る）か、外部の特設ページのURLです`);
+    }
+    if (w.category !== 'main' && !readLinksOf(data, w).main) {
+      warnings.push(`${where}: 投稿サイトのURLが1件も登録されていません（カードはリンクなしで表示されます）`);
+    }
     for (const k of Object.keys(w)) if (!WORK_FIELDS.has(k)) warnings.push(`${where}: 未知の項目 "${k}"（綴りを確認してください）`);
   });
 

@@ -2,9 +2,10 @@
 //   1. data/ の管理データを検証（エラーがあれば中止）
 //   2. static/ を _site/ にコピー
 //   3. 全ページの HTML（OGPタグ込み）と sitemap.xml / robots.txt を生成
+//      ※ 作品の個別ページは、作者が指定した作品（works.json の specialPage: true）の特設ページだけを生成する
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadData, OUT_DIR, STATIC_DIR, workPath } from './lib/data.mjs';
+import { loadData, OUT_DIR, STATIC_DIR, hasInternalPage } from './lib/data.mjs';
 import { validate, report } from './lib/validate.mjs';
 import {
   homePage, mermaidMainPage, spinoffsPage, timelinePage, novelsPage, aboutPage, workPage, notFoundPage,
@@ -30,7 +31,7 @@ const pages = [
   timelinePage(data),
   novelsPage(data),
   aboutPage(data),
-  ...data.works.filter((w) => workPath(w).startsWith('works/')).map((w) => workPage(data, w)),
+  ...data.works.filter(hasInternalPage).map((w) => workPage(data, w)),
 ];
 
 for (const p of pages) {

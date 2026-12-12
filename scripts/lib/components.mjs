@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf } from './data.mjs';
 
 /** HTMLエスケープ */
 export const esc = (s) =>
@@ -182,14 +182,16 @@ ${siteFooter(ctx)}
 }
 
 /** 表紙。画像が未登録ならタイトル入りのプレースホルダーを表示 */
-export function cover(ctx, work, { lazy = true, width = 240 } = {}) {
+export function cover(ctx, work, { lazy = true, width = 240, decorative = false } = {}) {
   const variant = work.series === 'mermaid' ? ' cover-placeholder--mermaid' : '';
+  // decorative: リンク内などでタイトルが隣にある場合は、読み上げの重複を避けるため代替テキストを空にする
   if (work.cover) {
     // 読み込み中・読み込み失敗時は背後のタイトル入りプレースホルダーが見える
     return `<div class="cover cover-frame cover-placeholder${variant}"><span aria-hidden="true">${esc(work.title)}</span>${img(ctx, {
-      src: work.cover, alt: work.coverAlt || `『${work.title}』表紙`, width, height: Math.round((width * 4) / 3), eager: !lazy,
+      src: work.cover, alt: decorative ? '' : work.coverAlt || `『${work.title}』表紙`, width, height: Math.round((width * 4) / 3), eager: !lazy,
     })}</div>`;
   }
+  if (decorative) return `<div class="cover cover-placeholder${variant}" aria-hidden="true"><span>${esc(work.title)}</span></div>`;
   return `<div class="cover cover-placeholder${variant}" role="img" aria-label="『${esc(work.title)}』（表紙画像未登録）"><span>${esc(work.title)}</span></div>`;
 }
 
@@ -208,17 +210,69 @@ export function tagChips(ctx, names, { className = '' } = {}) {
     .join('')}</ul>`;
 }
 
-/** リスト形式の作品カード（スピンオフ・その他の小説・関連作品で共通） */
+/** 外部リンク（新しいタブ）の共通属性 */
+const EXT_ATTRS = 'target="_blank" rel="noopener"';
+/** 本のアイコン（作品特設ページ） */
+const BOOK_SVG = '<svg class="book-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+/** 投稿サイトの表示名（shortName があれば略称）。略称のときは正式名を返す */
+const platformLabel = (p) => ({ short: p.shortName || p.name, full: p.name });
+
+/** 作品特設ページへのリンク（サイト内は ›、外部は ↗ と新しいタブ） */
+function specialLink(ctx, work, className) {
+  const sp = specialPageOf(work);
+  if (!sp) return '';
+  return sp.internal
+    ? `<a class="${className}" href="${ctx.url(sp.href)}">${BOOK_SVG}<span>作品特設ページ</span><span class="${className}-mark" aria-hidden="true">›</span></a>`
+    : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>作品特設ページ</span><span class="${className}-mark" aria-hidden="true">↗</span>${EXT_NOTE}</a>`;
+}
+
+/**
+ * 作品カード（スピンオフ・その他の小説・関連作品で共通）。
+ * カードだけで作品紹介が完結し、投稿サイトへ直接誘導する。リンクは入れ子にせず、次の3領域が独立したリンク：
+ *   1. メイン領域（表紙・タイトル・紹介文・タグ・メインの投稿サイト）… 代表URLへ
+ *   2. サブリンク（代表URL以外の投稿サイト・URL）… 登録がある時だけ
+ *   3. 作品特設ページ … 登録がある時だけ
+ * 投稿サイトのURLが1件もない作品はメイン領域をリンクにしない（リンクを捏造しない）。
+ */
 export function workCard(ctx, work, { headingLevel = 3 } = {}) {
-  const href = ctx.url(workPath(work));
   const h = `h${headingLevel}`;
+  const { main, subs } = readLinksOf(ctx.data, work);
+  const inner = `<div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!main })}</div>
+    <div class="work-card__body">
+      <${h} class="work-card__title">${esc(work.title)}</${h}>
+      ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
+      ${tagChips(ctx, workListTagNames(work))}
+      ${when(main, () => `<div class="work-card__footer">
+        <span class="work-card__site">${platformIcon(ctx, main.p)}<span class="work-card__site-name">${esc(main.p.name)}</span>${when(main.l.label, () => `<span class="work-card__site-label">${esc(main.l.label)}</span>`)}</span>
+        <span class="work-card__ext">${EXT_SVG}</span>
+      </div>${EXT_NOTE}`)}
+    </div>`;
+  const mainArea = main
+    ? `<a class="work-card__main" href="${esc(main.l.url)}" ${EXT_ATTRS}>
+    ${inner}
+  </a>`
+    : `<div class="work-card__main work-card__main--static">
+    ${inner}
+  </div>`;
+  const subHtml = subs.length
+    ? `<ul class="work-card__subs" aria-label="ほかの投稿サイト・話">
+${subs.map(({ p, l }) => {
+  const { short, full } = platformLabel(p);
+  const name = full + (l.label ? ` ${l.label}` : '');
+  return `      <li><a class="work-card__sub" href="${esc(l.url)}" ${EXT_ATTRS}${short !== full ? ` title="${esc(name)}"` : ''}>${platformIcon(ctx, p)}${short !== full
+    ? `<span aria-hidden="true">${esc(short)}</span><span class="visually-hidden">${esc(full)}</span>`
+    : `<span>${esc(full)}</span>`}${when(l.label, () => `<span class="work-card__sub-label">${esc(l.label)}</span>`)}<span class="work-card__sub-ext" aria-hidden="true">↗</span>${EXT_NOTE}</a></li>`;
+}).join('\n')}
+    </ul>`
+    : '';
+  const special = specialLink(ctx, work, 'work-card__special');
   return `<li class="work-card">
-  <div class="work-card__cover">${cover(ctx, work, { width: 96 })}</div>
-  <div class="work-card__body">
-    <${h} class="work-card__title"><a href="${href}">${esc(work.title)}</a></${h}>
-    ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
-    ${tagChips(ctx, workListTagNames(work))}
-  </div>
+  ${mainArea}
+  ${when(subHtml || special, () => `<div class="work-card__links">
+    ${subHtml}
+    ${special}
+  </div>`)}
 </li>`;
 }
 
@@ -252,18 +306,42 @@ ${workList(ctx, g.items, { headingLevel: g.title ? 3 : 2 })}
   return tocHtml + '\n' + (body || '<p class="empty-note">現在掲載している作品はありません。</p>');
 }
 
-/** トップページ用のギャラリー（表紙中心） */
+/**
+ * トップページ用のギャラリー（表紙中心）。
+ * 一覧カードと同じく、表紙・タイトルはメインの投稿サイトの代表URLへ直接リンクする。
+ * 投稿サイトのURLがなく、サイト内の特設ページがある作品は特設ページへ。どちらもなければリンクなし。
+ */
 export function gallery(ctx, works, { className = '' } = {}) {
   if (!works.length) return '';
   return `<ul class="gallery${className ? ` ${className}` : ''}">
 ${works
-  .map((w) => `  <li class="gallery__item">
-    <a href="${ctx.url(workPath(w))}">
-      <div class="gallery__cover">${cover(ctx, w, { width: 240 })}</div>
+  .map((w) => {
+    const { main } = readLinksOf(ctx.data, w);
+    const sp = specialPageOf(w);
+    const inner = `<div class="gallery__cover">${cover(ctx, w, { width: 240, decorative: true })}</div>
       <p class="gallery__title">${esc(w.title)}</p>
-      ${when(w.tagline, () => `<p class="gallery__tagline">${esc(w.tagline)}</p>`)}
-    </a>
-  </li>`)
+      ${when(w.tagline, () => `<p class="gallery__tagline">${esc(w.tagline)}</p>`)}`;
+    let head;
+    if (main) {
+      head = `<a class="gallery__main" href="${esc(main.l.url)}" ${EXT_ATTRS}>
+      ${inner}
+      <p class="gallery__site">${platformIcon(ctx, main.p)}${esc(main.p.name)}<span class="gallery__ext" aria-hidden="true">↗</span></p>${EXT_NOTE}
+    </a>`;
+    } else if (sp?.internal) {
+      head = `<a class="gallery__main" href="${ctx.url(sp.href)}">
+      ${inner}
+    </a>`;
+    } else {
+      head = `<div class="gallery__main gallery__main--static">
+      ${inner}
+    </div>`;
+    }
+    const extra = main || !sp?.internal ? specialLink(ctx, w, 'gallery__special') : '';
+    return `  <li class="gallery__item">
+    ${head}
+    ${extra}
+  </li>`;
+  })
   .join('\n')}
 </ul>`;
 }

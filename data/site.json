@@ -20,6 +20,7 @@
     {
       "id": "narou",
       "name": "小説家になろう",
+      "shortName": "なろう",
       "display": "button",
       "icon": "https://static.syosetu.com/view/images/narou.ico"
     },
