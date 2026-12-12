@@ -1,0 +1,49 @@
+# 【手動実行】トップページ「その他の小説」のおすすめ（layout.json の homePickups）を更新する。
+# 実行できるのはリポジトリへの書き込み権限を持つ人だけ（GitHub の仕様）。
+# 入力 → 検証（エラーなら何も保存しない）→ main にコミット → サイトを公開
+name: トップのおすすめを更新
+
+on:
+  workflow_dispatch:
+    inputs:
+      works:
+        description: '載せる作品ID（表示したい順に、カンマか読点で区切る。例：sennen-majo, xxx）。空欄で実行するとおすすめをすべて外す'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: data-edit
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: データを更新して検証
+        id: edit
+        run: node scripts/edit-data.mjs pickups
+        env:
+          INPUT_WORKS: ${{ inputs.works }}
+      - name: コミットして公開
+        if: steps.edit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ steps.edit.outputs.message }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/layout.json
+          git commit -m "トップのおすすめを更新（Actions・${ACTOR}）" -m "${MESSAGE}"
+          git push origin HEAD:main
+          # Actions からの push では公開用ワークフローが自動で動かないため、明示的に実行する
+          gh workflow run deploy.yml --ref main

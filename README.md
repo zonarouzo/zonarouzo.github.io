@@ -117,12 +117,15 @@ scripts/
   build.mjs           ビルド
   validate.mjs        データ検証
   preview.mjs         ローカル確認用サーバー
+  edit-data.mjs       GitHub Actions（手動実行）からのデータ修正
   lib/data.mjs        データ読み込み
   lib/validate.mjs    検証ルール
   lib/components.mjs  共通部品（ヘッダー・フッター・作品カード・リンクカード等）
   lib/pages.mjs       各ページの組み立て
 docs/                 設計・運用ドキュメント
-.github/workflows/deploy.yml  GitHub Pages へのデプロイ
+.github/workflows/deploy.yml        GitHub Pages へのデプロイ
+.github/workflows/edit-pickups.yml  【手動実行】トップのおすすめを更新（使い方は docs/howto.md）
+.github/workflows/edit-work.yml     【手動実行】作品情報を修正（使い方は docs/howto.md）
 CLAUDE.md             Claude Code 向けの運用ルール
 ```
 

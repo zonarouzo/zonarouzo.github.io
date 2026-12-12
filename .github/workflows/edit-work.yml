@@ -1,0 +1,104 @@
+# 【手動実行】作品情報（works.json）を修正する。修正したい項目だけ入力し、空欄の項目は変更しない。
+# 「-」（半角ハイフン1文字）を入力すると、その項目を削除する（タイトルは削除不可）。
+# 実行できるのはリポジトリへの書き込み権限を持つ人だけ（GitHub の仕様）。
+# 入力 → 検証（エラーなら何も保存しない）→ main にコミット → サイトを公開
+name: 作品情報を修正
+
+on:
+  workflow_dispatch:
+    inputs:
+      work_id:
+        description: '作品ID（必須。data/works.json の "id"。例：sennen-majo）'
+        required: true
+        type: string
+      title:
+        description: 'タイトル'
+        required: false
+        type: string
+      tagline:
+        description: '一行紹介'
+        required: false
+        type: string
+      tags:
+        description: 'タグ（すべてを表示順に。カンマか読点で区切る。例：百合、ファンタジー、短編）'
+        required: false
+        type: string
+      cover:
+        description: '表紙の画像URL（作者の作品の掲載ページの画像。https://〜）'
+        required: false
+        type: string
+      url_caita:
+        description: 'Caita のURL'
+        required: false
+        type: string
+      url_narou:
+        description: '小説家になろう のURL'
+        required: false
+        type: string
+      url_genseki:
+        description: '原石航路 のURL'
+        required: false
+        type: string
+      url_kakuyomu:
+        description: 'カクヨム のURL'
+        required: false
+        type: string
+      main_platform:
+        description: 'カードのメインにする投稿サイト'
+        required: false
+        type: choice
+        default: '変更しない'
+        options:
+          - '変更しない'
+          - 'Caita'
+          - '小説家になろう'
+          - '原石航路'
+          - 'カクヨム'
+          - '指定を外す（既定：Caita）'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: data-edit
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: データを修正して検証
+        id: edit
+        run: node scripts/edit-data.mjs work
+        env:
+          INPUT_WORK_ID: ${{ inputs.work_id }}
+          INPUT_TITLE: ${{ inputs.title }}
+          INPUT_TAGLINE: ${{ inputs.tagline }}
+          INPUT_TAGS: ${{ inputs.tags }}
+          INPUT_COVER: ${{ inputs.cover }}
+          INPUT_URL_CAITA: ${{ inputs.url_caita }}
+          INPUT_URL_NAROU: ${{ inputs.url_narou }}
+          INPUT_URL_GENSEKI: ${{ inputs.url_genseki }}
+          INPUT_URL_KAKUYOMU: ${{ inputs.url_kakuyomu }}
+          INPUT_MAIN_PLATFORM: ${{ inputs.main_platform }}
+      - name: コミットして公開
+        if: steps.edit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ steps.edit.outputs.message }}
+          WORK_ID: ${{ inputs.work_id }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/works.json
+          git commit -m "作品情報を修正: ${WORK_ID}（Actions・${ACTOR}）" -m "${MESSAGE}"
+          git push origin HEAD:main
+          # Actions からの push では公開用ワークフローが自動で動かないため、明示的に実行する
+          gh workflow run deploy.yml --ref main
