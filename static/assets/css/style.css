@@ -26,6 +26,16 @@
   --color-placeholder-from: #efe8dc;
   --color-placeholder-to: #e1d6c4;
 
+  /*
+   * タグの配色（サイト全体で共通。テーマに関係なく同じタグは同じ色）。
+   * 分類は data/tags.json。4系統＋未分類の共通色のみ（作者の指示なく増やさない）。
+   */
+  --tag-relationship-bg: #f5e3ef; --tag-relationship-text: #963d70; /* 恋愛・関係性：ピンク */
+  --tag-genre-bg: #eae5f8;        --tag-genre-text: #65469a;        /* ジャンル・世界観：ラベンダー */
+  --tag-tone-bg: #f5eedb;         --tag-tone-text: #82652d;         /* 読後感・方向性：淡い金色（文字は指定の #896B30 をコントラスト確保のため少し濃く） */
+  --tag-format-bg: #e3edf9;       --tag-format-text: #315f96;       /* 作品の形式・状態：水色 */
+  --tag-other-bg: #eceef2;        --tag-other-text: #4c5160;        /* 未分類：控えめな共通色 */
+
   /* ヘッダー・フッター（テーマに関係なく共通） */
   --header-bg: rgba(255, 255, 255, 0.94);
   --header-text: #2d2a26;
@@ -86,12 +96,6 @@ main.theme-mermaid {
   --mm-lavender-soft: #eae5f8; /* ラベンダー */
   --mm-pink-soft: #f5e3ef;     /* 淡いピンク */
   --mm-gold: #c8aa69;          /* 補助的な金色（ごく小さな装飾のみ） */
-  /* タグの文字色（各背景色の上でコントラスト比 4.5 以上） */
-  --mm-tag-rose: #8e3f69;
-  --mm-tag-purple: #5f4796;
-  --mm-tag-blue: #2f5a8f;
-  --mm-tag-neutral-bg: #eef0f6;
-  --mm-tag-neutral: #4a4f66;
 
   /* 共通部品が参照する変数をシリーズ用に置き換える */
   --color-bg: var(--mm-bg-sky);
@@ -222,14 +226,18 @@ ul { padding: 0; margin: 0; list-style: none; }
 .button--primary { background: var(--color-accent); color: var(--color-on-accent); }
 .button--primary:hover { background: var(--color-accent-strong); color: var(--color-on-accent); }
 
-.meta-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0; }
-.meta-chips li {
-  font-size: 0.75rem; line-height: 1.6; padding: 0.1rem 0.6rem; border-radius: var(--radius-small);
-  background: var(--color-accent-soft); color: var(--color-accent-strong);
+/* タグ（表示のみ。ボタンと誤認されないよう枠線・影なしの控えめな表示）。色は data/tags.json の分類で決まる */
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem 0.4rem; margin: 0.5rem 0 0; }
+.tag {
+  font-size: 0.78rem; line-height: 1.6; padding: 0.1rem 0.65rem; border-radius: 4px; cursor: default;
+  /* タグの途中では改行しない（画面より長い場合だけ折り返して横スクロールを防ぐ） */
+  word-break: keep-all; overflow-wrap: anywhere; max-width: 100%;
+  background: var(--tag-other-bg); color: var(--tag-other-text);
 }
-.tags { display: flex; flex-wrap: wrap; gap: 0.35rem 0.8rem; margin: 0.5rem 0 0; }
-.tags li { font-size: 0.78rem; color: var(--color-text-muted); }
-.tags li::before { content: "#"; margin-right: 0.1em; opacity: 0.7; }
+.tag--relationship { background: var(--tag-relationship-bg); color: var(--tag-relationship-text); }
+.tag--genre { background: var(--tag-genre-bg); color: var(--tag-genre-text); }
+.tag--tone { background: var(--tag-tone-bg); color: var(--tag-tone-text); }
+.tag--format { background: var(--tag-format-bg); color: var(--tag-format-text); }
 
 .notice {
   margin-top: 1.75rem; padding: 1rem 1.25rem; border-radius: var(--radius);
@@ -477,17 +485,8 @@ main.theme-mermaid .sub-nav a.is-active { color: var(--mm-heading); border-botto
 main.theme-mermaid .sub-nav a:hover { color: var(--mm-heading); }
 @media (max-width: 480px) { .sub-nav a { padding: 0.65rem 0.7rem; font-size: 0.86rem; } }
 
-/* 本編ページのタグ（表示のみ。ボタンと誤認されないよう枠線・影なしの控えめな表示） */
-.series-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 1.5rem 0 0; }
-.series-tags li {
-  font-size: 0.78rem; line-height: 1.6; padding: 0.1rem 0.65rem; border-radius: 4px;
-  background: var(--color-accent-soft); color: var(--color-accent-strong); cursor: default;
-}
-/* タグの色分け（mermaid.json の tagColors で指定。rose / lavender / blue の3種類＋共通色のみ） */
-main.theme-mermaid .series-tags li { background: var(--mm-tag-neutral-bg); color: var(--mm-tag-neutral); }
-main.theme-mermaid .series-tags .tag--rose { background: var(--mm-pink-soft); color: var(--mm-tag-rose); }
-main.theme-mermaid .series-tags .tag--lavender { background: var(--mm-lavender-soft); color: var(--mm-tag-purple); }
-main.theme-mermaid .series-tags .tag--blue { background: var(--mm-blue-soft); color: var(--mm-tag-blue); }
+/* 本編ページのタグ：中央寄せ。PCは横幅に余裕があれば1行、狭い画面では自然に折り返す */
+.series-tags { justify-content: center; gap: 0.45rem 0.4rem; margin: 1.5rem 0 0; }
 .series-tags + .prose-section { margin-top: 1.75rem; }
 
 /* スピンオフへの誘導カード（カード全体がリンク） */
@@ -537,7 +536,7 @@ main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
   .work-detail__header { flex-direction: column; align-items: center; gap: 1.25rem; padding-top: 1.75rem; }
   .work-detail__cover { flex-basis: auto; width: min(60%, 240px); }
   .work-detail__heading { text-align: center; width: 100%; }
-  .work-detail__heading .meta-chips, .work-detail__heading .tags { justify-content: center; }
+  .work-detail__heading .tag-list { justify-content: center; }
 }
 
 /* ---------- about ---------- */

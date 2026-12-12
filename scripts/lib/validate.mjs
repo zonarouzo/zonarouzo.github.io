@@ -1,7 +1,7 @@
 // 管理データの簡易検証。errors があればビルドを中止する。
 import fs from 'node:fs';
 import path from 'node:path';
-import { STATIC_DIR } from './data.mjs';
+import { STATIC_DIR, TAG_CATEGORIES, workTagNames } from './data.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const CATEGORIES = ['main', 'spinoff', 'other'];
@@ -9,7 +9,7 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description',
+  'spoilerWarning', 'description', 'listTags',
 ]);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt']);
 // 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
@@ -126,11 +126,23 @@ export function validate(data) {
   if (mermaid.logoPositionSp != null && !/^\d+(\.\d+)?%$/.test(String(mermaid.logoPositionSp))) {
     errors.push(`mermaid.json logoPositionSp: "33%" のように % で指定してください`);
   }
-  if (mermaid.tagColors != null) {
-    for (const [tag, c] of Object.entries(mermaid.tagColors)) {
-      if (!['rose', 'lavender', 'blue'].includes(c)) errors.push(`mermaid.json tagColors."${tag}": "${c}" は使えません（rose / lavender / blue のいずれか）`);
+  // タグの配色カテゴリ（data/tags.json）
+  for (const [tag, c] of data.tagMap ?? []) {
+    if (!TAG_CATEGORIES.includes(c)) errors.push(`tags.json "${tag}": "${c}" は使えません（${TAG_CATEGORIES.join(' / ')} のいずれか）`);
+  }
+  const unclassified = new Set();
+  for (const w of works) {
+    for (const t of workTagNames(w)) if (!data.tagMap?.has(t)) unclassified.add(t);
+    if (w?.listTags != null) {
+      if (!Array.isArray(w.listTags) || w.listTags.some((t) => typeof t !== 'string')) {
+        errors.push(`works.json ${w.id}: listTags は文字列の配列で指定してください`);
+      } else {
+        const all = workTagNames(w);
+        for (const t of w.listTags) if (!all.includes(t)) warnings.push(`works.json ${w.id}: listTags の "${t}" が tags / length / status にありません`);
+      }
     }
   }
+  if (unclassified.size) warnings.push(`未分類のタグ（共通色で表示。data/tags.json に分類を登録してください）: ${[...unclassified].join('、')}`);
   if (mermaid.mainVisualPosition != null) {
     const allowed = ['large', 'compact', 'mobile', 'home'];
     for (const [k, val] of Object.entries(mermaid.mainVisualPosition)) {

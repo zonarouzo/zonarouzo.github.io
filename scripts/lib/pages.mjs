@@ -1,8 +1,8 @@
 // 各ページの組み立て。戻り値は { path, html }。
-import { workPath } from './data.mjs';
+import { workPath, workTagNames } from './data.mjs';
 import {
-  esc, paragraphs, when, makeCtx, layout, cover, metaChips, tagList, workList,
-  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, seriesTags, heroCatch, seriesLogo, visualPositionStyle, img,
+  esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList,
+  groupedWorks, gallery, platformLinks, platformIcon, mermaidHero, shareX, heroCatch, seriesLogo, visualPositionStyle, img,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -64,7 +64,7 @@ export function mermaidMainPage(data) {
   const body = `${mermaidHero(ctx, { large: true, current: 'main', headingIsTitle: true })}
 <div class="container container--narrow">
   ${when(data.mermaid.mainVisual && data.mermaid.catchcopy, () => `<p class="series-catch">${esc(heroCatch(data.mermaid))}</p>`)}
-  ${seriesTags(main, data.mermaid.tagColors ?? {})}
+  ${tagChips(ctx, workTagNames(main), { className: 'series-tags' })}
   ${when(main?.spoilerWarning, () => `<div class="notice notice--warning"><p class="notice__title">ネタバレについて</p><p>${esc(main.spoilerWarning)}</p></div>`)}
   ${when(main?.synopsis, () => `<section class="prose-section">
     <h2 class="section-title">あらすじ</h2>
@@ -243,8 +243,7 @@ export function workPage(data, work) {
         ${when(isSeries, () => `<p class="work-detail__series">『${esc(mermaid.title)}』スピンオフ</p>`)}
         <h1 class="work-detail__title">${esc(work.title)}</h1>
         ${when(work.tagline, () => `<p class="work-detail__tagline">${esc(work.tagline)}</p>`)}
-        ${metaChips(work)}
-        ${tagList(work)}
+        ${tagChips(ctx, workTagNames(work))}
       </div>
     </header>
     ${seriesBox}

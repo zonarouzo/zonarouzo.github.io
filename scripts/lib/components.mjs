@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES } from './data.mjs';
 
 /** HTMLエスケープ */
 export const esc = (s) =>
@@ -193,15 +193,19 @@ export function cover(ctx, work, { lazy = true, width = 240 } = {}) {
   return `<div class="cover cover-placeholder${variant}" role="img" aria-label="『${esc(work.title)}』（表紙画像未登録）"><span>${esc(work.title)}</span></div>`;
 }
 
-export function metaChips(work) {
-  const chips = [work.length, work.status].filter(present);
-  if (!chips.length) return '';
-  return `<ul class="meta-chips">${chips.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>`;
-}
-
-export function tagList(work) {
-  if (!present(work.tags)) return '';
-  return `<ul class="tags" aria-label="タグ">${work.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
+/**
+ * タグ一覧（表示のみ。クリック不可）。配色は data/tags.json の分類で決まり、どのページでも同じ。
+ * 未分類のタグは共通色（tag--other）で表示する。
+ */
+export function tagChips(ctx, names, { className = '' } = {}) {
+  if (!names?.length) return '';
+  const cls = ['tag-list', className].filter(Boolean).join(' ');
+  return `<ul class="${cls}" aria-label="タグ">${names
+    .map((t) => {
+      const cat = ctx.data.tagMap?.get(t);
+      return `<li class="tag tag--${TAG_CATEGORIES.includes(cat) ? cat : 'other'}">${esc(t)}</li>`;
+    })
+    .join('')}</ul>`;
 }
 
 /** リスト形式の作品カード（スピンオフ・その他の小説・関連作品で共通） */
@@ -213,8 +217,7 @@ export function workCard(ctx, work, { headingLevel = 3 } = {}) {
   <div class="work-card__body">
     <${h} class="work-card__title"><a href="${href}">${esc(work.title)}</a></${h}>
     ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
-    ${metaChips(work)}
-    ${tagList(work)}
+    ${tagChips(ctx, workListTagNames(work))}
   </div>
 </li>`;
 }
@@ -406,17 +409,3 @@ export function shareX(ctx, text) {
 </div>`;
 }
 
-/** 本編ページ用のタグ表示（tags → length → status の順。クリック不可の表示のみ） */
-export const TAG_COLORS = ['rose', 'lavender', 'blue'];
-export function seriesTags(work, tagColors = {}) {
-  // 色分け：tags は mermaid.json の tagColors で指定した色（未指定は共通色）、長さ・状態は常に青
-  const items = [
-    ...(work?.tags ?? []).map((t) => [t, tagColors[t]]),
-    [work?.length, 'blue'],
-    [work?.status, 'blue'],
-  ].filter(([t]) => present(t));
-  if (!items.length) return '';
-  return `<ul class="series-tags" aria-label="作品の特徴">${items
-    .map(([t, c]) => `<li${TAG_COLORS.includes(c) ? ` class="tag--${c}"` : ''}>${esc(t)}</li>`)
-    .join('')}</ul>`;
-}

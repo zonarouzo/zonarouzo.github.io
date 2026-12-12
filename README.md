@@ -98,6 +98,7 @@ data/                 管理データ（作品情報・掲載順など）← 通
   mermaid.json        『人魚と姫』シリーズページの設定（ロゴ・メインビジュアル等）
   works.json          全作品の情報（作品IDで管理）
   layout.json         掲載順・グループ構成（おすすめ・スピンオフ・その他の小説）
+  tags.json           タグと配色カテゴリ（4系統）の対応表（サイト全体で共通）
 static/               そのまま公開されるファイル
   assets/css/style.css  スタイル（配色・フォントはCSS変数）
   images/covers/      表紙画像
