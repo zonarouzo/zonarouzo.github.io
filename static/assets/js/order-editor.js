@@ -32,6 +32,8 @@ let undoStack = [];
 let redoStack = [];
 let ui = loadUi();
 let lastMessage = '';
+/** クリックで選んだ作品（↑↓キーで移動する対象）。{ ref, workId }。端末には保存しない */
+let selected = null;
 let saveFailed = false;
 
 // ---------------------------------------------------------------- 小さな道具
@@ -266,6 +268,7 @@ function render() {
   const scroll = window.scrollY;
   panel.replaceChildren(ui.tab === 'top' ? renderTop() : ui.tab === 'ids' ? renderIds() : renderLists(ui.tab));
   window.scrollTo(0, scroll);
+  applySelection();
   renderStatus();
   cmdButtons.undo.disabled = !undoStack.length;
   cmdButtons.redo.disabled = !redoStack.length;
@@ -1060,6 +1063,55 @@ document.addEventListener('keydown', (e) => { if (drag && e.key === 'Escape') en
 // ドラッグ中にタッチでページがスクロールしないように（ハンドルには touch-action: none も指定）
 document.addEventListener('touchmove', (e) => { if (drag) e.preventDefault(); }, { passive: false });
 document.addEventListener('contextmenu', (e) => { if (e.target.closest?.('[data-drag]')) e.preventDefault(); });
+
+// ---------------------------------------------------------------- 選択した作品のキーボード移動
+// 作品の行（タイトル・表紙など、ボタン以外の部分）をクリックすると選択状態になり、↑↓キーで1つずつ移動できる。
+// Home / End で先頭・末尾へ。Esc・もう一度クリック・一覧の外のクリックで選択を解除する。
+const selectedEl = () => (selected
+  ? panel.querySelector(`[data-list="${CSS.escape(selected.ref)}"] > .oe-item[data-work-id="${CSS.escape(selected.workId)}"]`)
+  : null);
+
+function applySelection() {
+  for (const el of panel.querySelectorAll('.oe-item.is-selected')) { el.classList.remove('is-selected'); el.removeAttribute('aria-current'); }
+  const el = selectedEl();
+  if (!el) { selected = null; return; }
+  el.classList.add('is-selected');
+  el.setAttribute('aria-current', 'true');
+}
+
+function selectItem(li) {
+  const ref = li.parentElement.dataset.list;
+  const workId = li.dataset.workId;
+  if (selected && selected.ref === ref && selected.workId === workId) { selected = null; applySelection(); return; }
+  selected = { ref, workId };
+  applySelection();
+  if (parseRef(ref).kind === 'unlisted') toast(`${q(titleOf(workId))} を選択しました（「その他」は自動表示のため並べ替えできません）`);
+  else toast(`${q(titleOf(workId))} を選択しました。↑↓キーで移動できます（Home・Endで先頭・末尾、Escで選択解除）`);
+}
+
+panel.addEventListener('click', (e) => {
+  if (drag) return;
+  const li = e.target.closest('.oe-item');
+  // ボタン（ハンドル・⋯）の上のクリックは各ボタンの操作のみ
+  if (li && !e.target.closest('button, a, input, textarea')) { selectItem(li); return; }
+  if (!li && selected) { selected = null; applySelection(); }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!selected || e.defaultPrevented || drag || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select')) return;
+  if (e.key === 'Escape') { selected = null; applySelection(); return; }
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+  const { ref, workId } = selected;
+  const arr = arrayOf(session.state, ref);
+  if (!arr || !selectedEl()) { selected = null; applySelection(); return; }
+  e.preventDefault();
+  const i = arr.indexOf(workId);
+  const j = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : e.key === 'Home' ? 0 : arr.length - 1;
+  if (i < 0 || j < 0 || j >= arr.length || j === i) return;
+  moveWork(workId, ref, ref, j);
+  selectedEl()?.scrollIntoView({ block: 'nearest' });
+});
 
 // ハンドルのキーボード操作：上下の矢印キーで1つずつ移動
 panel.addEventListener('keydown', (e) => {

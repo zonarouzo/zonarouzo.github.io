@@ -79,6 +79,9 @@
   background: var(--oe-row); border: 1px solid var(--color-border); border-radius: var(--radius-small);
   user-select: none; -webkit-user-select: none; /* 並べ替えの操作中に文字が選択されないように */
 }
+/* クリックで選択した作品（↑↓キーで移動できる状態）。固定ヘッダー・操作バーに隠れない位置までスクロールする */
+.oe-item { cursor: pointer; scroll-margin: 5rem 0 6rem; }
+.oe-item.is-selected { border-color: var(--color-accent); background: var(--color-accent-soft); box-shadow: 0 0 0 2px var(--color-accent); }
 .oe-handle {
   flex: none; align-self: stretch; width: 2.75rem; min-height: 2.75rem; border: 0; background: transparent; cursor: grab;
   display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; color: var(--color-accent);
