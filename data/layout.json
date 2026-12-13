@@ -20,6 +20,7 @@
     }
   ],
   "otherNovelOrder": [
+    "koisuru-majo",
     "kyuri-no-kuni",
     "ori-futago",
     "sennen-majo"
@@ -29,6 +30,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "koisuru-majo",
         "kyuri-no-kuni",
         "sennen-majo"
       ]
@@ -51,6 +53,7 @@
       "id": "sweet",
       "title": "甘々",
       "works": [
+        "koisuru-majo",
         "sennen-majo"
       ]
     },

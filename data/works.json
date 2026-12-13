@@ -190,6 +190,45 @@
           }
         ]
       }
+    },
+    {
+      "id": "koisuru-majo",
+      "title": "恋する魔女は海を凍らせる",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01M7Y7W22E6A5PDPKZZ2HHSWKZ.png",
+      "tagline": "大好きな親友の人魚。まだ帰らないで――そう言いたかっただけなのに。",
+      "tags": [
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド",
+        "ツンデレ",
+        "甘々",
+        "告白",
+        "異種族",
+        "短編"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M7VX0K7XN80VNZ93SKVCDKYY"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n6998nb/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/11054822668395984568"
+          }
+        ],
+        "genseki": [
+          {
+            "url": "https://gensekikoro.com/novel/dfc7db3d-aeb5-4002-901f-e4ce92492341"
+          }
+        ]
+      }
     }
   ]
 }
