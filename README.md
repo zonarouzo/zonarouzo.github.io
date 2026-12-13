@@ -4,6 +4,8 @@
 サイト名は **ZO（ぞ）＋ Novel** に由来します。小説本文は掲載しません。
 
 - 公開URL: https://zonarouzo.github.io/
+- 掲載順マネージャー（作者用の管理ツール）: https://zonarouzo.github.io/tools/order-editor/
+  - 作品の掲載順・グループ構成を編集して JSON を出力するツールです。ここでの操作だけでは公開サイトは変わりません（使い方は [docs/order-editor.md](docs/order-editor.md)）。
 - メイン連載: 『人魚と姫』（多数のスピンオフあり）
 - その他: 『人魚と姫』と関係のない中編・短編
 
