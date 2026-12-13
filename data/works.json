@@ -158,6 +158,37 @@
           }
         ]
       }
+    },
+    {
+      "id": "kyuri-no-kuni",
+      "title": "きゅうりの国",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KKSES9SJNGNQ6XBDK1PK1NH5.png",
+      "tagline": "女神様に魔法をかけてもらったら、誰もが幸せな『きゅうり』になれる楽園。アンバーは恋人のペピナと一緒に、いつか訪れる『収穫』の日を夢見て、愛おしい日々を過ごす。――きゅうりになるって、幸せ！",
+      "tags": [
+        "ホラー",
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド？",
+        "短編"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KKSF6F3J4BC1TXMBHBDGWP8P"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n7200lx/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/2912051595560915228"
+          }
+        ]
+      }
     }
   ]
 }

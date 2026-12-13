@@ -19,6 +19,7 @@
     }
   ],
   "otherNovelOrder": [
+    "kyuri-no-kuni",
     "ori-futago",
     "sennen-majo"
   ],
@@ -27,6 +28,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "kyuri-no-kuni",
         "sennen-majo"
       ]
     },
@@ -35,6 +37,13 @@
       "title": "恋愛（男女）",
       "works": [
         "ori-futago"
+      ]
+    },
+    {
+      "id": "horror",
+      "title": "ホラー",
+      "works": [
+        "kyuri-no-kuni"
       ]
     },
     {
