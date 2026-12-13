@@ -9,6 +9,7 @@
   "mainVisualPosition": {
     "large": "50% 22%",
     "compact": "50% 30%",
+    "compactPc": "50% 17%",
     "mobile": "50% 40%",
     "home": "85% 30%"
   },

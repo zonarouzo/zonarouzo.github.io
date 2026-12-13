@@ -194,12 +194,12 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 | `mainVisual` / `mainVisualAlt` | メインビジュアル（null の間は水のグラデーション） |
 | `logoPositionSp` | 任意。スマホ用メインビジュアルの上のロゴの縦位置。ロゴの中心がメインビジュアルの高さの何%に来るかを `"33%"` のように指定（小さいほど上。未設定なら 44%） |
 | `mainVisualSp` | 任意。スマートフォン用メインビジュアル（本編ページで画面幅640px以下のときに表示。未設定ならPC用を使用） |
-| `mainVisualPosition` | 任意。メインビジュアルの表示位置。`large`（本編PC）・`compact`（コンパクトヘッダー）・`mobile`（本編スマホ）・`home`（トップの紹介枠）に `"50% 22%"` のような「横% 縦%」を指定。詳細は docs/image-specs.md |
+| `mainVisualPosition` | 任意。メインビジュアルの表示位置。`large`（本編PC）・`compact`（コンパクトヘッダー。スマートフォン）・`compactPc`（コンパクトヘッダー。PC・タブレット。未設定なら `compact`）・`mobile`（本編スマホ）・`home`（トップの紹介枠）に `"50% 22%"` のような「横% 縦%」を指定。詳細は docs/image-specs.md |
 | `catchcopy` | キャッチコピー |
 | `homeTags` | トップページの紹介枠に表示するタグ（この順。共通のタグ配色を使用）。一行紹介文（`tagline`）はトップページの紹介枠には表示しない |
 | `description` | OGP/検索用の説明文 |
 | `ogImage` | シリーズページのOGP画像 |
-| `spinoffIntro` | スピンオフページの導入文 |
+| `spinoffIntro` | スピンオフページの説明文。ページには表示せず、検索結果・SNS用の説明文（meta description）にだけ使う |
 | `spinoffCardText` | 本編ページのスピンオフ誘導カードの説明文（作品数はスピンオフ一覧の「すべて」の作品数＝重複なしで自動集計） |
 | `timelineMessage` | 年表ページの案内文 |
 

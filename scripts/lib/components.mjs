@@ -418,11 +418,11 @@ export function seriesLogo(ctx, { eager = false } = {}) {
 
 /**
  * メインビジュアルの表示位置（object-position）を CSS 変数として渡す style 属性。
- * mermaid.json の mainVisualPosition: { large, compact, mobile, home }
+ * mermaid.json の mainVisualPosition: { large, compact, compactPc, mobile, home }
  */
 export function visualPositionStyle(ctx) {
   const pos = ctx.data.mermaid.mainVisualPosition ?? {};
-  const vars = { large: '--mv-pos', compact: '--mv-pos-compact', mobile: '--mv-pos-sp', home: '--mv-pos-home' };
+  const vars = { large: '--mv-pos', compact: '--mv-pos-compact', compactPc: '--mv-pos-compact-pc', mobile: '--mv-pos-sp', home: '--mv-pos-home' };
   const decls = Object.entries(vars).filter(([k]) => pos[k]).map(([k, v]) => `${v}: ${pos[k]}`);
   // スマホ用画像の上のロゴの縦位置（ロゴの中心が領域の高さの何%か）。mermaid.json の logoPositionSp
   if (ctx.data.mermaid.logoPositionSp) decls.push(`--logo-y-sp: ${ctx.data.mermaid.logoPositionSp}`);

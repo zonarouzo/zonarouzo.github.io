@@ -217,6 +217,9 @@ ul { padding: 0; margin: 0; list-style: none; }
 .page-header { padding: 2.5rem 0 1.5rem; }
 .page-title { font-size: clamp(1.5rem, 4vw, 2rem); margin: 0; }
 .page-lead { color: var(--color-text-muted); margin: 0.5rem 0 0; }
+/* スピンオフ一覧：作品一覧に早くたどり着けるよう、見出しまわりの余白を詰める */
+.page-spinoffs .page-header { padding: 1.75rem 0 1rem; }
+@media (max-width: 640px) { .page-spinoffs .page-header { padding: 1.25rem 0 0.75rem; } }
 .section-title {
   font-size: 1.25rem; margin: 0 0 1rem; padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--color-border);
@@ -385,6 +388,9 @@ main.theme-mermaid .work-card:has(.work-card__link:hover) { border-color: var(--
 .group-tab[aria-selected="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); cursor: default; }
 .group-tabs__desc { margin: 0 0 0.4rem; color: var(--color-text-muted); font-size: 0.9rem; }
 .group-tabs__count { margin: 0 0 0.9rem; color: var(--color-text-muted); font-size: 0.85rem; }
+/* スピンオフ一覧：作品数は一覧の右上に右寄せで控えめに表示（その他の小説一覧は従来どおり） */
+.page-spinoffs .group-tabs__bar { margin-bottom: 0.5rem; }
+.page-spinoffs .group-tabs__count { margin: 0 0 0.35rem; text-align: right; font-size: 0.8rem; line-height: 1.4; }
 
 /* ---------- platform links ---------- */
 .link-cards {
@@ -711,9 +717,17 @@ html.is-dialog-open { overflow: hidden; }
 }
 /* 大きなメインビジュアル画像がある場合は文字を下部に半透明帯で表示 */
 .series-hero--large .series-hero__caption { background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.55)); border-radius: var(--radius); padding: 0.75rem 1.5rem; }
-/* スピンオフ・年表・スピンオフ詳細：PC 136px、スマートフォン 112px */
-.series-hero--compact { height: 136px; display: flex; align-items: center; justify-content: center; padding: 0; }
-@media (max-width: 640px) { .series-hero--compact { height: 112px; } }
+/*
+ * コンパクト版（スピンオフ・年表・スピンオフの特設ページで共通。mermaidHero() の既定）。キャッチコピーなし。
+ * PC・タブレット（641px以上）：画面幅の14%と画面の高さの24%の小さいほう（136〜220px）。1366〜1920px幅のPCで約180〜220px。
+ * スマートフォン（640px以下）：112px（変更しない）。
+ */
+.series-hero--compact { --hero-h: clamp(136px, min(14vw, 24vh), 220px); height: var(--hero-h); display: flex; align-items: center; justify-content: center; padding: 0; }
+@media (max-width: 640px) { .series-hero--compact { --hero-h: 112px; } }
+/* PC・タブレットの画像の見せ方：細い帯なので顔（目〜口）を優先し、頭頂部が大きく切れない縦位置にする（mermaid.json の mainVisualPosition.compactPc） */
+@media (min-width: 641px) {
+  .series-hero--compact .series-hero__visual img { object-position: var(--mv-pos-compact-pc, var(--mv-pos-compact, var(--mv-pos, 50% 50%))); }
+}
 .series-hero--compact .series-logo-text { font-size: clamp(1.3rem, 4vw, 1.7rem); }
 .series-hero--compact .series-logo { max-height: 56px; }
 
@@ -835,6 +849,17 @@ main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
   text-shadow: 0 0 4px #fff, 0 0 8px rgba(255, 255, 255, 0.95), 0 0 14px rgba(255, 255, 255, 0.85), 0 0 22px rgba(255, 255, 255, 0.7);
 }
 .series-hero--with-visual.series-hero--compact .series-logo { height: 64px; width: auto; max-height: none; }
+/*
+ * コンパクト版のロゴ（PC・タブレット）：ロゴの中心を帯の横幅の30%・上下中央に置く（右側のキャラクターの顔に重ねない）。
+ * 幅は「画面幅の22%」を 200〜340px に収め、さらに「（帯の高さ − 44px）× ロゴの縦横比2.5」を超えない（高さの小さい画面で上下にはみ出さない）。
+ */
+@media (min-width: 641px) {
+  .series-hero--with-visual.series-hero--compact .series-hero__caption {
+    --logo-w: min(clamp(200px, 22vw, 340px), calc((var(--hero-h) - 44px) * 2.5));
+    position: absolute; left: 30%; top: 50%; transform: translate(-50%, -50%); margin: 0;
+  }
+  .series-hero--with-visual.series-hero--compact .series-logo { width: var(--logo-w); height: auto; }
+}
 /* スマートフォン用のキャッチコピー（本文側、タグの上に表示）。PCでは非表示 */
 .series-catch { display: none; }
 @media (max-width: 640px) {

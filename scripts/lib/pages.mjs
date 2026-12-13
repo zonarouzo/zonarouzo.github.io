@@ -107,8 +107,7 @@ export function spinoffsPage(data) {
   const body = `${mermaidHero(ctx, { current: 'spinoffs' })}
 <div class="container">
   <header class="page-header">
-    <h1 class="page-title">スピンオフ</h1>
-    ${when(mermaid.spinoffIntro, () => `<p class="page-lead">${esc(mermaid.spinoffIntro)}</p>`)}
+    <h1 class="page-title">スピンオフ作品</h1>
   </header>
   ${groupTabs(ctx, listing(data, 'spinoffGroups'), { label: 'スピンオフのグループ' })}
 </div>`;

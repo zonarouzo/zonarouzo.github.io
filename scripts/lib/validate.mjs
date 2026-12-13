@@ -178,7 +178,7 @@ export function validate(data) {
   }
   if (unclassified.size) warnings.push(`未分類のタグ（共通色で表示。data/tags.json に分類を登録してください）: ${[...unclassified].join('、')}`);
   if (mermaid.mainVisualPosition != null) {
-    const allowed = ['large', 'compact', 'mobile', 'home'];
+    const allowed = ['large', 'compact', 'compactPc', 'mobile', 'home'];
     for (const [k, val] of Object.entries(mermaid.mainVisualPosition)) {
       if (!allowed.includes(k)) errors.push(`mermaid.json mainVisualPosition: 未知の項目 "${k}"（${allowed.join(' / ')}）`);
       else if (!/^-?\d+(\.\d+)?%\s+-?\d+(\.\d+)?%$/.test(String(val))) errors.push(`mermaid.json mainVisualPosition.${k}: "横% 縦%" の形式で指定してください（例 "50% 22%"）`);
