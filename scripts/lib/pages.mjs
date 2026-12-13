@@ -3,7 +3,7 @@ import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderR
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupedWorks, gallery, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupedWorks, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -12,7 +12,8 @@ export function homePage(data) {
   const ctx = makeCtx(data, '');
   const { site, mermaid, layout: lay } = data;
   const author = site.author ?? {};
-  // トップページ「その他の小説」のピックアップ：layout.json の homePickups（作者が指定した順。自動選出しない）
+  // トップページ「その他の小説」のピックアップ：layout.json の homePickups（作者が指定した順。自動選出しない）。
+  // 一覧ページと同じ共通の作品カード（workList / workCard）で表示する（トップページ専用のカードは作らない）
   const pickups = resolveIds(data, lay.homePickups);
   const seriesLogoHtml = seriesLogo(ctx);
   const xLink = author.x
@@ -48,7 +49,7 @@ ${when(accounts, () => `<section class="home-accounts" aria-labelledby="accounts
 
 <section class="home-section home-other" aria-labelledby="other-title">
   <h2 class="section-title" id="other-title">その他の小説</h2>
-  ${pickups.length ? gallery(ctx, pickups, { className: 'gallery--pickup' }) : `<p class="home-other__lead">『${esc(mermaid.title)}』とは別の、中編・短編小説を紹介しています。</p>`}
+  ${pickups.length ? workList(ctx, pickups, { headingLevel: 3 }) : `<p class="home-other__lead">『${esc(mermaid.title)}』とは別の、中編・短編小説を紹介しています。</p>`}
   <p class="button-row home-other__more"><a class="button" href="${ctx.url('novels/')}">その他の小説をすべて見る</a></p>
 </section>`;
 

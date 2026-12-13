@@ -387,23 +387,6 @@ main.theme-mermaid .work-card:has(.work-card__link:hover) { border-color: var(--
 .work-group__desc { margin: 0 0 1rem; color: var(--color-text-muted); font-size: 0.9rem; }
 .work-group__title + .work-list { margin-top: 1rem; }
 
-/* ---------- gallery (top page) ---------- */
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); gap: 1.75rem 1.25rem; }
-.gallery__main { display: block; color: var(--color-text); text-decoration: none; border-radius: var(--radius-small); }
-.gallery__cover { border-radius: var(--radius-small); box-shadow: var(--shadow); transition: box-shadow 0.15s, transform 0.15s; }
-a.gallery__main:hover { color: var(--color-text); }
-a.gallery__main:hover .gallery__cover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
-.gallery__title { margin: 0.65rem 0 0; font-family: var(--font-heading); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
-a.gallery__main:hover .gallery__title { color: var(--color-accent-strong); }
-.gallery__site { display: flex; align-items: center; gap: 0.3rem; margin: 0.35rem 0 0; font-size: 0.78rem; color: var(--color-text-muted); }
-.gallery__site .platform-icon { width: 14px; height: 14px; }
-.gallery__ext { font-size: 0.9em; }
-.gallery__special { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.3rem; font-size: 0.78rem; color: var(--color-link); text-decoration: none; }
-.gallery__special:hover { text-decoration: underline; }
-.gallery__special-mark { font-size: 0.95em; }
-.gallery__tagline { margin: 0.25rem 0 0; font-size: 0.8rem; line-height: 1.6; color: var(--color-text-muted); }
-@media (max-width: 480px) { .gallery { gap: 1.25rem 0.9rem; } .gallery__title { font-size: 0.9rem; } }
-
 /* ---------- platform links ---------- */
 .link-cards {
   display: grid; gap: 1rem;
@@ -680,8 +663,6 @@ html.is-dialog-open { overflow: hidden; }
 .home-other__lead { margin: 0; text-align: center; }
 .home-other__more { justify-content: center; margin-top: 1.75rem; }
 /* トップページのピックアップ：作品数に合わせて列を作り、中央に寄せる（PC 3〜4列、スマホ 2列） */
-.gallery--pickup { grid-template-columns: repeat(auto-fit, minmax(170px, 220px)); justify-content: center; gap: 1.75rem 1.5rem; }
-@media (max-width: 480px) { .gallery--pickup { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 0.9rem; } }
 
 /* ---------- 『人魚と姫』series hero & sub nav ---------- */
 .series-hero { position: relative; overflow: hidden; color: var(--series-deep); }

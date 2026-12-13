@@ -335,46 +335,6 @@ ${workList(ctx, g.items, { headingLevel: g.title ? 3 : 2 })}
   return tocHtml + '\n' + (body || '<p class="empty-note">現在掲載している作品はありません。</p>');
 }
 
-/**
- * トップページ用のギャラリー（表紙中心）。
- * 一覧カードと同じく、表紙・タイトルはメインの投稿サイトの代表URLへ直接リンクする。
- * 投稿サイトのURLがなく、サイト内の特設ページがある作品は特設ページへ。どちらもなければリンクなし。
- */
-export function gallery(ctx, works, { className = '' } = {}) {
-  if (!works.length) return '';
-  return `<ul class="gallery${className ? ` ${className}` : ''}">
-${works
-  .map((w) => {
-    const { main } = readLinksOf(ctx.data, w);
-    const sp = specialPageOf(w);
-    const inner = `<div class="gallery__cover">${cover(ctx, w, { width: 240, decorative: true })}</div>
-      <p class="gallery__title">${esc(w.title)}</p>
-      ${when(w.tagline, () => `<p class="gallery__tagline">${esc(w.tagline)}</p>`)}`;
-    let head;
-    if (main) {
-      head = `<a class="gallery__main" href="${esc(main.l.url)}" ${EXT_ATTRS}>
-      ${inner}
-      <p class="gallery__site">${platformIcon(ctx, main.p)}${esc(main.p.name)}<span class="gallery__ext" aria-hidden="true">↗</span></p>${EXT_NOTE}
-    </a>`;
-    } else if (sp?.internal) {
-      head = `<a class="gallery__main" href="${ctx.url(sp.href)}">
-      ${inner}
-    </a>`;
-    } else {
-      head = `<div class="gallery__main gallery__main--static">
-      ${inner}
-    </div>`;
-    }
-    const extra = main || !sp?.internal ? specialLink(ctx, w, 'gallery__special') : '';
-    return `  <li class="gallery__item">
-    ${head}
-    ${extra}
-  </li>`;
-  })
-  .join('\n')}
-</ul>`;
-}
-
 /** 投稿サイトのアイコン（site.json の platforms[].icon。未登録なら出力しない） */
 export function platformIcon(ctx, p) {
   if (!p?.icon) return '';
