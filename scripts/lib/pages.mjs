@@ -24,7 +24,7 @@ export function homePage(data) {
   const body = `<section class="author-profile" aria-labelledby="author-name">
   ${authorIcon(ctx, { size: 72, eager: true })}
   <h1 class="author-profile__name" id="author-name">${esc(site.authorName)}</h1>
-  ${when(author.intro, () => `<p class="author-profile__intro">${esc(author.intro)}</p>`)}
+  ${when(author.intro, () => `<p class="author-profile__intro">${esc(author.intro).replace(/\n/g, '<br>')}</p>`)}
   ${xLink}
 </section>
 
@@ -55,7 +55,7 @@ ${when(accounts, () => `<section class="home-accounts" aria-labelledby="accounts
 
   return {
     path: '',
-    html: layout(ctx, { section: 'home', mainClass: 'page-home', body, description: author.intro || site.description }),
+    html: layout(ctx, { section: 'home', mainClass: 'page-home', body, description: (author.intro || '').replace(/\s*\n\s*/g, '') || site.description }),
   };
 }
 
