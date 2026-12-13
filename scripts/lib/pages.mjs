@@ -345,7 +345,11 @@ export function orderData(data) {
   }));
   return {
     path: 'assets/data/order.json',
-    json: JSON.stringify({ revision: orderRevision(data), generatedAt: new Date().toISOString(), works, layout: normalizeOrder(data.layout) }),
+    json: JSON.stringify({
+      revision: orderRevision(data), generatedAt: new Date().toISOString(), works, layout: normalizeOrder(data.layout),
+      // 「作品ID」タブ用：全作品（『人魚と姫』本編を含む）の ID・タイトル・分類。並びはサイトの掲載順（searchOrder）
+      idList: searchOrder(data).map((w) => ({ id: w.id, title: w.title, category: w.category })),
+    }),
   };
 }
 
@@ -400,6 +404,7 @@ export function orderEditorPage(data) {
     <button type="button" role="tab" id="oe-tab-top" aria-controls="oe-panel" data-oe-tab="top">トップ</button>
     <button type="button" role="tab" id="oe-tab-spinoffGroups" aria-controls="oe-panel" data-oe-tab="spinoffGroups">スピンオフ</button>
     <button type="button" role="tab" id="oe-tab-otherNovelGroups" aria-controls="oe-panel" data-oe-tab="otherNovelGroups">その他の小説</button>
+    <button type="button" role="tab" id="oe-tab-ids" aria-controls="oe-panel" data-oe-tab="ids">作品ID</button>
   </div>
   <section class="oe-panel" id="oe-panel" role="tabpanel" data-oe-panel></section>
   <noscript><p class="oe-noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>

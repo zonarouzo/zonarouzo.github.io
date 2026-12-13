@@ -78,7 +78,8 @@ async function fetchPublic() {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const d = await res.json();
   const works = (d.works ?? []).filter((w) => w && typeof w.id === 'string');
-  return { revision: String(d.revision ?? ''), works, layout: normalizeOrder(d.layout), map: new Map(works.map((w) => [w.id, w])) };
+  const idList = (Array.isArray(d.idList) ? d.idList : []).filter((w) => w && typeof w.id === 'string');
+  return { revision: String(d.revision ?? ''), works, idList, layout: normalizeOrder(d.layout), map: new Map(works.map((w) => [w.id, w])) };
 }
 
 function freshSession() {
@@ -245,7 +246,7 @@ function render() {
   }
   panel.setAttribute('aria-labelledby', `oe-tab-${ui.tab}`);
   const scroll = window.scrollY;
-  panel.replaceChildren(ui.tab === 'top' ? renderTop() : renderLists(ui.tab));
+  panel.replaceChildren(ui.tab === 'top' ? renderTop() : ui.tab === 'ids' ? renderIds() : renderLists(ui.tab));
   window.scrollTo(0, scroll);
   renderStatus();
   cmdButtons.undo.disabled = !undoStack.length;
@@ -320,6 +321,27 @@ function renderTop() {
   if (!ids.length) box.append(h('p', { class: 'oe-empty', text: 'ピックアップ作品はありません。' }));
   box.append(h('button', { type: 'button', class: 'oe-add', 'data-act': 'add-work', 'data-ref': 'pickups' }, '＋ 作品を追加'));
   frag.append(box);
+  return frag;
+}
+
+/** 作品ID一覧（参照用。編集はしない）。ブラウザのページ内検索で探せるよう、全作品をそのまま並べる */
+function renderIds() {
+  const label = { main: '人魚と姫・本編', spinoff: '人魚と姫・スピンオフ', other: 'その他の小説' };
+  const frag = document.createDocumentFragment();
+  frag.append(h('div', { class: 'oe-panel__head' },
+    h('h2', { class: 'oe-panel__title', text: '作品ID一覧' }),
+    h('p', { class: 'oe-panel__note', text: `公開中の全${pub.idList.length}作品の作品名と作品IDです（サイトの掲載順）。ブラウザのページ内検索で探せます。GitHub Actions の「トップのおすすめを更新」「作品情報を修正」などで使います。` })));
+  const table = h('table', { class: 'oe-ids' },
+    h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: '作品名' }), h('th', { scope: 'col', text: '作品ID' }), h('th', { scope: 'col', text: '分類' }))));
+  const tbody = h('tbody');
+  for (const w of pub.idList) {
+    tbody.append(h('tr', {},
+      h('td', { class: 'oe-ids__title', text: w.title }),
+      h('td', { class: 'oe-ids__id' }, h('code', { text: w.id })),
+      h('td', { class: 'oe-ids__cat', text: label[w.category] ?? w.category })));
+  }
+  table.append(tbody);
+  frag.append(pub.idList.length ? table : h('p', { class: 'oe-empty', text: '作品がありません。' }));
   return frag;
 }
 
@@ -1081,7 +1103,7 @@ document.addEventListener('visibilitychange', async () => {
 
 // ---------------------------------------------------------------- 起動
 (async () => {
-  if (!['top', ...LIST_KEYS].includes(ui.tab)) ui.tab = 'top';
+  if (!['top', ...LIST_KEYS, 'ids'].includes(ui.tab)) ui.tab = 'top';
   try {
     pub = await fetchPublic();
   } catch (err) {
