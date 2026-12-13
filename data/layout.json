@@ -20,6 +20,7 @@
     }
   ],
   "otherNovelOrder": [
+    "neko-wa-ekitai",
     "koisuru-majo",
     "kyuri-no-kuni",
     "ori-futago",
@@ -30,6 +31,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "neko-wa-ekitai",
         "koisuru-majo",
         "kyuri-no-kuni",
         "sennen-majo"
@@ -55,6 +57,13 @@
       "works": [
         "koisuru-majo",
         "sennen-majo"
+      ]
+    },
+    {
+      "id": "honobono",
+      "title": "ほのぼの",
+      "works": [
+        "neko-wa-ekitai"
       ]
     },
     {

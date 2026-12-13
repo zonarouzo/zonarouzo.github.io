@@ -229,6 +229,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "neko-wa-ekitai",
+      "title": "ねこは液体",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01M3ZC0007N2WJQVJN94R3FT4S.png",
+      "tagline": "ねこは液体、彼女はかわいい。そんな日常。",
+      "tags": [
+        "百合",
+        "現代",
+        "ハッピーエンド",
+        "ほのぼの",
+        "Caita独占掲載",
+        "短編"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M434NC8MNM9TFAC3PNA9BZG9"
+          }
+        ]
+      }
     }
   ]
 }

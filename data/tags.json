@@ -28,6 +28,7 @@
     "人魚": "genre",
     "姫": "genre",
     "ファンタジー": "genre",
+    "現代": "genre",
     "ハッピーエンド": "tone",
     "ハッピーエンド？": "tone",
     "バッドエンド": "tone",
@@ -49,6 +50,7 @@
     "番外編": "format",
     "前日譚": "format",
     "後日談": "format",
-    "本編抜粋": "format"
+    "本編抜粋": "format",
+    "Caita独占掲載": "format"
   }
 }
