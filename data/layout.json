@@ -6,8 +6,18 @@
     "sennen-majo",
     "ori-futago"
   ],
-  "spinoffOrder": [],
-  "spinoffGroups": [],
+  "spinoffOrder": [
+    "bedmake-yuwaku"
+  ],
+  "spinoffGroups": [
+    {
+      "id": "cherry-kiwi",
+      "title": "チェリーとキウイ",
+      "works": [
+        "bedmake-yuwaku"
+      ]
+    }
+  ],
   "otherNovelOrder": [
     "ori-futago",
     "sennen-majo"

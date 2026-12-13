@@ -125,6 +125,39 @@
           }
         ]
       }
+    },
+    {
+      "id": "bedmake-yuwaku",
+      "title": "ベッドメイクと誘惑",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01M25X30FXWYFQDGXMKCCT23RA.jpeg",
+      "tagline": "主人の私室のベッドの上で、同僚のメイドに迫られる。秘められた想いが、今、溢れ出す――。",
+      "tags": [
+        "百合",
+        "ハッピーエンド",
+        "甘々",
+        "告白",
+        "短編",
+        "本編抜粋"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KM0AHB800R7H6NBCA983S78A"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n9193mg/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/2912051601009801524"
+          }
+        ]
+      }
     }
   ]
 }

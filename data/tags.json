@@ -16,6 +16,7 @@
     "共依存": "relationship",
     "執着": "relationship",
     "近親相姦": "relationship",
+    "告白": "relationship",
     "王道ファンタジー": "genre",
     "異種族": "genre",
     "ハイファンタジー": "genre",
@@ -48,6 +49,7 @@
     "スピンオフ": "format",
     "番外編": "format",
     "前日譚": "format",
-    "後日談": "format"
+    "後日談": "format",
+    "本編抜粋": "format"
   }
 }
