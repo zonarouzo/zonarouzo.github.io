@@ -325,6 +325,29 @@
           }
         ]
       }
+    },
+    {
+      "id": "himegimi-ningyo",
+      "title": "姫君は人魚に愛される",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KEQGDC205C0B2MEY8R0326XM.jpeg",
+      "tagline": "政略結婚から逃げ出した姫君と、その前に突然現れて求婚する人魚。狂おしいほど一途な人魚と、その愛に戸惑う高貴な姫が織りなす、切なくも甘美な異種族百合。",
+      "tags": [
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド",
+        "異種族",
+        "告白",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KEMAEA6Z7JM092G22QW48TSN"
+          }
+        ]
+      }
     }
   ]
 }
