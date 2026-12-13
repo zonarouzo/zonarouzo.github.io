@@ -8,6 +8,7 @@
     "ori-futago"
   ],
   "spinoffOrder": [
+    "hyakka-no-sono",
     "shohen-tsuzuri",
     "bedmake-yuwaku"
   ],
@@ -16,13 +17,22 @@
       "id": "daily",
       "title": "日常",
       "works": [
+        "hyakka-no-sono",
         "shohen-tsuzuri"
+      ]
+    },
+    {
+      "id": "sakura-ruri",
+      "title": "サクラとルリ",
+      "works": [
+        "hyakka-no-sono"
       ]
     },
     {
       "id": "cherry-kiwi",
       "title": "チェリーとキウイ",
       "works": [
+        "hyakka-no-sono",
         "shohen-tsuzuri",
         "bedmake-yuwaku"
       ]

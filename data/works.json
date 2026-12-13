@@ -274,6 +274,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "hyakka-no-sono",
+      "title": "人魚と姫 お耽美掌編『百花の園の秘め事』",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01KRPK9739FFVSNM5NHEB5DHP6.jpeg",
+      "tagline": "『人魚と姫』の百合カップルたちの、お耽美な日々。",
+      "tags": [
+        "百合",
+        "甘々",
+        "Caita独占掲載",
+        "掌編集",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KRPKMYEHCETRVSQM9DGV8GF0"
+          }
+        ]
+      }
     }
   ]
 }
