@@ -296,6 +296,35 @@
           }
         ]
       }
+    },
+    {
+      "id": "anata-no-kami",
+      "title": "あなたの髪を梳くのは誰がため",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01M4Q2YDA0E9QVTGAMSJXEE6M4.png",
+      "tagline": "私だけの姫様でいて――禁断の願いが、唇を奪った。",
+      "tags": [
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド",
+        "身分差",
+        "告白",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M4B7CCHKNGSDVR7QT76JY3DS"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n4598mw/"
+          }
+        ]
+      }
     }
   ]
 }
