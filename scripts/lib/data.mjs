@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
-import { revisionSource } from '../../static/assets/js/order-core.mjs';
+import { revisionSource, resolveListing } from '../../static/assets/js/order-core.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const DATA_DIR = path.join(ROOT, 'data');
@@ -111,22 +111,31 @@ export function readLinksOf(data, work) {
 }
 
 /**
+ * 一覧ページ（spinoffGroups / otherNovelGroups）の表示内容：「すべて」の作品・グループ（タブ）。
+ * 作品は作品オブジェクトで返す。詳しくは order-core.mjs の resolveListing。
+ */
+export function listing(data, key) {
+  const r = resolveListing(data.layout, key, data.works);
+  const toWorks = (ids) => ids.map((id) => data.workMap.get(id)).filter(Boolean);
+  return {
+    all: toWorks(r.all),
+    missing: r.missing,
+    groups: r.groups.map((g) => ({ ...g, items: toWorks(g.works) })),
+    visible: r.visible.map((g) => ({ ...g, items: toWorks(g.works) })),
+  };
+}
+
+/**
  * 作品検索の対象作品（作品単位・重複なし）を、作者指定の掲載順で返す：
- * 『人魚と姫』本編 → スピンオフ（spinoffGroups の順。複数グループの作品は最初の位置）→ グループ未登録のスピンオフ（登録順）
- * → その他の小説（otherNovelGroups の順）→ グループ未登録のその他の小説（登録順）
+ * 『人魚と姫』本編 → スピンオフ（「すべて」の掲載順 spinoffOrder）→ その他の小説（otherNovelOrder）
+ * （掲載順に入っていない作品は、それぞれの末尾に登録順で続く）
  */
 export function searchOrder(data) {
-  const seen = new Set();
-  const out = [];
-  const add = (w) => { if (w && !seen.has(w.id)) { seen.add(w.id); out.push(w); } };
-  data.works.filter((w) => w.category === 'main').forEach(add);
-  const fromGroups = (groups, cat) => {
-    for (const g of groups ?? []) for (const id of g.works ?? []) { const w = data.workMap.get(id); if (w?.category === cat) add(w); }
-    data.works.filter((w) => w.category === cat).forEach(add);
-  };
-  fromGroups(data.layout.spinoffGroups, 'spinoff');
-  fromGroups(data.layout.otherNovelGroups, 'other');
-  return out;
+  return [
+    ...data.works.filter((w) => w.category === 'main'),
+    ...listing(data, 'spinoffGroups').all,
+    ...listing(data, 'otherNovelGroups').all,
+  ].filter((w, i, arr) => arr.findIndex((x) => x.id === w.id) === i);
 }
 
 /**

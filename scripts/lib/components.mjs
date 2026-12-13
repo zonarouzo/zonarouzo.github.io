@@ -177,6 +177,7 @@ ${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n`
 <link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
 <script src="${ctx.url('assets/js/share.js')}" defer></script>
 <script src="${ctx.url('assets/js/search.js')}" defer></script>
+<script src="${ctx.url('assets/js/group-tabs.js')}" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -310,29 +311,31 @@ export function workList(ctx, works, opts) {
   return `<ul class="work-list">\n${works.map((w) => workCard(ctx, w, opts)).join('\n')}\n</ul>`;
 }
 
-/** グループ分けされた作品一覧。title のないグループは見出しなしで表示 */
-export function groupedWorks(ctx, groups, { toc = false } = {}) {
-  const { workMap } = ctx.data;
-  const resolved = groups
-    .map((g) => ({ ...g, items: (g.works ?? []).map((id) => workMap.get(id)).filter(Boolean) }))
-    .filter((g) => g.items.length);
-  const titled = resolved.filter((g) => g.title);
-  const tocHtml = toc && titled.length
-    ? `<nav class="group-toc" aria-label="グループ目次">
-  <p class="group-toc__label">目次</p>
-  <ul>
-${titled.map((g) => `    <li><a href="#${esc(g.id)}">${esc(g.title)}<span class="group-toc__count">${g.items.length}</span></a></li>`).join('\n')}
-  </ul>
-</nav>`
-    : '';
-  const body = resolved
-    .map((g) => `<section class="work-group"${g.title ? ` id="${esc(g.id)}" aria-labelledby="${esc(g.id)}-title"` : ''}>
-${when(g.title, () => `<h2 class="work-group__title" id="${esc(g.id)}-title">${esc(g.title)}</h2>`)}
-${when(g.description, () => `<p class="work-group__desc">${esc(g.description)}</p>`)}
-${workList(ctx, g.items, { headingLevel: g.title ? 3 : 2 })}
-</section>`)
-    .join('\n');
-  return tocHtml + '\n' + (body || '<p class="empty-note">現在掲載している作品はありません。</p>');
+/**
+ * グループのタブで表示を切り替える作品一覧（スピンオフ一覧・その他の小説一覧で共通）。
+ * @param lst  data.mjs の listing(data, key) の結果（all：「すべて」の作品、visible：作品のあるグループ）
+ * - 作品カードは「すべて」の掲載順で1回だけ出力し、タブの切り替えは group-tabs.js がカードを並べ替え・表示切替する
+ *   （作品カードを複製しない。JavaScript が動かない環境では「すべて」の一覧として表示される）
+ * - タブ：「すべて」＋作品のあるグループ（作者指定の順）。0作品のグループは出さない
+ * - 選択中のグループは URL の ?group=<グループID> で表す（未指定・存在しないIDは「すべて」）
+ */
+export function groupTabs(ctx, lst, { label = '作品のグループ' } = {}) {
+  if (!lst.all.length) return '<p class="empty-note">現在掲載している作品はありません。</p>';
+  const json = JSON.stringify({
+    groups: lst.visible.map((g) => ({ id: g.id, title: g.title, description: g.description || '', works: g.items.map((w) => w.id) })),
+  }).replace(/</g, '\\u003c');
+  const tab = (id, title, selected) => `<button type="button" class="group-tab" role="tab" id="group-tab-${esc(id || 'all')}" data-group="${esc(id)}" aria-selected="${selected}" aria-controls="group-panel"${selected ? '' : ' tabindex="-1"'}>${esc(title)}</button>`;
+  return `<div class="group-tabs" data-group-tabs>
+  <div class="group-tabs__bar" role="tablist" aria-label="${esc(label)}" hidden data-group-tabs-bar>
+    ${[tab('', 'すべて', true), ...lst.visible.map((g) => tab(g.id, g.title, false))].join('\n    ')}
+  </div>
+  <div class="group-tabs__panel" id="group-panel" data-group-panel>
+    <p class="group-tabs__desc" data-group-desc hidden></p>
+    <p class="group-tabs__count" data-group-count aria-live="polite">${lst.all.length}作品</p>
+    ${workList(ctx, lst.all, { headingLevel: 2 })}
+  </div>
+  <script type="application/json" data-group-data>${json}</script>
+</div>`;
 }
 
 /** 投稿サイトのアイコン（site.json の platforms[].icon。未登録なら出力しない） */

@@ -117,10 +117,15 @@
 .oe-group.is-collapsed .oe-group__body { display: none; }
 .oe-group__desc { margin: 0 0 0.5rem; font-size: 0.82rem; color: var(--color-text-muted); white-space: pre-line; overflow-wrap: anywhere; }
 
-/* ---------- 未分類 ---------- */
-.oe-unlisted { margin-top: 1.5rem; padding: 0.7rem 0.6rem; border: 1px dashed var(--color-border); border-radius: var(--radius); background: rgba(255, 255, 255, 0.5); }
-.oe-unlisted.has-items { border-color: #d39a3a; background: var(--color-warning-bg); }
-.oe-unlisted__title { margin: 0; font-size: 1rem; display: flex; align-items: baseline; gap: 0.6rem; }
+/* ---------- 「すべて」の掲載順・「その他」（自動） ---------- */
+.oe-all { margin-bottom: 1.5rem; padding: 0.7rem 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); box-shadow: var(--shadow); }
+.oe-all__title, .oe-groups__title { margin: 0; font-size: 1rem; display: flex; align-items: baseline; gap: 0.6rem; }
+.oe-groups__title { margin-top: 0.5rem; }
+.oe-group--auto { border-style: dashed; box-shadow: none; }
+.oe-group--auto .oe-group__head { background: rgba(255, 255, 255, 0.6); }
+.oe-group__badge { flex: none; padding: 0.05rem 0.45rem; border: 1px solid var(--color-border); border-radius: 4px; font-size: 0.72rem; color: var(--color-text-muted); background: var(--color-surface); }
+.oe-handle--none, .oe-icon-btn--none { visibility: hidden; }
+.oe-preview__tabs { margin: 0.25rem 0 0.5rem; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
 .oe-unlisted__count { font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); font-family: var(--font-body); }
 .oe-unlisted__note { margin: 0.25rem 0 0.6rem; font-size: 0.78rem; color: var(--color-text-muted); }
 

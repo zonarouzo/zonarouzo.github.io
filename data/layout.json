@@ -6,14 +6,45 @@
     "sennen-majo",
     "ori-futago"
   ],
+  "spinoffOrder": [],
   "spinoffGroups": [],
+  "otherNovelOrder": [
+    "ori-futago",
+    "sennen-majo"
+  ],
   "otherNovelGroups": [
     {
-      "id": "other-all",
+      "id": "yuri",
+      "title": "百合",
       "works": [
-        "ori-futago",
         "sennen-majo"
       ]
+    },
+    {
+      "id": "romance",
+      "title": "恋愛（男女）",
+      "works": [
+        "ori-futago"
+      ]
+    },
+    {
+      "id": "sweet",
+      "title": "甘々",
+      "works": [
+        "sennen-majo"
+      ]
+    },
+    {
+      "id": "codependency",
+      "title": "共依存",
+      "works": [
+        "ori-futago"
+      ]
+    },
+    {
+      "id": "others",
+      "title": "その他",
+      "unassigned": true
     }
   ]
 }

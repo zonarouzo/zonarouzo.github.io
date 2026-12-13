@@ -1,9 +1,9 @@
 // 各ページの組み立て。戻り値は { path, html }。
-import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision } from './data.mjs';
+import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision, listing } from './data.mjs';
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupedWorks, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupTabs, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -63,11 +63,8 @@ export function mermaidMainPage(data) {
   const ctx = makeCtx(data, 'mermaid/');
   const { mermaid } = data;
   const main = data.workMap.get(mermaid.mainWorkId);
-  // スピンオフ一覧に掲載されている作品数（複数グループに掲載されていても1作品として数える）
-  const spinoffIds = new Set(
-    (data.layout.spinoffGroups ?? []).flatMap((g) => g.works ?? []).filter((id) => data.workMap.has(id)),
-  );
-  const spinoffCount = spinoffIds.size;
+  // スピンオフ一覧の作品数（「すべて」の作品数。複数グループに所属していても1作品として数える）
+  const spinoffCount = listing(data, 'spinoffGroups').all.length;
 
   const body = `${mermaidHero(ctx, { large: true, current: 'main', headingIsTitle: true })}
 <div class="container container--narrow">
@@ -113,7 +110,7 @@ export function spinoffsPage(data) {
     <h1 class="page-title">スピンオフ</h1>
     ${when(mermaid.spinoffIntro, () => `<p class="page-lead">${esc(mermaid.spinoffIntro)}</p>`)}
   </header>
-  ${groupedWorks(ctx, data.layout.spinoffGroups ?? [], { toc: true })}
+  ${groupTabs(ctx, listing(data, 'spinoffGroups'), { label: 'スピンオフのグループ' })}
 </div>`;
   return {
     path: 'mermaid/spinoffs/',
@@ -161,7 +158,7 @@ export function novelsPage(data) {
   <header class="page-header">
     <h1 class="page-title">その他の小説</h1>
   </header>
-  ${groupedWorks(ctx, data.layout.otherNovelGroups ?? [], { toc: true })}
+  ${groupTabs(ctx, listing(data, 'otherNovelGroups'), { label: 'その他の小説のグループ' })}
 </div>`;
   return {
     path: 'novels/',
@@ -390,8 +387,9 @@ export function orderEditorPage(data) {
     <div class="oe-help__body">
       <p><strong>この画面での操作だけでは、公開サイトは変わりません。</strong>編集内容はこの端末のブラウザ内にだけ保存されます。</p>
       <ol>
-        <li>作品の左の <span class="oe-help__grip" aria-hidden="true">⠿</span> をつかんで、上下にドラッグして並べ替えます（グループの見出しの <span class="oe-help__grip" aria-hidden="true">⠿</span> でグループごと移動）。別のグループへドラッグすると「移動」になります。</li>
-        <li>同じ作品を別のグループにも載せるときは、作品の「⋯」→「別のグループにも掲載」か、グループの「＋ 作品を追加」を使います。</li>
+        <li>作品の左の <span class="oe-help__grip" aria-hidden="true">⠿</span> をつかんで、上下にドラッグして並べ替えます（グループの見出しの <span class="oe-help__grip" aria-hidden="true">⠿</span> でグループ＝タブの順番を変更）。「すべて」の並び順と、各グループ内の並び順は別々に決められます。</li>
+        <li>「すべて」の作品をグループへドラッグすると、そのグループに追加されます（「すべて」からは外れません）。グループから別のグループへドラッグすると「移動」になります。同じ作品を複数のグループに入れるときは、作品の「⋯」→「別のグループにも追加」か、グループの「＋ 作品を追加」を使います。</li>
+        <li>どの通常グループにも入っていない作品は、自動で「その他」に表示されます。</li>
         <li>編集が終わったら、下の「JSON出力」でファイルを保存するかコピーして、Claude Code に渡してください。内容を確認したうえで公開サイトに反映されます。</li>
       </ol>
       <p>このページはURLを知っていれば誰でも開けますが、ここでの操作が公開サイトに影響することはありません。</p>

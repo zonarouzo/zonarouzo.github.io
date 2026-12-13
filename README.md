@@ -58,8 +58,8 @@
 
 **掲載順・グループ**
 - [ ] トップページ「その他の小説」に載せる作品と並び順（`layout.json` の `homePickups`。3〜4作品が目安）
-- [ ] スピンオフのグループ構成（グループ名・説明文・並び順・各グループの作品と並び順）
-- [ ] その他の小説のグループ分け（不要なら並び順のみ）
+- [ ] スピンオフのグループ構成（グループ名・説明文・並び順・各グループの作品と並び順。タブ表示の仕組みは用意済み）
+- [x] その他の小説のグループ分け（2026-12：タブ表示。百合／恋愛（男女）／甘々／共依存／その他。1作品が複数グループに所属可）
 
 **作者プロフィール（トップページ・About）**
 - [x] 短い紹介文（トップページの作者名の下。2026-12 に作者の文章へ差し替え）
@@ -102,12 +102,13 @@ data/                 管理データ（作品情報・掲載順など）← 通
   site.json           サイト共通設定・投稿サイト定義・About
   mermaid.json        『人魚と姫』シリーズページの設定（ロゴ・メインビジュアル等）
   works.json          全作品の情報（作品IDで管理）
-  layout.json         掲載順・グループ構成（おすすめ・スピンオフ・その他の小説）
+  layout.json         掲載順・グループ（タブ）構成（ピックアップ・スピンオフ・その他の小説）
   tags.json           タグと配色カテゴリ（4系統）の対応表（サイト全体で共通）
 static/               そのまま公開されるファイル
   assets/css/style.css  スタイル（配色・フォントはCSS変数）
   assets/js/share.js    汎用シェア（Web Share API／コピー用ダイアログ）
   assets/js/search.js   作品検索（データはビルド時に assets/data/search.json として自動生成）
+  assets/js/group-tabs.js  一覧ページ（スピンオフ・その他の小説）のグループのタブ切り替え
   assets/js/order-editor.js / order-core.mjs / assets/css/order-editor.css
                         掲載順マネージャー（/tools/order-editor/。データは assets/data/order.json として自動生成）
   images/covers/      表紙画像

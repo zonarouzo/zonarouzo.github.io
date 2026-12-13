@@ -117,8 +117,7 @@ main.theme-mermaid {
 }
 main.theme-mermaid .page-title,
 main.theme-mermaid .work-detail__title,
-main.theme-mermaid .section-title:not(.section-title--sub),
-main.theme-mermaid .work-group__title { color: var(--mm-heading); }
+main.theme-mermaid .section-title:not(.section-title--sub) { color: var(--mm-heading); }
 /* セクション見出しの下線：淡い青紫の線の左端に、金色の短い線を添える */
 main.theme-mermaid .section-title { position: relative; }
 main.theme-mermaid .section-title::after {
@@ -367,25 +366,25 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
 main.theme-mermaid .work-card__main:has(.work-card__link:hover) .work-card__title { color: var(--mm-blue); }
 main.theme-mermaid .work-card:has(.work-card__link:hover) { border-color: var(--mm-line-strong); }
 
-/* ---------- groups / toc ---------- */
-.group-toc {
-  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
-  padding: 1rem 1.25rem; margin-bottom: 2rem;
+/* ---------- group tabs（スピンオフ一覧・その他の小説一覧で共通。groupTabs() / group-tabs.js） ----------
+   作品一覧の表示を切り替える小さな角丸ボタン。グループごとの色分けはせず、選択中だけテーマのアクセント色で塗る
+   （その他の小説＝ブラウン、スピンオフ＝main.theme-mermaid の青。色は --color-* 変数から自動で切り替わる）。
+   作品タグより少し大きく、枠線と選択状態を持つ。スマホでも横スクロールにせず折り返す */
+.group-tabs__bar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.9rem; }
+.group-tabs__bar[hidden] { display: none; }
+.group-tab {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; max-width: 100%;
+  padding: 0.4rem 1rem; border: 1px solid var(--color-border); border-radius: 8px;
+  background: var(--color-surface); color: var(--color-accent-strong);
+  font: inherit; font-size: 0.9rem; font-weight: 600; line-height: 1.35; letter-spacing: 0.02em;
+  text-align: center; overflow-wrap: anywhere; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.group-toc__label { margin: 0 0 0.4rem; font-size: 0.8rem; color: var(--color-text-muted); letter-spacing: 0.1em; }
-.group-toc ul { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.group-toc a {
-  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.9rem; border-radius: 999px;
-  background: var(--color-accent-soft); color: var(--color-accent-strong); text-decoration: none; font-size: 0.88rem;
-}
-.group-toc a:hover { background: var(--color-border); }
-.group-toc__count { font-size: 0.72rem; opacity: 0.75; }
-.group-toc__count::before { content: "("; }
-.group-toc__count::after { content: ")"; }
-.work-group { margin-bottom: 2.75rem; }
-.work-group__title { font-size: 1.25rem; margin: 0 0 0.25rem; padding-left: 0.75rem; border-left: 3px solid var(--color-accent); }
-.work-group__desc { margin: 0 0 1rem; color: var(--color-text-muted); font-size: 0.9rem; }
-.work-group__title + .work-list { margin-top: 1rem; }
+.group-tab:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.group-tab:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.group-tab[aria-selected="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); cursor: default; }
+.group-tabs__desc { margin: 0 0 0.4rem; color: var(--color-text-muted); font-size: 0.9rem; }
+.group-tabs__count { margin: 0 0 0.9rem; color: var(--color-text-muted); font-size: 0.85rem; }
 
 /* ---------- platform links ---------- */
 .link-cards {

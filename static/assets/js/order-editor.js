@@ -5,14 +5,15 @@
 //   ハンドル（⠿）をつかんだときだけドラッグを始めるので、作品のタイトルや表紙の上では通常どおりスクロールできる
 // - データ由来の文字列は textContent でだけ表示する（HTML として解釈しない）
 import {
-  LIST_KEYS, LIST_CATEGORY, LIST_LABEL, PICKUP_CATEGORY, ID_RE,
-  normalizeOrder, sameOrder, unlistedWorks, validateOrder, rebaseOrder, buildExport, parseExport, structureErrors,
+  LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, PICKUP_CATEGORY, ID_RE,
+  normalizeOrder, sameOrder, resolveListing, validateOrder, rebaseOrder, buildExport, parseExport, structureErrors,
 } from './order-core.mjs';
 
 const app = document.getElementById('oe-app');
 const ROOT = new URL(app.dataset.root || '../../', location.href);
 const DATA_URL = new URL('assets/data/order.json', ROOT).href;
-const DRAFT_KEY = 'zovel-order-editor:draft:v1';
+// v2：グループのタブ表示・「すべて」の掲載順に対応した形式（v1 の下書きは形式が違うため使わない）
+const DRAFT_KEY = 'zovel-order-editor:draft:v2';
 const UI_KEY = 'zovel-order-editor:ui:v1';
 const HISTORY_LIMIT = 100;
 
@@ -55,7 +56,7 @@ const fmtTime = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
-const groupLabel = (g) => (g.title.trim() ? `「${g.title}」` : '見出しなしの一覧');
+const groupLabel = (g) => (g.title.trim() ? `「${g.title}」` : `（グループ名なし：${g.id}）`);
 const norm = (s) => String(s ?? '').normalize('NFKC').toLowerCase()
   .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
 
@@ -79,7 +80,10 @@ async function fetchPublic() {
   const d = await res.json();
   const works = (d.works ?? []).filter((w) => w && typeof w.id === 'string');
   const idList = (Array.isArray(d.idList) ? d.idList : []).filter((w) => w && typeof w.id === 'string');
-  return { revision: String(d.revision ?? ''), works, idList, layout: normalizeOrder(d.layout), map: new Map(works.map((w) => [w.id, w])) };
+  const layout = normalizeOrder(d.layout);
+  // 「すべて」の掲載順に入っていない作品があれば、公開ページと同じく末尾に加えた状態から編集を始める
+  for (const key of LIST_KEYS) layout[ORDER_KEY[key]] = resolveListing(layout, key, works).all;
+  return { revision: String(d.revision ?? ''), works, idList, layout, map: new Map(works.map((w) => [w.id, w])) };
 }
 
 function freshSession() {
@@ -90,7 +94,7 @@ const dirty = () => session && !sameOrder(session.state, pub.layout);
 function readDraft() {
   try {
     const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
-    if (d && d.v === 1 && d.state) return { ...d, state: normalizeOrder(d.state), baseOrder: normalizeOrder(d.baseOrder) };
+    if (d && d.v === 2 && d.state) return { ...d, state: normalizeOrder(d.state), baseOrder: normalizeOrder(d.baseOrder) };
   } catch { /* 壊れた保存データは無視 */ }
   return null;
 }
@@ -99,7 +103,7 @@ function persist() {
   try {
     if (dirty() || session.revision !== pub.revision) {
       session.savedAt = new Date().toISOString();
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, ...session }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 2, ...session }));
     } else {
       // 公開中と同じなら端末内の下書きは不要
       session.savedAt = null;
@@ -142,7 +146,10 @@ function redo() {
   persist(); render(); toast('取り消した操作をやり直しました');
 }
 
-/** list 参照：'pickups' | 'group:<listKey>:<groupId>' | 'unlisted:<listKey>' */
+/**
+ * list 参照：'pickups' | 'all:<listKey>'（「すべて」の掲載順）| 'group:<listKey>:<groupId>'（通常グループ）
+ *           | 'unlisted:<listKey>'（どの通常グループにも入っていない作品＝「その他」に自動表示。並べ替えはしない）
+ */
 function parseRef(ref) {
   const [kind, key, ...rest] = ref.split(':');
   return { kind, key, id: rest.join(':') };
@@ -150,17 +157,19 @@ function parseRef(ref) {
 function arrayOf(state, ref) {
   const r = parseRef(ref);
   if (r.kind === 'pickups') return state.homePickups;
-  if (r.kind === 'group') return state[r.key].find((g) => g.id === r.id)?.works ?? null;
+  if (r.kind === 'all') return state[ORDER_KEY[r.key]];
+  if (r.kind === 'group') { const g = state[r.key].find((x) => x.id === r.id); return g && !g.unassigned ? g.works : null; }
   return null;
 }
 function refLabel(state, ref) {
   const r = parseRef(ref);
   if (r.kind === 'pickups') return 'トップのピックアップ';
-  if (r.kind === 'unlisted') return '未分類作品';
+  if (r.kind === 'all') return '「すべて」';
+  if (r.kind === 'unlisted') return '「その他」（未分類作品）';
   const g = state[r.key].find((x) => x.id === r.id);
   return g ? groupLabel(g) : 'グループ';
 }
-const groupsContaining = (state, key, workId) => state[key].filter((g) => g.works.includes(workId));
+const groupsContaining = (state, key, workId) => state[key].filter((g) => !g.unassigned && g.works.includes(workId));
 
 /** 作品の並べ替え・移動（ドラッグとメニューの共通処理）。不正な移動は理由を表示して中止する */
 function moveWork(workId, fromRef, toRef, toIndex) {
@@ -177,15 +186,23 @@ function moveWork(workId, fromRef, toRef, toIndex) {
       arr.splice(Math.max(0, Math.min(toIndex, arr.length)), 0, workId);
     }, `${name} を${toIndex + 1}番目に移動しました`);
   }
+  if (to.kind === 'all') {
+    toast('「すべて」には全作品が入っています。「すべて」の並べ替えは「すべて」の中で行ってください');
+    return false;
+  }
+  if (to.kind === 'unlisted' && from.kind !== 'group') {
+    toast('「その他」には、どの通常グループにも入っていない作品が自動で表示されます（ここへは追加できません）');
+    return false;
+  }
   if (to.kind === 'unlisted') {
-    // グループから外す（未分類へ）
+    // グループから外す（通常グループに1つも入っていなければ「その他」に表示される）
     return commit((s) => {
       const arr = arrayOf(s, fromRef);
       if (!arr) return false;
       arr.splice(arr.indexOf(workId), 1);
     }, groupsContaining(session.state, from.key, workId).length > 1
       ? `${name} を${refLabel(session.state, fromRef)}から外しました（他のグループには引き続き掲載されます）`
-      : `${name} を未分類作品に移しました（公開サイトの一覧に表示されなくなります）`);
+      : `${name} を${refLabel(session.state, fromRef)}から外しました（どの通常グループにも入っていないため、公開ページでは「すべて」と「その他」に表示されます）`);
   }
   const target = arrayOf(session.state, toRef);
   if (!target) return false;
@@ -195,19 +212,19 @@ function moveWork(workId, fromRef, toRef, toIndex) {
   }
   return commit((s) => {
     const dst = arrayOf(s, toRef);
-    if (from.kind !== 'unlisted') {
+    if (from.kind === 'group') {
       const src = arrayOf(s, fromRef);
       if (src) src.splice(src.indexOf(workId), 1);
     }
     dst.splice(Math.max(0, Math.min(toIndex, dst.length)), 0, workId);
-  }, from.kind === 'unlisted'
-    ? `${name} を${refLabel(session.state, toRef)}に追加しました`
+  }, from.kind !== 'group'
+    ? `${name} を${refLabel(session.state, toRef)}に追加しました${from.kind === 'all' ? '（「すべて」の掲載順はそのままです）' : ''}`
     : `${name} を${refLabel(session.state, fromRef)}から${refLabel(session.state, toRef)}へ移動しました`);
 }
 
 function addWork(workId, toRef, index = 0) {
   const target = arrayOf(session.state, toRef);
-  if (!target) return false;
+  if (!target || parseRef(toRef).kind === 'all') return false;
   if (target.includes(workId)) { toast(`${q(titleOf(workId))} はすでに${refLabel(session.state, toRef)}に掲載されています`); return false; }
   return commit((s) => { arrayOf(s, toRef).splice(index, 0, workId); }, `${q(titleOf(workId))} を${refLabel(session.state, toRef)}に追加しました`);
 }
@@ -215,6 +232,7 @@ function addWork(workId, toRef, index = 0) {
 function removeWork(workId, fromRef) {
   const r = parseRef(fromRef);
   if (r.kind === 'pickups') return commit((s) => { s.homePickups.splice(s.homePickups.indexOf(workId), 1); }, `${q(titleOf(workId))} をピックアップから外しました（作品データは削除されません）`);
+  if (r.kind !== 'group') return false;
   return moveWork(workId, fromRef, `unlisted:${r.key}`, 0);
 }
 
@@ -295,7 +313,10 @@ function itemRow(workId, ref, index, { listKey, sortable = true } = {}) {
   const body = h('span', { class: 'oe-item__body' }, h('span', { class: 'oe-item__title', text: title }));
   if (listKey && parseRef(ref).kind === 'group') {
     const others = groupsContaining(session.state, listKey, workId).filter((g) => `group:${listKey}:${g.id}` !== ref);
-    if (others.length) body.append(h('span', { class: 'oe-item__also', text: `他の掲載先：${others.map((g) => g.title.trim() || '見出しなしの一覧').join('、')}` }));
+    if (others.length) body.append(h('span', { class: 'oe-item__also', text: `他のグループ：${others.map((g) => g.title.trim() || g.id).join('、')}` }));
+  } else if (listKey && parseRef(ref).kind === 'all') {
+    const gs = groupsContaining(session.state, listKey, workId);
+    body.append(h('span', { class: 'oe-item__also', text: gs.length ? `グループ：${gs.map((g) => g.title.trim() || g.id).join('、')}` : 'グループ：なし（「その他」に表示）' }));
   }
   li.append(body);
   li.append(h('button', { type: 'button', class: 'oe-icon-btn', 'data-act': 'item-menu', 'aria-label': `${q(title)} の操作`, title: '操作' }, h('span', { 'aria-hidden': 'true', text: '⋯' })));
@@ -347,47 +368,68 @@ function renderIds() {
 
 function renderLists(key) {
   const frag = document.createDocumentFragment();
-  const groups = session.state[key];
-  const unlisted = unlistedWorks(session.state, pub.works)[key];
-  const total = new Set(groups.flatMap((g) => g.works)).size;
+  const state = session.state;
+  const allIds = state[ORDER_KEY[key]];
+  const res = resolveListing(state, key, pub.works);
+  const unlisted = res.unassigned;
+  // 「その他」が設定されていない一覧では、公開ページと同じく末尾に自動の「その他」を表示する（編集はできない）
+  const groups = res.groups;
+  const normal = state[key].filter((g) => !g.unassigned);
   frag.append(h('div', { class: 'oe-panel__head' },
-    h('h2', { class: 'oe-panel__title', text: `${LIST_LABEL[key]}のグループ` }),
-    h('p', { class: 'oe-panel__note', text: `${groups.length}グループ・${total}作品を掲載${unlisted.length ? `・未分類 ${unlisted.length}作品` : ''}` }),
+    h('h2', { class: 'oe-panel__title', text: `${LIST_LABEL[key]}` }),
+    h('p', { class: 'oe-panel__note', text: `全${allIds.length}作品・通常グループ ${normal.length}${unlisted.length ? `・どの通常グループにも入っていない作品 ${unlisted.length}` : ''}` }),
     h('p', { class: 'oe-panel__tools' },
       h('button', { type: 'button', class: 'oe-btn oe-btn--small', 'data-act': 'preview' }, '公開順を確認'),
       groups.length > 1 ? h('button', { type: 'button', class: 'oe-btn oe-btn--small', 'data-act': 'collapse-all' }, groups.every((g) => ui.collapsed[g.id]) ? 'すべて展開' : 'すべて折りたたむ') : null)));
 
+  // 「すべて」タブの掲載順（全作品。グループの順番とは独立）
+  const allBox = h('section', { class: 'oe-flat oe-all', 'aria-labelledby': `oe-all-${key}` },
+    h('h3', { class: 'oe-all__title', id: `oe-all-${key}` }, '「すべて」の掲載順', h('span', { class: 'oe-unlisted__count', text: `${allIds.length}作品` })),
+    h('p', { class: 'oe-unlisted__note', text: '公開ページの「すべて」タブの並び順です（全作品を1回ずつ表示）。作品をグループへドラッグすると、そのグループにも追加されます（ここからは外れません）。' }));
+  allBox.append(itemList(`all:${key}`, allIds, { listKey: key }));
+  if (!allIds.length) allBox.append(h('p', { class: 'oe-empty', text: '作品がありません。' }));
+  frag.append(allBox);
+
+  frag.append(h('h3', { class: 'oe-groups__title', text: 'グループ（タブ）' }));
+  frag.append(h('p', { class: 'oe-unlisted__note', text: 'タブの並び順（「すべて」の次から）とグループ内の作品の順番です。1つの作品を複数のグループに入れられます。作品のないグループは公開ページにタブを表示しません。' }));
   const ol = h('ol', { class: 'oe-groups', 'data-group-list': key });
   groups.forEach((g, gi) => {
-    const ref = `group:${key}:${g.id}`;
+    const auto = g.unassigned;
+    const ref = auto ? `unlisted:${key}` : `group:${key}:${g.id}`;
     const collapsed = !!ui.collapsed[g.id];
-    const li = h('li', { class: `oe-group${collapsed ? ' is-collapsed' : ''}`, 'data-group-id': g.id, 'data-ref': ref });
+    const li = h('li', { class: `oe-group${collapsed ? ' is-collapsed' : ''}${auto ? ' oe-group--auto' : ''}`, 'data-group-id': g.id, 'data-ref': ref });
+    if (g.implicit) li.dataset.implicit = '1';
     const bodyId = `oe-group-body-${g.id}`;
+    const count = auto ? unlisted.length : g.works.length;
     li.append(h('div', { class: 'oe-group__head', 'data-drop-group': ref },
-      h('button', { type: 'button', class: 'oe-handle oe-handle--group', 'data-drag': 'group', 'aria-label': `グループ${groupLabel(g)}を並べ替え（ドラッグ、または上下の矢印キー）` }, h('span', { 'aria-hidden': 'true', text: '⠿' })),
+      g.implicit
+        ? h('span', { class: 'oe-handle oe-handle--group oe-handle--none', 'aria-hidden': 'true' })
+        : h('button', { type: 'button', class: 'oe-handle oe-handle--group', 'data-drag': 'group', 'aria-label': `グループ${groupLabel(g)}を並べ替え（ドラッグ、または上下の矢印キー）` }, h('span', { 'aria-hidden': 'true', text: '⠿' })),
       h('button', { type: 'button', class: 'oe-group__toggle', 'data-act': 'toggle', 'aria-expanded': String(!collapsed), 'aria-controls': bodyId },
         h('span', { class: 'oe-group__rank', text: `${gi + 1}.` }),
-        h('span', { class: `oe-group__title${g.title.trim() ? '' : ' is-untitled'}`, text: g.title.trim() || '見出しなしの一覧' }),
-        h('span', { class: 'oe-group__count', text: `${g.works.length}作品` }),
+        h('span', { class: `oe-group__title${g.title.trim() ? '' : ' is-untitled'}`, text: g.title.trim() || '（グループ名なし）' }),
+        auto ? h('span', { class: 'oe-group__badge', text: '自動' }) : null,
+        h('span', { class: 'oe-group__count', text: `${count}作品` }),
         h('span', { class: 'oe-group__chev', 'aria-hidden': 'true', text: collapsed ? '▸' : '▾' })),
-      h('button', { type: 'button', class: 'oe-icon-btn', 'data-act': 'group-menu', 'aria-label': `グループ${groupLabel(g)}の操作`, title: 'グループの操作' }, h('span', { 'aria-hidden': 'true', text: '⋯' }))));
+      g.implicit
+        ? h('span', { class: 'oe-icon-btn oe-icon-btn--none', 'aria-hidden': 'true' })
+        : h('button', { type: 'button', class: 'oe-icon-btn', 'data-act': 'group-menu', 'aria-label': `グループ${groupLabel(g)}の操作`, title: 'グループの操作' }, h('span', { 'aria-hidden': 'true', text: '⋯' }))));
     const body = h('div', { class: 'oe-group__body', id: bodyId });
     if (g.description.trim()) body.append(h('p', { class: 'oe-group__desc', text: g.description }));
-    body.append(itemList(ref, g.works, { listKey: key }));
-    if (!g.works.length) body.append(h('p', { class: 'oe-empty', text: '作品がありません（公開ページには表示されません）。ここへドラッグするか「作品を追加」で追加できます。' }));
-    body.append(h('button', { type: 'button', class: 'oe-add', 'data-act': 'add-work', 'data-ref': ref }, '＋ 作品を追加'));
+    if (auto) {
+      body.append(h('p', { class: 'oe-group__desc', text: `どの通常グループにも入っていない作品が、「すべて」の順で自動的に表示されます（0作品のときはタブを表示しません）。グループへドラッグすると追加でき、グループの作品をここへドラッグするとそのグループから外せます。${g.implicit ? 'このグループは自動で追加されています（名前や位置を変えたい場合は Claude Code に依頼してください）。' : ''}` }));
+      body.append(itemList(ref, unlisted, { sortable: false }));
+      if (!unlisted.length) body.append(h('p', { class: 'oe-empty', text: '該当する作品はありません。' }));
+    } else {
+      body.append(itemList(ref, g.works, { listKey: key }));
+      if (!g.works.length) body.append(h('p', { class: 'oe-empty', text: '作品がありません（公開ページにはタブを表示しません）。ここへドラッグするか「作品を追加」で追加できます。' }));
+      body.append(h('button', { type: 'button', class: 'oe-add', 'data-act': 'add-work', 'data-ref': ref }, '＋ 作品を追加'));
+    }
     li.append(body);
     ol.append(li);
   });
   frag.append(ol);
-  if (!groups.length) frag.append(h('p', { class: 'oe-empty', text: 'グループがありません。' }));
   frag.append(h('button', { type: 'button', class: 'oe-add oe-add--group', 'data-act': 'add-group', 'data-key': key }, '＋ グループを追加'));
-
-  const un = h('section', { class: `oe-unlisted${unlisted.length ? ' has-items' : ''}`, 'aria-labelledby': `oe-unlisted-${key}` },
-    h('h3', { class: 'oe-unlisted__title', id: `oe-unlisted-${key}` }, '未分類作品', h('span', { class: 'oe-unlisted__count', text: `${unlisted.length}作品` })),
-    h('p', { class: 'oe-unlisted__note', text: 'どのグループにも入っていない作品です。公開サイトの一覧ページには表示されません（作品検索には表示されます）。グループへドラッグするか「⋯」から追加してください。グループの作品をここへドラッグすると、そのグループから外せます。' }));
-  un.append(itemList(`unlisted:${key}`, unlisted, { sortable: false }));
-  frag.append(un);
   return frag;
 }
 
@@ -453,10 +495,10 @@ function itemMenu(workId, ref) {
   }
   if (r.kind === 'group') {
     act('別のグループへ移動…', () => chooseGroup(workId, ref, 'move'), { note: 'このグループからは外れます' });
-    act('別のグループにも掲載…', () => chooseGroup(workId, ref, 'add'), { note: 'このグループにも残ります' });
-    act('このグループから除外', () => removeWork(workId, ref), { danger: true, note: '作品データは削除されません' });
-  } else if (r.kind === 'unlisted') {
-    act('グループに追加…', () => chooseGroup(workId, ref, 'add'));
+    act('別のグループにも追加…', () => chooseGroup(workId, ref, 'add'), { note: 'このグループにも残ります' });
+    act('このグループから外す', () => removeWork(workId, ref), { danger: true, note: '作品データは削除されません（「すべて」には残ります）' });
+  } else if (r.kind === 'unlisted' || r.kind === 'all') {
+    act('グループに追加…', () => chooseGroup(workId, ref, 'add'), { note: r.kind === 'all' ? '「すべて」の掲載順はそのままです' : '' });
   } else if (r.kind === 'pickups') {
     act('ピックアップから外す', () => removeWork(workId, ref), { danger: true, note: '作品データは削除されません' });
   }
@@ -468,11 +510,11 @@ function itemMenu(workId, ref) {
 function chooseGroup(workId, fromRef, mode) {
   const r = parseRef(fromRef);
   const key = r.key;
-  const groups = session.state[key];
+  const groups = session.state[key].filter((g) => !g.unassigned);
   const btns = groups.filter((g) => `group:${key}:${g.id}` !== fromRef).map((g) => {
     const has = g.works.includes(workId);
     const b = h('button', { type: 'button', class: 'oe-menu__btn', disabled: has },
-      h('span', { text: g.title.trim() || '見出しなしの一覧' }), h('small', { text: has ? 'すでに掲載されています' : `${g.works.length}作品・先頭に${mode === 'move' ? '移動' : '追加'}` }));
+      h('span', { text: g.title.trim() || g.id }), h('small', { text: has ? 'すでに入っています' : `${g.works.length}作品・先頭に${mode === 'move' ? '移動' : '追加'}` }));
     b.addEventListener('click', () => {
       dlg.close();
       const to = `group:${key}:${g.id}`;
@@ -481,7 +523,7 @@ function chooseGroup(workId, fromRef, mode) {
     return b;
   });
   const dlg = openDialog({
-    title: mode === 'move' ? '移動先のグループ' : '掲載するグループ',
+    title: mode === 'move' ? '移動先のグループ' : '追加するグループ',
     body: [h('p', { class: 'oe-dialog__lead', text: q(titleOf(workId)) }), btns.length ? h('div', { class: 'oe-menu' }, ...btns) : h('p', { text: '選べるグループがありません。先にグループを追加してください。' })],
     sheet: true,
   });
@@ -504,7 +546,7 @@ function pickWork(ref) {
     let note = has ? 'すでに掲載されています' : '';
     if (!has && r.kind === 'group') {
       const others = groupsContaining(session.state, r.key, w.id);
-      note = others.length ? `掲載中：${others.map((g) => g.title.trim() || '見出しなしの一覧').join('、')}` : '未分類';
+      note = others.length ? `グループ：${others.map((g) => g.title.trim() || g.id).join('、')}` : 'グループなし（「その他」に表示）';
     }
     const b = h('button', { type: 'button', class: 'oe-pick__btn', disabled: has }, thumb(w), h('span', { class: 'oe-pick__text' }, h('span', { class: 'oe-pick__title', text: w.title }), note ? h('small', { text: note }) : null));
     b.addEventListener('click', () => { dlg.close(); addWork(w.id, ref, 0); });
@@ -534,12 +576,11 @@ function editGroup(key, groupId) {
   const id = g?.id ?? newGroupId(key);
   const save = h('button', { type: 'button', class: 'oe-btn oe-btn--primary' }, g ? '保存' : '追加');
   const cancel = h('button', { type: 'button', class: 'oe-btn' }, 'キャンセル');
-  const others = session.state[key].filter((x) => x.id !== id).length;
   const dlg = openDialog({
     title: g ? 'グループを編集' : 'グループを追加',
     body: [
-      h('div', { class: 'oe-field' }, h('label', { for: 'oe-g-title', text: 'グループ名' }), titleIn, h('small', { text: others ? 'グループが複数あるときは必須です。' : 'グループが1つだけのときは空欄にすると、見出しのない一覧になります。' })),
-      h('div', { class: 'oe-field' }, h('label', { for: 'oe-g-desc', text: 'グループの説明（任意）' }), descIn),
+      h('div', { class: 'oe-field' }, h('label', { for: 'oe-g-title', text: 'グループ名（タブに表示する名前・必須）' }), titleIn, h('small', { text: '作品タグとは別の情報です。名前を変えても、作品のタグや所属は変わりません。' })),
+      h('div', { class: 'oe-field' }, h('label', { for: 'oe-g-desc', text: 'グループの説明（任意。タブを選んだときに控えめに表示）' }), descIn),
       h('p', { class: 'oe-field-note', text: `グループID：${id}（名前を変えてもIDは変わりません）` }),
       err,
     ],
@@ -549,7 +590,7 @@ function editGroup(key, groupId) {
   save.addEventListener('click', () => {
     const title = titleIn.value.trim();
     const description = descIn.value.trim();
-    if (!title && others) { err.textContent = 'グループ名を入力してください。'; err.hidden = false; titleIn.focus(); return; }
+    if (!title) { err.textContent = 'グループ名を入力してください。'; err.hidden = false; titleIn.focus(); return; }
     dlg.close();
     if (g) {
       commit((s) => { const t = s[key].find((x) => x.id === id); t.title = title; t.description = description; }, `グループ${title ? `「${title}」` : ''}を更新しました`);
@@ -568,11 +609,12 @@ async function deleteGroup(key, groupId) {
   const lines = [`${groupLabel(g)}（${g.works.length}作品）を削除します。作品データは削除されません。`];
   if (g.works.length) {
     lines.push(lose.length
-      ? `このグループだけに掲載されている ${lose.length}作品 は掲載先がなくなり、未分類作品になります（このままJSONを出力することはできません。別のグループに追加してください）。`
-      : '所属する作品はすべて他のグループにも掲載されているため、そちらの掲載は残ります。');
+      ? `このグループだけに入っている ${lose.length}作品 は、どの通常グループにも入っていない状態になり、公開ページでは「すべて」と「その他」に表示されます。`
+      : '所属する作品はすべて他のグループにも入っているため、そちらはそのままです。');
+    lines.push('「すべて」の掲載順は変わりません。');
   }
   if (g.works.length && !(await confirmDialog({ title: 'グループを削除', lines, ok: '削除する', danger: true }))) return;
-  commit((s) => { s[key] = s[key].filter((x) => x.id !== groupId); }, `${groupLabel(g)}を削除しました${lose.length ? `（未分類作品：${lose.length}作品）` : ''}`);
+  commit((s) => { s[key] = s[key].filter((x) => x.id !== groupId); }, `${groupLabel(g)}を削除しました${lose.length ? `（「その他」に表示される作品：${lose.length}作品）` : ''}`);
 }
 
 function groupMenu(key, groupId) {
@@ -586,11 +628,12 @@ function groupMenu(key, groupId) {
     btns.push(b);
   };
   act('名前・説明を編集', () => editGroup(key, groupId));
-  act('作品を追加…', () => pickWork(`group:${key}:${groupId}`));
+  if (!g.unassigned) act('作品を追加…', () => pickWork(`group:${key}:${groupId}`));
   act('一つ上へ', () => moveGroup(key, groupId, i - 1), { disabled: i <= 0 });
   act('一つ下へ', () => moveGroup(key, groupId, i + 1), { disabled: i >= arr.length - 1 });
-  act('グループを削除', () => deleteGroup(key, groupId), { danger: true, note: '作品データは削除されません' });
-  const dlg = openDialog({ title: g.title.trim() || '見出しなしの一覧', body: h('div', { class: 'oe-menu' }, ...btns), sheet: true });
+  if (g.unassigned) act('グループを削除', () => {}, { disabled: true, note: 'どの通常グループにも入っていない作品の表示先のため、削除できません' });
+  else act('グループを削除', () => deleteGroup(key, groupId), { danger: true, note: '作品データは削除されません（「すべて」には残ります）' });
+  const dlg = openDialog({ title: g.title.trim() || g.id, body: h('div', { class: 'oe-menu' }, ...btns), sheet: true });
   btns[0].focus();
 }
 
@@ -603,16 +646,17 @@ function preview() {
     body.push(s.homePickups.length ? h('ol', { class: 'oe-preview__list' }, ...s.homePickups.map((id) => h('li', { text: titleOf(id) }))) : h('p', { text: 'ピックアップ作品はありません（案内文が表示されます）。' }));
   } else {
     const key = ui.tab;
-    const shown = s[key].filter((g) => g.works.length);
-    body.push(h('p', { class: 'oe-dialog__lead', text: `${LIST_LABEL[key]}の一覧ページに、この順で表示されます（作品のないグループは表示されません）。作品検索の結果も、この順番（同じ作品は最初に出てくる位置）で並びます。` }));
-    for (const g of shown) {
-      body.push(h('h3', { class: 'oe-preview__group', text: g.title.trim() || '（見出しなし）' }));
+    const res = resolveListing(s, key, pub.works);
+    body.push(h('p', { class: 'oe-dialog__lead', text: `${LIST_LABEL[key]}の一覧ページのタブと、各タブの作品の並びです（作品のないグループのタブは表示されません）。作品検索の結果は「すべて」の順番で並びます。` }));
+    body.push(h('p', { class: 'oe-preview__tabs', text: `タブ：${['すべて', ...res.visible.map((g) => g.title.trim() || g.id)].join(' ／ ')}` }));
+    for (const g of [{ title: 'すべて', description: '', works: res.all }, ...res.visible]) {
+      body.push(h('h3', { class: 'oe-preview__group', text: `${g.title.trim() || g.id}（${g.works.length}作品）` }));
       if (g.description.trim()) body.push(h('p', { class: 'oe-preview__desc', text: g.description }));
-      body.push(h('ol', { class: 'oe-preview__list' }, ...g.works.map((id) => h('li', { text: titleOf(id) }))));
+      body.push(g.works.length ? h('ol', { class: 'oe-preview__list' }, ...g.works.map((id) => h('li', { text: titleOf(id) }))) : h('p', { text: '作品はありません。' }));
     }
-    if (!shown.length) body.push(h('p', { text: '表示される作品はありません。' }));
-    const un = unlistedWorks(s, pub.works)[key];
-    if (un.length) body.push(h('p', { class: 'oe-preview__warn', text: `一覧に表示されない未分類作品：${un.map((id) => q(titleOf(id))).join('、')}` }));
+    const hidden = res.groups.filter((g) => !g.works.length);
+    if (hidden.length) body.push(h('p', { class: 'oe-preview__desc', text: `作品がないため表示されないグループ：${hidden.map((g) => g.title.trim() || g.id).join('、')}` }));
+    if (res.unassigned.length) body.push(h('p', { class: 'oe-preview__warn', text: `どの通常グループにも入っていない作品（「その他」に表示）：${res.unassigned.map((id) => q(titleOf(id))).join('、')}` }));
   }
   openDialog({ title: '公開順の確認', body, wide: true });
 }
@@ -652,7 +696,7 @@ async function copyText(text) {
 
 function openExport() {
   const order = normalizeOrder(session.state);
-  const { errors, warnings } = validateOrder(order, pub.works, pub.layout);
+  const { errors, warnings } = validateOrder(order, pub.works);
   const body = [];
   if (errors.length) {
     body.push(h('p', { class: 'oe-msgs-title is-error', text: `問題が ${errors.length}件 あるため、JSONを出力できません。次の項目を修正してください。` }));
@@ -723,7 +767,7 @@ function openImport() {
     const structural = structureErrors(raw, pub.works);
     if (structural.length) { out.replaceChildren(h('p', { class: 'oe-msgs-title is-error', text: 'このJSONには問題があるため読み込めません。' }), messageList(structural, 'is-error')); return; }
     const rb = rebaseOrder(raw, { knownWorks: data.knownWorks, baseOrder: data.baseOrder }, pub.works, pub.layout);
-    const v = validateOrder(rb.order, pub.works, pub.layout);
+    const v = validateOrder(rb.order, pub.works);
     const nodes = [h('p', { class: 'oe-msgs-title', text: `出力日時：${fmtTime(data.exportedAt) || '不明'}／編集元：${data.baseRevision || '不明'}${data.baseRevision === pub.revision ? '（現在の公開データと同じ）' : '（現在の公開データとは異なります）'}` })];
     if (rb.newWorks.length) nodes.push(h('p', { class: 'oe-msgs-title', text: `このJSONの出力後に登録された作品：${rb.newWorks.map((id) => q(titleOf(id))).join('、')}` }));
     if (rb.conflicts.length) nodes.push(h('p', { class: 'oe-msgs-title is-error', text: '確認が必要な点' }), messageList(rb.conflicts, 'is-error'));
@@ -927,24 +971,27 @@ function hitTest() {
     restoreOrigin();
     const dup = ref !== drag.fromRef && !!arrayOf(session.state, ref)?.includes(drag.workId);
     if (ref === drag.fromRef) return setTarget({ ref, valid: true, noop: true });
+    if (parseRef(ref).kind === 'unlisted' && parseRef(drag.fromRef).kind !== 'group') return setTarget({ ref, valid: false, reason: 'unlisted', highlight: head.closest('.oe-group') });
     return setTarget({ ref, index: 0, collapsed: true, valid: !dup, reason: dup ? 'dup' : null, highlight: head.closest('.oe-group') });
   }
   let list = hit.closest('.oe-items');
   if (!list) {
     // グループの余白（説明文・追加ボタンなど）の上なら、そのグループの一覧として扱う
     const g = hit.closest('.oe-group:not(.is-collapsed)');
-    const un = hit.closest('.oe-unlisted');
     const flat = hit.closest('.oe-flat');
-    list = g?.querySelector('.oe-items') ?? un?.querySelector('.oe-items') ?? flat?.querySelector('.oe-items') ?? null;
+    list = g?.querySelector('.oe-items') ?? flat?.querySelector('.oe-items') ?? null;
   }
   if (!list) { restoreOrigin(); return setTarget(null); }
   const ref = list.dataset.list;
   const to = parseRef(ref);
   const from = parseRef(drag.fromRef);
-  const zone = list.closest('.oe-group, .oe-unlisted, .oe-flat');
-  // 未分類同士の並べ替えはしない（未分類は登録順）。トップと一覧の間は行き来しない
+  const zone = list.closest('.oe-group, .oe-flat');
+  // 「その他」同士の並べ替えはしない（「すべて」の順で自動表示）。トップと一覧の間、別の一覧の間は行き来しない
   if (to.kind === 'unlisted' && from.kind === 'unlisted') { restoreOrigin(); return setTarget({ ref, valid: true, noop: true }); }
-  if ((to.kind === 'pickups') !== (from.kind === 'pickups')) { restoreOrigin(); return setTarget(null); }
+  if ((to.kind === 'pickups') !== (from.kind === 'pickups') || (to.key !== from.key && to.kind !== 'pickups')) { restoreOrigin(); return setTarget(null); }
+  // 「すべて」へは他から入れない（全作品が入っている）。「その他」へは通常グループからだけ（グループから外す）
+  if (to.kind === 'all' && from.kind !== 'all') { restoreOrigin(); return setTarget({ ref, valid: false, highlight: zone, reason: 'all' }); }
+  if (to.kind === 'unlisted' && from.kind !== 'group') { restoreOrigin(); return setTarget({ ref, valid: false, highlight: zone, reason: 'unlisted' }); }
   if (ref !== drag.fromRef && to.kind === 'group' && arrayOf(session.state, ref)?.includes(drag.workId)) {
     restoreOrigin();
     return setTarget({ ref, valid: false, highlight: zone, reason: 'dup' });
@@ -973,7 +1020,9 @@ function endDrag(cancelled) {
     // 無効な場所：元に戻す
     const { list, next } = d.origin;
     list.insertBefore(d.el, next);
-    if (t && t.reason === 'dup') toast(`${q(titleOf(d.workId))} はすでにそのグループに掲載されているため、移動できません（元の掲載はそのままです）`);
+    if (t && t.reason === 'dup') toast(`${q(titleOf(d.workId))} はすでにそのグループに入っています（元の位置はそのままです）`);
+    else if (t && t.reason === 'all') toast('「すべて」には全作品が入っています。「すべて」の並べ替えは「すべて」の中で行ってください');
+    else if (t && t.reason === 'unlisted') toast('「その他」には、どの通常グループにも入っていない作品が自動で表示されます（ここへは追加できません）');
     else if (!cancelled && !t) toast('ここには移動できません。元の位置に戻しました');
     return;
   }
@@ -1054,7 +1103,7 @@ panel.addEventListener('click', (e) => {
     saveUi(); render();
     panel.querySelector(`[data-group-id="${CSS.escape(id)}"] .oe-group__toggle`)?.focus({ preventScroll: true });
   } else if (act === 'collapse-all') {
-    const groups = session.state[key];
+    const groups = resolveListing(session.state, key, pub.works).groups;
     const all = groups.every((g) => ui.collapsed[g.id]);
     for (const g of groups) ui.collapsed[g.id] = !all;
     saveUi(); render();

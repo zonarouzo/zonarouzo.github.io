@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf } from './data.mjs';
+import { LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, resolveListing } from '../../static/assets/js/order-core.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const CATEGORIES = ['main', 'spinoff', 'other'];
@@ -199,31 +200,57 @@ export function validate(data) {
   }
   if (Array.isArray(layout.homePickups) && new Set(layout.homePickups).size !== layout.homePickups.length) warnings.push('layout.json homePickups: 同じ作品が重複しています');
 
+  // 一覧ページ（スピンオフ・その他の小説）：「すべて」の掲載順（*Order）とグループ（*Groups）。
+  // 1つの作品が複数のグループに所属するのは正常な仕様。通常グループに入っていない作品は警告し、公開画面では「その他」に表示する
   const groupIds = new Set();
-  const listed = { spinoffGroups: new Set(), otherNovelGroups: new Set() };
-  for (const key of ['spinoffGroups', 'otherNovelGroups']) {
+  for (const key of LIST_KEYS) {
+    const okey = ORDER_KEY[key];
+    const cat = LIST_CATEGORY[key];
+    const label = LIST_LABEL[key];
+    const order = layout[okey] ?? [];
+    if (!Array.isArray(order)) errors.push(`layout.json: ${okey} は配列です`);
+    else {
+      order.forEach((id) => {
+        ref(`layout.json ${okey}`, id);
+        const w = data.workMap.get(id);
+        if (w && w.category !== cat) errors.push(`layout.json ${okey}: "${id}" は${label}（${cat}）の作品ではありません`);
+      });
+      if (new Set(order).size !== order.length) errors.push(`layout.json ${okey}: 同じ作品が重複しています`);
+      for (const w of works) {
+        if (w.category === cat && !order.includes(w.id)) warnings.push(`layout.json ${okey}: 作品 "${w.id}" が「すべて」の掲載順にありません（${label}一覧の末尾に表示します。掲載位置を指定してください）`);
+      }
+    }
     const groups = layout[key] ?? [];
     if (!Array.isArray(groups)) { errors.push(`layout.json: ${key} は配列です`); continue; }
+    let unCount = 0;
     groups.forEach((g, i) => {
       const where = `layout.json ${key}[${i}]${g?.id ? ` (${g.id})` : ''}`;
+      if (!g || typeof g !== 'object') return errors.push(`${where}: グループの形式ではありません`);
       if (!g.id) errors.push(`${where}: id は必須です`);
       else if (!ID_RE.test(g.id)) errors.push(`${where}: id は半角英小文字・数字・ハイフンのみ使用できます`);
       else if (groupIds.has(g.id)) errors.push(`${where}: グループIDが重複しています`);
       groupIds.add(g.id);
+      if (typeof g.title !== 'string' || !g.title.trim()) errors.push(`${where}: title（タブに表示するグループ名）は必須です`);
+      if (g.unassigned != null && typeof g.unassigned !== 'boolean') errors.push(`${where}: unassigned は true / false です`);
+      if (g.unassigned === true) {
+        unCount++;
+        if (g.works != null) warnings.push(`${where}: 「その他」（unassigned）のグループの works は使いません（通常グループに入っていない作品を自動で表示します）`);
+        return;
+      }
       if (!Array.isArray(g.works)) return errors.push(`${where}: works は配列です`);
-      if (new Set(g.works).size !== g.works.length) warnings.push(`${where}: 同じ作品が重複しています`);
+      if (new Set(g.works).size !== g.works.length) errors.push(`${where}: 同じグループ内で同じ作品が重複しています`);
       g.works.forEach((id) => {
         ref(where, id);
-        listed[key].add(id);
-        const w = works.find((x) => x.id === id);
-        if (w && key === 'spinoffGroups' && w.category !== 'spinoff') warnings.push(`${where}: "${id}" は spinoff ではありません`);
-        if (w && key === 'otherNovelGroups' && w.category !== 'other') warnings.push(`${where}: "${id}" は other ではありません`);
+        const w = data.workMap.get(id);
+        if (w && w.category !== cat) errors.push(`${where}: "${id}" は${label}（${cat}）の作品ではありません`);
       });
     });
-  }
-  for (const w of works) {
-    if (w.category === 'spinoff' && !listed.spinoffGroups.has(w.id)) warnings.push(`作品 "${w.id}" はスピンオフ一覧のどのグループにも掲載されていません`);
-    if (w.category === 'other' && !listed.otherNovelGroups.has(w.id)) warnings.push(`作品 "${w.id}" はその他の小説一覧のどのグループにも掲載されていません`);
+    if (unCount > 1) errors.push(`layout.json ${key}: 「その他」（unassigned）のグループは1つだけにしてください`);
+    if (Array.isArray(order)) {
+      for (const id of resolveListing(layout, key, works).unassigned) {
+        warnings.push(`作品 "${id}" は${label}一覧のどの通常グループにも入っていません（「すべて」と「その他」に表示します）`);
+      }
+    }
   }
 
   return { errors, warnings };

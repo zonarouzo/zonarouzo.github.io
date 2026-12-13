@@ -2,16 +2,16 @@
 //   npm run apply-order -- <JSONファイル> [--check]
 //     --check … 検証と変更内容の表示だけ行い、ファイルは書き換えない
 //
-// - 反映するのは掲載順とグループ構成だけ（layout.json の homePickups / spinoffGroups / otherNovelGroups）。
+// - 反映するのは掲載順とグループ構成だけ（layout.json の homePickups / spinoffOrder / spinoffGroups / otherNovelOrder / otherNovelGroups）。
 //   works.json（作品情報）と layout.json の featured などは変更しない。
-// - JSON 出力後に登録された作品は消さない（公開中の位置＝新作はグループの先頭のまま残す）。
+// - JSON 出力後に登録された作品は消さない（公開中の位置＝新作は「すべて」・グループの先頭のまま残す）。
 // - 作者の意図を確定できない競合（新作の掲載先グループが削除されている／編集開始後に掲載順が別に変更されている）や
 //   検証エラーがあれば、何も書き換えずに終了する（終了コード 1：エラー、2：競合）。
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadData, DATA_DIR, orderWorks, orderRevision } from './lib/data.mjs';
 import {
-  LIST_KEYS, LIST_LABEL, normalizeOrder, sameOrder, parseExport, structureErrors, rebaseOrder, validateOrder, toLayoutGroups,
+  LIST_KEYS, LIST_LABEL, ORDER_KEY, normalizeOrder, sameOrder, parseExport, structureErrors, rebaseOrder, validateOrder, toLayoutGroups,
 } from '../static/assets/js/order-core.mjs';
 
 const args = process.argv.slice(2);
@@ -50,7 +50,7 @@ if (rb.newWorks.length) console.log(`\nJSON 出力後に登録された作品: $
 if (rb.notes.length) { console.log('\n公開データに合わせて調整した点:'); for (const n of rb.notes) console.log(`  - ${n}`); }
 if (rb.conflicts.length) fail('作者の意図を確定できない競合があります（作者に確認してください）:', rb.conflicts, 2);
 
-const { errors, warnings } = validateOrder(rb.order, works, current);
+const { errors, warnings } = validateOrder(rb.order, works);
 if (warnings.length) { console.log('\n確認事項:'); for (const w of warnings) console.log(`  - ${w}`); }
 if (errors.length) fail('検証エラーがあります:', errors);
 
@@ -64,8 +64,11 @@ for (const key of LIST_KEYS) {
   const before = current[key];
   const after = rb.order[key];
   const label = LIST_LABEL[key];
-  const gName = (g) => (g.title ? `「${g.title}」` : `（見出しなし: ${g.id}）`);
-  for (const g of after) if (!before.some((b) => b.id === g.id)) changes.push(`${label}: グループ${gName(g)}を追加（${g.works.length}作品）`);
+  const gName = (g) => (g.title ? `「${g.title}」` : `（グループ名なし: ${g.id}）`);
+  const bo = current[ORDER_KEY[key]];
+  const ao = rb.order[ORDER_KEY[key]];
+  if (JSON.stringify(bo) !== JSON.stringify(ao)) changes.push(`${label}: 「すべて」の掲載順  ${names(ao)}`);
+  for (const g of after) if (!before.some((b) => b.id === g.id)) changes.push(`${label}: グループ${gName(g)}を追加（${g.unassigned ? '「その他」：未分類作品を自動表示' : `${g.works.length}作品`}）`);
   for (const g of before) if (!after.some((a) => a.id === g.id)) changes.push(`${label}: グループ${gName(g)}を削除`);
   const common = (list, other) => list.filter((g) => other.some((o) => o.id === g.id)).map((g) => g.id);
   if (JSON.stringify(common(before, after)) !== JSON.stringify(common(after, before))) {
@@ -89,6 +92,9 @@ if (sameOrder(current, rb.order)) process.exit(0);
 const layoutFile = path.join(DATA_DIR, 'layout.json');
 const layout = JSON.parse(fs.readFileSync(layoutFile, 'utf8'));
 layout.homePickups = [...rb.order.homePickups];
-for (const key of LIST_KEYS) layout[key] = toLayoutGroups(rb.order[key]);
+for (const key of LIST_KEYS) {
+  layout[ORDER_KEY[key]] = [...rb.order[ORDER_KEY[key]]];
+  layout[key] = toLayoutGroups(rb.order[key]);
+}
 fs.writeFileSync(layoutFile, JSON.stringify(layout, null, 2) + '\n');
 console.log('\ndata/layout.json を更新しました。npm run build で検証し、公開ページと検索の並び順を確認してください。');
