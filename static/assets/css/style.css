@@ -578,7 +578,7 @@ html.is-dialog-open { overflow: hidden; }
 /* ---------- top page ---------- */
 .page-home > section { width: min(100% - 2.5rem, var(--content-width)); margin-inline: auto; }
 /* 作者プロフィール（トップページ冒頭。コンパクトにまとめ、スマホの初期表示で投稿サイトのリンクが見えるようにする） */
-.author-profile { text-align: center; padding: 2rem 0 0; }
+.author-profile { text-align: center; padding: 1.5rem 0 0; }
 .author-icon { display: block; width: 72px; height: 72px; margin: 0 auto; border-radius: 50%; object-fit: cover; }
 .author-icon--placeholder {
   display: flex; align-items: center; justify-content: center;
@@ -594,15 +594,22 @@ html.is-dialog-open { overflow: hidden; }
 }
 .author-profile__x { display: inline-block; margin-top: 0.35rem; font-size: 0.85rem; color: var(--color-text-muted); }
 
-/* 小説投稿サイトの作者ページへのリンク（トップページ・About 共通）。PC 4列、スマホ 2列 */
-.home-accounts { margin-top: 1.75rem; }
+/* 小説投稿サイトの作者ページへのリンク（トップページ・About 共通の accountLinks()）
+   アイコンの上下にサイト名を置くカード。PC は最大幅 800px・中央寄せの4列、スマホ（600px 以下）は2列。
+   サイズ・配色・余白はここだけで管理し、ページ側では見出しや周囲の余白だけを調整する */
+.home-accounts { margin-top: 1.25rem; }
 .home-accounts__title {
-  margin: 0 0 0.75rem; text-align: center; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.15em; color: var(--color-text-muted);
+  margin: 0 0 0.5rem; text-align: center; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.15em; color: var(--color-text-muted);
 }
-.account-links { --account-gap: 0.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--account-gap); }
-.account-links > li { flex: 0 1 calc((100% - var(--account-gap) * 3) / 4); display: flex; min-width: 0; container-type: inline-size; }
+.account-links {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  max-width: 800px; margin-inline: auto;
+}
+.account-links > li { display: flex; min-width: 0; }
 .account-card {
-  flex: 1; display: flex; align-items: center; gap: 0.6rem; min-width: 0; padding: 0.8rem 0.9rem;
+  position: relative; flex: 1; min-width: 0; min-height: 88px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.75rem 0.6rem 0.7rem; text-align: center;
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
   color: var(--color-text); text-decoration: none; box-shadow: var(--shadow);
   transition: box-shadow 0.15s, border-color 0.15s;
@@ -610,34 +617,29 @@ html.is-dialog-open { overflow: hidden; }
 .account-card:hover { border-color: var(--color-accent); box-shadow: var(--shadow-hover); color: var(--color-text); }
 .account-card:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 .account-card__icon { flex: none; display: flex; }
-.account-card__icon .platform-icon { width: 24px; height: 24px; border-radius: 5px; }
+.account-card__icon .platform-icon,
+.account-card__initial { width: 30px; height: 30px; border-radius: 6px; }
 .account-card__initial {
-  width: 24px; height: 24px; border-radius: 5px; display: flex; align-items: center; justify-content: center;
-  background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 0.8rem; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 0.9rem; font-weight: 600;
 }
-/* サイト名は途中で改行しない（収まらない場合だけ折り返す） */
-.account-card__name { flex: 1; min-width: 0; font-weight: 600; font-size: 0.92rem; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
-.account-card__ext { flex: none; display: inline-flex; color: var(--color-text-muted); }
-.account-card__ext .ext-svg { width: 16px; height: 16px; }
+/* サイト名は途中で改行しない（収まらない場合だけ折り返す）。外部リンクアイコンはアイコンの高さの右上にあるため、サイト名は横幅いっぱいまで使える */
+.account-card__name { min-width: 0; max-width: 100%; font-weight: 600; font-size: 0.92rem; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.account-card__ext { position: absolute; top: 0.45rem; right: 0.45rem; display: inline-flex; color: var(--color-text-muted); }
+.account-card__ext .ext-svg { width: 14px; height: 14px; }
 .account-card:hover .account-card__ext { color: var(--color-accent-strong); }
-@media (max-width: 720px) {
-  .account-links { --account-gap: 0.6rem; }
-  .account-links > li { flex-basis: calc((100% - var(--account-gap)) / 2); }
-}
-/* カードの幅が狭いとき（スマホ・About の4列など）は、アイコンの下にサイト名を置き、外部リンクアイコンを右上に置く */
-@container (max-width: 230px) {
-  /* 外部リンクアイコンはアイコンの高さの右上にあるため、サイト名は横幅いっぱいまで使える */
-  .account-card { position: relative; flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0.75rem 0.5rem 0.65rem; text-align: center; }
-  .account-card__name { flex: none; font-size: 0.88rem; }
-  .account-card__ext { position: absolute; top: 0.45rem; right: 0.45rem; }
-  .account-card__ext .ext-svg { width: 14px; height: 14px; }
+@media (max-width: 600px) {
+  .account-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .account-card { min-height: 80px; gap: 0.35rem; padding: 0.65rem 0.5rem 0.6rem; }
+  .account-card__icon .platform-icon,
+  .account-card__initial { width: 28px; height: 28px; }
 }
 @media (max-width: 480px) {
-  .author-profile { padding-top: 1.5rem; }
+  .author-profile { padding-top: 1rem; }
   .author-icon { width: 64px; height: 64px; }
   .author-profile__name { font-size: 1.45rem; }
   .author-profile__intro { font-size: 0.9rem; }
-  .home-accounts { margin-top: 1.25rem; }
+  .home-accounts { margin-top: 1rem; }
 }
 
 .page-home .home-feature { margin-top: 2.5rem; }

@@ -479,8 +479,10 @@ export function authorIcon(ctx, { size = 72, eager = false } = {}) {
 }
 
 /**
- * 小説投稿サイトの作者ページへのリンク集（トップページ・About で共通）。
+ * 小説投稿サイトの作者ページへのリンク集（トップページ・About で共通の部品）。
  * site.json の author.accounts の順に表示し、URL未登録のサイトは出力しない。
+ * カードはアイコン（上）・サイト名（下）・外部リンクアイコン（右上）。見た目は style.css の .account-links / .account-card だけで管理する。
+ * 個別作品の投稿サイトリンク（platformLinks）とは別の部品。
  */
 export function accountLinks(ctx) {
   const { site, platformMap } = ctx.data;
