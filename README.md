@@ -135,7 +135,7 @@ docs/                 設計・運用ドキュメント
 .github/workflows/edit-pickups.yml  【手動実行】トップのおすすめを更新（使い方は docs/howto.md）
 .github/workflows/edit-work.yml     【手動実行】作品情報を修正（使い方は docs/howto.md）
 CLAUDE.md             Claude Code 向けの運用ルール
-GEMINI.md             Gemini 向けの運用ルール
+GEMINI.md             Gemini 向けの運用ルール（CLAUDE.md を参照）
 ```
 
 ## ドキュメント
