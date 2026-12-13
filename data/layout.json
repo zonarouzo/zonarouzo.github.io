@@ -74,6 +74,13 @@
       ]
     },
     {
+      "id": "caita-exclusive",
+      "title": "Caita独占掲載",
+      "works": [
+        "neko-wa-ekitai"
+      ]
+    },
+    {
       "id": "others",
       "title": "その他",
       "unassigned": true
