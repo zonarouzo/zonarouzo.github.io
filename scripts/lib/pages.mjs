@@ -345,7 +345,15 @@ export function orderData(data) {
     json: JSON.stringify({
       revision: orderRevision(data), generatedAt: new Date().toISOString(), works, layout: normalizeOrder(data.layout),
       // 「作品ID」タブ用：全作品（『人魚と姫』本編を含む）の ID・タイトル・分類。並びはサイトの掲載順（searchOrder）
-      idList: searchOrder(data).map((w) => ({ id: w.id, title: w.title, category: w.category })),
+      // あわせて、GitHub Actions「作品情報を修正」で変更できる項目の現在の内容（公開済みの情報のみ）を含める
+      idList: searchOrder(data).map((w) => ({
+        id: w.id, title: w.title, category: w.category,
+        tagline: w.tagline ?? '', tags: w.tags ?? [], cover: w.cover ?? '', mainPlatform: w.mainPlatform ?? '',
+        links: Object.fromEntries((data.site.platforms ?? []).filter((p) => w.links?.[p.id]?.length)
+          .map((p) => [p.id, w.links[p.id].map((l) => ({ url: l.url, ...(l.label ? { label: l.label } : {}) }))])),
+      })),
+      // 「作品ID」タブの投稿サイト名（表示順は site.json の platforms の順＝Actions の入力欄の順）
+      platforms: (data.site.platforms ?? []).map((p) => ({ id: p.id, name: p.name })),
     }),
   };
 }

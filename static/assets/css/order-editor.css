@@ -255,6 +255,20 @@
 .oe-ids__title { font-weight: 600; overflow-wrap: anywhere; }
 .oe-ids__id code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88rem; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 .oe-ids__cat { font-size: 0.78rem; color: var(--color-text-muted); white-space: nowrap; }
+.oe-ids__title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; }
+.oe-ids__toggle { flex: none; font-weight: 400; }
+/* 「作品情報を修正」で変更できる項目の現在の内容 */
+.oe-ids__detail > td { background: var(--color-bg, #faf8f5); padding: 0.6rem 0.75rem 0.8rem; }
+.oe-detail { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1rem; margin: 0; }
+.oe-detail dt { font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); padding-top: 0.3rem; }
+.oe-detail dd { margin: 0; min-width: 0; }
+.oe-detail__value { display: flex; align-items: flex-start; gap: 0.5rem; }
+.oe-detail__value + .oe-detail__value { margin-top: 0.3rem; }
+.oe-detail__label { flex: none; font-size: 0.75rem; padding: 0.1rem 0.4rem; margin-top: 0.2rem; border-radius: 4px; background: var(--color-accent-soft); }
+.oe-detail__text { flex: 1; min-width: 0; padding-top: 0.25rem; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.oe-detail__copy { flex: none; }
+.oe-detail__none { display: inline-block; padding-top: 0.25rem; color: var(--color-text-muted); font-size: 0.85rem; }
+.oe-detail__note { margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--color-text-muted); }
 
 /* ---------- スマートフォン ---------- */
 @media (max-width: 640px) {
@@ -263,6 +277,8 @@
   .oe-header__title { font-size: 0.92rem; }
   .oe-tabs [role="tab"] { font-size: 0.8rem; padding: 0.35rem 0.15rem; letter-spacing: 0; }
   .oe-ids th:nth-child(3), .oe-ids td:nth-child(3) { display: none; }
+  .oe-detail { grid-template-columns: 1fr; gap: 0.15rem; }
+  .oe-detail dt { padding-top: 0.45rem; }
   .oe-group__body { padding: 0.5rem 0.4rem 0.6rem; }
   .oe-item { gap: 0.3rem; }
   .oe-item__rank { min-width: 1.3rem; font-size: 0.82rem; }

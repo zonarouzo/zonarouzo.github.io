@@ -85,7 +85,8 @@ async function fetchPublic() {
   const layout = normalizeOrder(d.layout);
   // 「すべて」の掲載順に入っていない作品があれば、公開ページと同じく末尾に加えた状態から編集を始める
   for (const key of LIST_KEYS) layout[ORDER_KEY[key]] = resolveListing(layout, key, works).all;
-  return { revision: String(d.revision ?? ''), works, idList, layout, map: new Map(works.map((w) => [w.id, w])) };
+  const platforms = (Array.isArray(d.platforms) ? d.platforms : []).filter((x) => x && typeof x.id === 'string');
+  return { revision: String(d.revision ?? ''), works, idList, platforms, layout, map: new Map(works.map((w) => [w.id, w])) };
 }
 
 function freshSession() {
@@ -354,19 +355,64 @@ function renderIds() {
   const frag = document.createDocumentFragment();
   frag.append(h('div', { class: 'oe-panel__head' },
     h('h2', { class: 'oe-panel__title', text: '作品ID一覧' }),
-    h('p', { class: 'oe-panel__note', text: `公開中の全${pub.idList.length}作品の作品名と作品IDです（サイトの掲載順）。ブラウザのページ内検索で探せます。GitHub Actions の「トップのおすすめを更新」「作品情報を修正」などで使います。` })));
+    h('p', { class: 'oe-panel__note', text: `公開中の全${pub.idList.length}作品の作品名と作品IDです（サイトの掲載順）。ブラウザのページ内検索で探せます。GitHub Actions の「トップのおすすめを更新」「作品情報を修正」などで使います。「内容」を押すと、「作品情報を修正」で変更できる項目の現在の内容（公開中のサイトの内容）を表示します。Actions で修正した直後は、サイトへの反映が終わるまで（1〜2分）修正前の内容が表示されます。` })));
   const table = h('table', { class: 'oe-ids' },
     h('thead', {}, h('tr', {}, h('th', { scope: 'col', text: '作品名' }), h('th', { scope: 'col', text: '作品ID' }), h('th', { scope: 'col', text: '分類' }))));
   const tbody = h('tbody');
-  for (const w of pub.idList) {
+  pub.idList.forEach((w, i) => {
+    const detailId = `oe-ids-detail-${i}`;
+    const detail = h('tr', { class: 'oe-ids__detail', id: detailId, hidden: true }, h('td', { colspan: '3' }, workDetail(w)));
+    const toggle = h('button', {
+      type: 'button', class: 'oe-btn oe-btn--small oe-ids__toggle', 'aria-expanded': 'false', 'aria-controls': detailId,
+      onclick: () => {
+        const open = detail.hidden;
+        detail.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.textContent = open ? '内容を閉じる' : '内容';
+      },
+    }, '内容');
     tbody.append(h('tr', {},
-      h('td', { class: 'oe-ids__title', text: w.title }),
+      h('td', { class: 'oe-ids__title' }, h('span', { text: w.title }), toggle),
       h('td', { class: 'oe-ids__id' }, h('code', { text: w.id })),
-      h('td', { class: 'oe-ids__cat', text: label[w.category] ?? w.category })));
-  }
+      h('td', { class: 'oe-ids__cat', text: label[w.category] ?? w.category })), detail);
+  });
   table.append(tbody);
   frag.append(pub.idList.length ? table : h('p', { class: 'oe-empty', text: '作品がありません。' }));
   return frag;
+}
+
+/** 「作品情報を修正」で変更できる項目の現在の内容（Actions の入力欄の順）。各項目はコピーして入力欄に貼れる */
+function workDetail(w) {
+  const dl = h('dl', { class: 'oe-detail' });
+  const copyBtn = (text, name) => h('button', {
+    type: 'button', class: 'oe-btn oe-btn--small oe-detail__copy', 'aria-label': `${name}をコピー`,
+    onclick: async () => toast(await copyText(text) ? `${name}をコピーしました` : 'コピーできませんでした。文字を選択してコピーしてください'),
+  }, 'コピー');
+  const row = (name, values, { note, copy = true } = {}) => {
+    const dd = h('dd');
+    if (!values.length) dd.append(h('span', { class: 'oe-detail__none', text: '（未登録）' }));
+    for (const v of values) {
+      dd.append(h('div', { class: 'oe-detail__value' },
+        v.label ? h('span', { class: 'oe-detail__label', text: v.label }) : null,
+        h('span', { class: 'oe-detail__text', text: v.text }),
+        copy ? copyBtn(v.text, v.label ? `${name}（${v.label}）` : name) : null));
+    }
+    if (note) dd.append(h('p', { class: 'oe-detail__note', text: note }));
+    dl.append(h('dt', { text: name }), dd);
+  };
+  const tags = Array.isArray(w.tags) ? w.tags : [];
+  row('タイトル', [{ text: w.title }]);
+  row('一行紹介', w.tagline ? [{ text: w.tagline }] : []);
+  row('タグ', tags.length ? [{ text: tags.join('、') }] : [], { note: tags.length ? '読点（、）区切りでコピーします。そのまま入力欄に貼って、足したり消したりして使えます。' : '' });
+  row('表紙の画像URL', w.cover ? [{ text: w.cover }] : []);
+  for (const p of pub.platforms) {
+    const list = Array.isArray(w.links?.[p.id]) ? w.links[p.id] : [];
+    row(`${p.name}のURL`, list.map((l) => ({ text: l.url, label: list.length > 1 ? (l.label || '') : '' })),
+      { note: list.length > 1 ? `${p.name}には複数のURLが登録されているため、「作品情報を修正」では変更できません（Claude Code に依頼してください）。` : '' });
+  }
+  const mp = pub.platforms.find((p) => p.id === w.mainPlatform);
+  row('カードのメインにする投稿サイト', [{ text: mp ? mp.name : (w.mainPlatform || '指定なし（既定：Caita）') }], { copy: false });
+  return dl;
 }
 
 function renderLists(key) {
