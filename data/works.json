@@ -85,6 +85,41 @@
           }
         ]
       }
+    },
+    {
+      "id": "ori-futago",
+      "title": "檻の中の双子",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KTD8JXPG20RZ58P0CYE7HFVQ.png",
+      "tagline": "病弱な弟と、その身代わりとして生きる双子の姉。依存と執着が絡み合う、二人きりの誕生日の夜。",
+      "tags": [
+        "恋愛（男女）",
+        "ファンタジー",
+        "ハッピーエンド？",
+        "双子",
+        "共依存",
+        "執着",
+        "両想い",
+        "近親相姦",
+        "短編"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KTCP4DCN3FGSYX8YBME9MQAV"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n6369mh/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/2912051601439428506"
+          }
+        ]
+      }
     }
   ]
 }
