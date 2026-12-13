@@ -8,13 +8,22 @@
     "ori-futago"
   ],
   "spinoffOrder": [
+    "shohen-tsuzuri",
     "bedmake-yuwaku"
   ],
   "spinoffGroups": [
     {
+      "id": "daily",
+      "title": "日常",
+      "works": [
+        "shohen-tsuzuri"
+      ]
+    },
+    {
       "id": "cherry-kiwi",
       "title": "チェリーとキウイ",
       "works": [
+        "shohen-tsuzuri",
         "bedmake-yuwaku"
       ]
     }

@@ -252,6 +252,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "shohen-tsuzuri",
+      "title": "人魚と姫 掌編綴り",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01KMVRVT64XYN4G1Q214HS01HS.png",
+      "tagline": "専属メイドのチェリーが語る、フィオーレ王国の穏やかなで賑やかな日常。",
+      "tags": [
+        "百合",
+        "ほのぼの",
+        "Caita独占掲載",
+        "掌編集",
+        "連載中"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KMTR7F70WEE52PD2Q9E3B1Q4"
+          }
+        ]
+      }
     }
   ]
 }
