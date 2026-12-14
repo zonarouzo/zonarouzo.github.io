@@ -150,3 +150,4 @@ GEMINI.md             Gemini 向けの運用ルール（CLAUDE.md を参照）
 | [docs/image-specs.md](docs/image-specs.md) | メインビジュアル等の画像素材の仕様（表示サイズ・安全領域） |
 | [docs/timeline-plan.md](docs/timeline-plan.md) | 年表の将来的な実装方針 |
 | [docs/content-policy.md](docs/content-policy.md) | 公開コンテンツに関する注意事項 |
+| [docs/pending-urls.md](docs/pending-urls.md) | 未登録作品の投稿サイトURL控え（作品登録時に反映） |
