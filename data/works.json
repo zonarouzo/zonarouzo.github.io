@@ -634,6 +634,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "tabi-no-jokei",
+      "title": "旅の情景と、或る親子の会話",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01M0BKNC9GN1D2ZTAXZXSKSVKB.png",
+      "tagline": "親子が旅の途中で見た、ふとした情景。",
+      "tags": [
+        "ファンタジー",
+        "ほのぼの",
+        "Caita独占掲載",
+        "掌編集",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M09ZPKT4A1G3Z9BTT4MM9TPY"
+          }
+        ]
+      }
     }
   ]
 }
