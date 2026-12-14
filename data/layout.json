@@ -81,6 +81,7 @@
     }
   ],
   "otherNovelOrder": [
+    "muma-no-jinmonkan",
     "mugen-wa-koi",
     "seifuku-no-futari",
     "nashi-no-osushiyasan",
@@ -112,6 +113,7 @@
       "id": "romance",
       "title": "恋愛（男女）",
       "works": [
+        "muma-no-jinmonkan",
         "ori-futago"
       ]
     },

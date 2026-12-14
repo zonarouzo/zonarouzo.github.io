@@ -656,6 +656,31 @@
           }
         ]
       }
+    },
+    {
+      "id": "muma-no-jinmonkan",
+      "title": "夢魔の尋問官",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KWKT1XARD6G7D2QD1D5HY5D9.png",
+      "tagline": "敵国への侵入者として捕らえられた女。彼女の尋問を任されたのは、夢魔の血を引く軍人の男。捕虜と尋問官。二人の本当の心が、夢の中で交差する――。",
+      "tags": [
+        "恋愛（男女）",
+        "ファンタジー",
+        "ハッピーエンド",
+        "葛藤",
+        "告白",
+        "Caita表紙連携",
+        "Caita独占掲載",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M0J4RMN5ZGH88VT1JQP6RFQP"
+          }
+        ]
+      }
     }
   ]
 }
