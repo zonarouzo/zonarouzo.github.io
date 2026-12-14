@@ -59,6 +59,7 @@
     }
   ],
   "otherNovelOrder": [
+    "seifuku-no-futari",
     "nashi-no-osushiyasan",
     "tabun-ushi",
     "koisuru-majo",
@@ -74,6 +75,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "seifuku-no-futari",
         "koisuru-majo",
         "neko-wa-ekitai",
         "sennen-majo",
@@ -100,6 +102,7 @@
       "id": "sweet",
       "title": "甘々",
       "works": [
+        "seifuku-no-futari",
         "koisuru-majo",
         "sennen-majo"
       ]

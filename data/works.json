@@ -531,6 +531,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "seifuku-no-futari",
+      "title": "制服のふたり",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KVBRWVXZEKE91GAYPD35WH8A.png",
+      "tagline": "季節とともに変わっていく二人の関係。",
+      "tags": [
+        "百合",
+        "現代",
+        "甘々",
+        "Caita独占掲載",
+        "掌編集",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KVBS9D0KGD5S45XF6Q4DKVPK"
+          }
+        ]
+      }
     }
   ]
 }
