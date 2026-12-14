@@ -681,6 +681,29 @@
           }
         ]
       }
+    },
+    {
+      "id": "futago-hanabatake",
+      "title": "双子と魔法の花畑",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01M286XCVAJA65Y4K7JAYEW0EF.png",
+      "tagline": "病弱な弟と、元気いっぱいな双子の姉。 誕生日に交わした、幼い約束。",
+      "tags": [
+        "ファンタジー",
+        "ハッピーエンド",
+        "ほのぼの",
+        "双子",
+        "Caita独占掲載",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M1WPP4MPY5YC0MWV5Z0J9DX0"
+          }
+        ]
+      }
     }
   ]
 }
