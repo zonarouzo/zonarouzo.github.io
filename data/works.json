@@ -403,6 +403,30 @@
           }
         ]
       }
+    },
+    {
+      "id": "maid-kyuketsu",
+      "title": "メイド二人と吸血衝動",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01M29Y4AP1TDFQJ4ZZXRJZBJNY.png",
+      "tagline": "愛しているから、飲みたくない。愛してるがゆえに、飲みたくなってしまう。愛と葛藤が織りなす、切なくも甘い禁断の百合ファンタジー。",
+      "tags": [
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド",
+        "葛藤",
+        "甘々",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KY3925ABR94CK21G6ZSJ0NVN"
+          }
+        ]
+      }
     }
   ]
 }
