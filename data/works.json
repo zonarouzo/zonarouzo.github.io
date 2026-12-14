@@ -380,6 +380,30 @@
           }
         ]
       }
+    },
+    {
+      "id": "ponkotsu-tantei",
+      "title": "ぽんこつ探偵！ ―フィオーレ城の部屋と謎の小箱―",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01KV2K10EMWPYWJ8ZFEBYJ2MYR.png",
+      "tagline": "ぽんこつ探偵、人魚と姫の国へ！",
+      "tags": [
+        "百合",
+        "ハッピーエンド",
+        "ほのぼの",
+        "作家コラボ",
+        "Caita独占掲載",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KV2ECXYDC66W28J2QA65N79M"
+          }
+        ]
+      }
     }
   ]
 }

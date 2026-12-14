@@ -8,6 +8,7 @@
     "ori-futago"
   ],
   "spinoffOrder": [
+    "ponkotsu-tantei",
     "anata-no-kami",
     "hyakka-no-sono",
     "shohen-tsuzuri",
@@ -33,9 +34,17 @@
       "id": "cherry-kiwi",
       "title": "チェリーとキウイ",
       "works": [
+        "ponkotsu-tantei",
         "hyakka-no-sono",
         "shohen-tsuzuri",
         "bedmake-yuwaku"
+      ]
+    },
+    {
+      "id": "collab",
+      "title": "コラボ",
+      "works": [
+        "ponkotsu-tantei"
       ]
     }
   ],
