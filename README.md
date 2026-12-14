@@ -107,7 +107,7 @@ data/                 管理データ（作品情報・掲載順など）← 通
 static/               そのまま公開されるファイル
   assets/css/style.css  スタイル（配色・フォントはCSS変数）
   assets/js/share.js    汎用シェア（Web Share API／コピー用ダイアログ）
-  assets/js/search.js   作品検索（データはビルド時に assets/data/search.json として自動生成）
+  assets/js/search.js   作品検索ページ（/search/）の絞り込み（データはビルド時に検索ページへ埋め込み）
   assets/js/group-tabs.js  一覧ページ（スピンオフ・その他の小説）のグループのタブ切り替え
   assets/js/order-editor.js / order-core.mjs / assets/css/order-editor.css
                         掲載順マネージャー（/tools/order-editor/。データは assets/data/order.json として自動生成）

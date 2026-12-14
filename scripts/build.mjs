@@ -2,14 +2,14 @@
 //   1. data/ の管理データを検証（エラーがあれば中止）
 //   2. static/ を _site/ にコピー
 //   3. 全ページの HTML（OGPタグ込み）と sitemap.xml / robots.txt を生成
-//      （検索用データ・掲載順マネージャーとその公開データも生成。管理ツールはサイトマップに含めない）
+//      （作品検索ページ・掲載順マネージャーとその公開データも生成。管理ツールはサイトマップに含めない）
 //      ※ 作品の個別ページは、作者が指定した作品（works.json の specialPage: true）の特設ページだけを生成する
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadData, OUT_DIR, STATIC_DIR, hasInternalPage } from './lib/data.mjs';
 import { validate, report } from './lib/validate.mjs';
 import {
-  homePage, mermaidMainPage, spinoffsPage, timelinePage, novelsPage, aboutPage, workPage, notFoundPage, searchData, orderData, orderEditorPage,
+  homePage, mermaidMainPage, spinoffsPage, timelinePage, novelsPage, aboutPage, workPage, notFoundPage, searchPage, orderData, orderEditorPage,
 } from './lib/pages.mjs';
 
 const data = loadData();
@@ -32,6 +32,7 @@ const pages = [
   timelinePage(data),
   novelsPage(data),
   aboutPage(data),
+  searchPage(data),
   ...data.works.filter(hasInternalPage).map((w) => workPage(data, w)),
 ];
 
@@ -40,13 +41,10 @@ for (const p of pages) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, p.html);
 }
-// 作品検索用データ（管理データから自動生成）
-const search = searchData(data);
-fs.mkdirSync(path.dirname(path.join(OUT_DIR, search.path)), { recursive: true });
-fs.writeFileSync(path.join(OUT_DIR, search.path), search.json);
 
 // 掲載順マネージャー（管理ツール）とその公開データ。サイトマップ・ナビには載せない（noindex）
 const order = orderData(data);
+fs.mkdirSync(path.dirname(path.join(OUT_DIR, order.path)), { recursive: true });
 fs.writeFileSync(path.join(OUT_DIR, order.path), order.json);
 const tool = orderEditorPage(data);
 fs.mkdirSync(path.join(OUT_DIR, tool.path), { recursive: true });

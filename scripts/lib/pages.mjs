@@ -298,13 +298,14 @@ export function notFoundPage(data) {
 }
 
 /**
- * 作品検索用のデータ（assets/data/search.json）。ビルドのたびに管理データから自動生成する（手動管理しない）。
- * - works: 作者指定の掲載順（searchOrder）・作品単位で重複なし。html は一覧と同じ共通作品カード
- *   （サイトのルートを基準にした相対パスで出力し、search.js が読み込み時にページの位置に合わせて解決する）
- * - tags: 検索候補の並び順（data/tags.json の順 → 未分類は作品での初出順）と配色カテゴリ
+ * 作品検索ページ（search/）。ヘッダーの虫眼鏡と、作品のタグ（search/?tag=タグ名）から開く。
+ * - 条件欄（タイトル・検索対象・タグ）と、全公開作品の共通作品カード（作者指定の掲載順 searchOrder・作品単位で重複なし）を出力する。
+ *   絞り込み・URL の更新は static/assets/js/search.js（条件に合わない作品を非表示にするだけで、並べ替えない）。
+ * - 検索用データ（各作品のタイトル・検索対象・タグ、タグの候補と配色の分類）はページ内の JSON に埋め込む（ビルドのたびに自動生成）。
+ * - URL の条件：q（タイトル）・scope（mermaid／other。省略時はすべて）・tag（複数可）。詳細は docs/architecture.md の「作品検索」
  */
-export function searchData(data) {
-  const ctx = makeCtx(data, '');
+export function searchPage(data) {
+  const ctx = makeCtx(data, 'search/');
   const works = searchOrder(data);
   const used = [];
   for (const w of works) for (const t of workTagNames(w)) if (!used.includes(t)) used.push(t);
@@ -313,25 +314,58 @@ export function searchData(data) {
     const c = data.tagMap.get(name);
     return { name, category: TAG_CATEGORIES.includes(c) ? c : 'other' };
   });
+  const json = JSON.stringify({
+    tags,
+    works: works.map((w) => ({ id: w.id, title: w.title, scope: w.series === 'mermaid' ? 'mermaid' : 'other', tags: workTagNames(w) })),
+  }).replace(/</g, '\\u003c');
+  const scopes = [['all', 'すべて'], ['mermaid', '人魚と姫'], ['other', 'その他の小説']];
+  const body = `<div class="container">
+  <header class="page-header">
+    <h1 class="page-title">作品を探す</h1>
+  </header>
+  <form class="search-form" role="search" aria-label="作品検索" data-search-form>
+    <div class="search__field">${SEARCH_ICON}
+      <input type="search" class="search__input" name="q" placeholder="小説のタイトルを入力" aria-label="小説のタイトルで検索" autocomplete="off" enterkeyhint="search" data-search-q>
+      <button type="button" class="search__input-clear" aria-label="入力を消す" hidden data-search-clear-q><span aria-hidden="true">×</span></button>
+    </div>
+    <div class="search__row search__scope-row">
+      <p class="search__label" id="search-scope-label">検索対象</p>
+      <div class="search__scopes" role="group" aria-labelledby="search-scope-label">
+${scopes.map(([k, v]) => `        <button type="button" class="search__scope" data-scope="${k}" aria-pressed="${k === 'all'}">${v}</button>`).join('\n')}
+      </div>
+    </div>
+    <div class="search__row search__tagbox">
+      <button type="button" class="search__tags-toggle" aria-expanded="false" aria-controls="search-tag-panel" data-search-toggle><span>タグで絞り込む<span class="search__tags-count" data-search-tag-count hidden></span></span><span class="search__chev" aria-hidden="true"></span></button>
+      <div class="search__tag-panel" id="search-tag-panel" hidden data-search-panel></div>
+      <div class="search__selected" hidden data-search-selected><span class="search__selected-label" id="search-selected-label">選択中：</span><ul class="search__chips" aria-labelledby="search-selected-label" data-search-chips></ul></div>
+    </div>
+    <p class="search__notice" role="status" hidden data-search-notice></p>
+  </form>
+  <div class="search__status">
+    <p class="search__count" role="status" aria-live="polite" data-search-count>全${works.length}作品</p>
+    <button type="button" class="search__reset" data-search-reset>条件をクリア</button>
+  </div>
+  <div class="search__message" hidden data-search-message><p>該当する作品はありません。</p><p>検索条件を変更してください。</p><button type="button" class="search__reset-inline" data-search-reset>条件をクリア</button></div>
+  <ul class="work-list search__results" data-search-results>
+${works.map((w) => workCard(ctx, w, { showCategory: true })).join('\n')}
+  </ul>
+  <script type="application/json" data-search-data>${json}</script>
+</div>`;
   return {
-    path: 'assets/data/search.json',
-    json: JSON.stringify({
-      tags,
-      works: works.map((w) => ({
-        id: w.id,
-        title: w.title,
-        scope: w.series === 'mermaid' ? 'mermaid' : 'other',
-        tags: workTagNames(w),
-        html: workCard(ctx, w, { showCategory: true }),
-      })),
+    path: 'search/',
+    html: layout(ctx, {
+      title: '作品を探す',
+      description: `${data.site.authorName} の小説を、タイトル・シリーズ・タグで探せます。`,
+      section: 'search',
+      mainClass: 'page-search',
+      body,
+      scripts: ['assets/js/search.js'],
     }),
   };
 }
 
-/**
- * 掲載順マネージャー用の公開データ（assets/data/order.json）。ビルドのたびに管理データから自動生成する。
- * 公開中の作品（スピンオフ・その他の小説）の ID・タイトル・分類・表紙の縮小版URLと、現在の掲載順だけを含む。
- */
+const SEARCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
+
 function tagListOf(data) {
   const list = [...data.tagMap].map(([name, category]) => ({ name, category: TAG_CATEGORIES.includes(category) ? category : 'other' }));
   const known = new Set(list.map((t) => t.name));

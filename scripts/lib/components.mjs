@@ -125,7 +125,7 @@ ${NAV.map((n) => `          <li><a href="${ctx.url(n.path)}"${navAttrs(ctx, n.pa
         </ul>
       </nav>
       <span class="site-header__sep" aria-hidden="true"></span>
-      <button type="button" class="search-open" data-search-open aria-label="作品検索" title="作品検索">${SEARCH_SVG}</button>
+      <a class="search-open${section === 'search' ? ' is-active' : ''}" href="${ctx.url('search/')}"${section === 'search' ? ' aria-current="page"' : ''} aria-label="作品を探す" title="作品を探す">${SEARCH_SVG}</a>
     </div>
   </div>
 </header>`;
@@ -147,7 +147,7 @@ ${NAV.map((n) => `        <li><a href="${ctx.url(n.path)}">${esc(n.label)}</a></
 }
 
 /** ページ全体のHTML（head の OGP タグは静的に出力する） */
-export function layout(ctx, { title, description, ogImage, ogType = 'website', section, mainClass = '', body, noindex = false, baseHref }) {
+export function layout(ctx, { title, description, ogImage, ogType = 'website', section, mainClass = '', body, noindex = false, baseHref, scripts = [] }) {
   const { site } = ctx.data;
   const fullTitle = title ? `${title} | ${site.siteName}` : site.siteName;
   const desc = description || site.description || '';
@@ -176,8 +176,9 @@ ${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n`
 <link rel="apple-touch-icon" href="${ctx.url('apple-touch-icon.png')}">
 <link rel="stylesheet" href="${ctx.url('assets/css/style.css')}">
 <script src="${ctx.url('assets/js/share.js')}" defer></script>
-<script src="${ctx.url('assets/js/search.js')}" defer></script>
 <script src="${ctx.url('assets/js/group-tabs.js')}" defer></script>
+${scripts.map((s) => `<script src="${ctx.url(s)}" defer></script>
+`).join('')}
 </head>
 <body>
 <a class="skip-link" href="#main">本文へ移動</a>
@@ -205,9 +206,15 @@ export function cover(ctx, work, { lazy = true, width = 240, decorative = false 
   return `<div class="cover cover-placeholder${variant}" role="img" aria-label="『${esc(work.title)}』（表紙画像未登録）"><span>${esc(work.title)}</span></div>`;
 }
 
+/** 作品検索ページの URL（タグを指定する場合は search/?tag=タグ名。日本語はエンコードする） */
+export function searchUrl(ctx, tag) {
+  return ctx.url('search/') + (tag ? `?tag=${encodeURIComponent(tag)}` : '');
+}
+
 /**
  * タグ一覧。配色は data/tags.json の分類で決まり、どのページでも同じ。未分類のタグは共通色（tag--other）。
- * 各タグはボタンで、押すとそのタグを選んだ状態で作品検索を開く（static/assets/js/search.js。検索対象は「すべて」）。
+ * 各タグは作品検索ページへのリンクで、押すとそのタグだけを選んだ状態（検索対象「すべて」）で検索ページを開く。
+ * 検索ページの中では、search.js がページを再読み込みせずに現在の条件へタグを追加する。
  */
 export function tagChips(ctx, names, { className = '' } = {}) {
   if (!names?.length) return '';
@@ -215,7 +222,7 @@ export function tagChips(ctx, names, { className = '' } = {}) {
   return `<ul class="${cls}" aria-label="タグ">${names
     .map((t) => {
       const cat = ctx.data.tagMap?.get(t);
-      return `<li><button type="button" class="tag tag--${TAG_CATEGORIES.includes(cat) ? cat : 'other'} tag--button" data-search-tag="${esc(t)}" aria-label="${esc(t)}（このタグで作品を探す）">${esc(t)}</button></li>`;
+      return `<li><a class="tag tag--${TAG_CATEGORIES.includes(cat) ? cat : 'other'} tag--button" href="${esc(searchUrl(ctx, t))}" data-search-tag="${esc(t)}" aria-label="${esc(t)}（このタグで作品を探す）">${esc(t)}</a></li>`;
     })
     .join('')}</ul>`;
 }
@@ -244,7 +251,7 @@ const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫�
  * 作品カード（スピンオフ・その他の小説・関連作品・作品検索の結果で共通）。
  * カードだけで作品紹介が完結し、投稿サイトへ直接誘導する。リンク・ボタンは入れ子にせず、次がそれぞれ独立している：
  *   1. メイン領域 … タイトルのリンクをメイン領域全体に広げる（表紙・タイトル・紹介文の部分を押すと代表URLへ）
- *   2. タグ … ボタン（メイン領域のリンクより手前に重ねる）。押すとタグ検索
+ *   2. タグ … 作品検索ページへのリンク（メイン領域のリンクより手前に重ねる）。押すとタグ検索
  *   3. サブリンク（代表URL以外の投稿サイト・URL）… 登録がある時だけ
  *   4. シェアボタン（汎用シェア。全作品）
  *   5. 作品特設ページ … 登録がある時だけ
