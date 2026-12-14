@@ -553,6 +553,29 @@
           }
         ]
       }
+    },
+    {
+      "id": "yukata-wo-matotte",
+      "title": "浴衣を纏って、ふたり。",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01KZJQKQTYH3NQ0H17A59FRETV.png",
+      "tagline": "祭の気配は、まだまだ遠い――。",
+      "tags": [
+        "百合",
+        "現代パロディ",
+        "甘々",
+        "Caita独占掲載",
+        "掌編集",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KYY4JSAY68BJR8EV59C6XD8E"
+          }
+        ]
+      }
     }
   ]
 }
