@@ -474,6 +474,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "nashi-no-osushiyasan",
+      "title": "梨のおすしやさん",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KRMY198EC2Q22G86HPRRZC8Y.png",
+      "tagline": "オレはマッチョな梨の板前だぜ！",
+      "tags": [
+        "童話",
+        "ハッピーエンド",
+        "ほのぼの",
+        "Caita独占掲載",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KRK7PGVF1SSTV9H8J96511BQ"
+          }
+        ]
+      }
     }
   ]
 }
