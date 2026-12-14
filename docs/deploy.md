@@ -3,6 +3,7 @@
 ## 仕組み
 
 - `.github/workflows/deploy.yml` が `main` への push で実行され、検証 → ビルド → GitHub Pages への公開を行います。
+- ドキュメント（`README.md` / `CLAUDE.md` / `GEMINI.md` / `docs/`）や非公開の原本素材（`design/`）のみの変更で公開サイトに影響がない場合は、コミットメッセージに `[skip ci]` を含めると Actions の実行をスキップできます。
 - `main` 以外のブランチ・プルリクエストでは検証とビルドのみ実行します（公開しません）。データにエラーがあると Actions が失敗するので、push 後に Actions の結果を確認してください。
 - 公開URLは `actions/configure-pages` から取得して `SITE_URL` としてビルドに渡すため、OGP の絶対URLは常に実際の公開URLになります。
 
