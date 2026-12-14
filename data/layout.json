@@ -40,6 +40,7 @@
     }
   ],
   "otherNovelOrder": [
+    "shirayuri-no-sono",
     "himegimi-ningyo",
     "neko-wa-ekitai",
     "koisuru-majo",
@@ -52,6 +53,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "shirayuri-no-sono",
         "himegimi-ningyo",
         "neko-wa-ekitai",
         "koisuru-majo",
@@ -90,8 +92,9 @@
     },
     {
       "id": "codependency",
-      "title": "共依存",
+      "title": "依存・執着",
       "works": [
+        "shirayuri-no-sono",
         "ori-futago"
       ]
     },

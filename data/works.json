@@ -348,6 +348,27 @@
           }
         ]
       }
+    },
+    {
+      "id": "shirayuri-no-sono",
+      "title": "白百合の園",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KSCZ4G7H103XWN5H6QKGWV1M.png",
+      "tagline": "白百合香る檻の中、『泥棒猫』の女給は、少女の『飼い猫』へと堕とされる。",
+      "tags": [
+        "百合",
+        "大正",
+        "ハッピーエンド？",
+        "執着",
+        "短編"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KSCZ6QPXMJVRXSF9271TTF4V"
+          }
+        ]
+      }
     }
   ]
 }
