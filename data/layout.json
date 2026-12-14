@@ -51,6 +51,7 @@
     }
   ],
   "otherNovelOrder": [
+    "tabun-ushi",
     "koisuru-majo",
     "neko-wa-ekitai",
     "sennen-majo",
@@ -98,6 +99,7 @@
       "id": "honobono",
       "title": "ほのぼの",
       "works": [
+        "tabun-ushi",
         "neko-wa-ekitai"
       ]
     },

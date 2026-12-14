@@ -429,6 +429,29 @@
           }
         ]
       }
+    },
+    {
+      "id": "tabun-ushi",
+      "title": "私は、タブンウシである。",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KXSZ87ZQH1Q9DBJ6ZRM3ZY67.jpeg",
+      "tagline": "名前は、まだない。",
+      "tags": [
+        "コメディ",
+        "ハッピーエンド",
+        "ほのぼの",
+        "Caita表紙連携",
+        "Caita独占掲載",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KY43PYBC4PTGC0BS36A0NGV3"
+          }
+        ]
+      }
     }
   ]
 }
