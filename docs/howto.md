@@ -169,8 +169,7 @@ HTMLを直接編集する必要はありません。
 
 作者の作品の掲載ページにある画像は、**ダウンロードせず URL をそのまま指定**する。
 1. 掲載ページの `<meta property="og:image" content="...">` の URL を確認する（Caita の画像は `https://caita-image.com/image/...`）
-2. 画像の内容を確認する（成人向け表現がないこと。Caita の作品ページに設定された表紙は、「表紙イラスト連携」による第三者のイラストでもよい。docs/content-policy.md）
-3. 作品の `cover`、またはリンクの `image` に URL をそのまま書く
+2. 作品の `cover`、またはリンクの `image` に URL をそのまま書く（Caita 作品ページの表紙は作者が責任を持って確認済みのため、画像内容の目視確認はスキップしてよい。「表紙イラスト連携」による第三者のイラストでも可。docs/content-policy.md）
    ```json
    "cover": "https://caita-image.com/image/01KGCQ8YMB2PBMSMPYWW4VHZJA.jpeg"
    ```
