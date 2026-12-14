@@ -8,6 +8,7 @@
     "ori-futago"
   ],
   "spinoffOrder": [
+    "hoshifuru-yoru",
     "maid-kyuketsu",
     "ponkotsu-tantei",
     "anata-no-kami",
@@ -40,6 +41,13 @@
         "hyakka-no-sono",
         "shohen-tsuzuri",
         "bedmake-yuwaku"
+      ]
+    },
+    {
+      "id": "modern-parody",
+      "title": "現代パロディ",
+      "works": [
+        "hoshifuru-yoru"
       ]
     },
     {

@@ -452,6 +452,28 @@
           }
         ]
       }
+    },
+    {
+      "id": "hoshifuru-yoru",
+      "title": "星降る夜の、神話語り",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01KYSSPZYZPXS6JHKPMB4WA8ZC.png",
+      "tagline": "今夜も、星座のお話をしましょう。",
+      "tags": [
+        "神話",
+        "現代パロディ",
+        "プラネタリウム",
+        "掌編集",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KYSG87BFPMBEXKEAY0BZ87Z9"
+          }
+        ]
+      }
     }
   ]
 }
