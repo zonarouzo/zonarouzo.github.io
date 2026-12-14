@@ -332,6 +332,13 @@ export function searchData(data) {
  * 掲載順マネージャー用の公開データ（assets/data/order.json）。ビルドのたびに管理データから自動生成する。
  * 公開中の作品（スピンオフ・その他の小説）の ID・タイトル・分類・表紙の縮小版URLと、現在の掲載順だけを含む。
  */
+function tagListOf(data) {
+  const list = [...data.tagMap].map(([name, category]) => ({ name, category: TAG_CATEGORIES.includes(category) ? category : 'other' }));
+  const known = new Set(list.map((t) => t.name));
+  for (const w of data.works) for (const t of w.tags ?? []) if (!known.has(t)) { known.add(t); list.push({ name: t, category: 'other' }); }
+  return list;
+}
+
 export function orderData(data) {
   const works = orderWorks(data).map((w) => ({
     id: w.id,
@@ -352,6 +359,8 @@ export function orderData(data) {
         links: Object.fromEntries((data.site.platforms ?? []).filter((p) => w.links?.[p.id]?.length)
           .map((p) => [p.id, w.links[p.id].map((l) => ({ url: l.url, ...(l.label ? { label: l.label } : {}) }))])),
       })),
+      // 「コピー」タブ用：登録済みのタグ（data/tags.json の順。作品に付いていて未分類のタグは末尾）と配色の分類
+      tagList: tagListOf(data),
       // 「作品ID」タブの投稿サイト名（表示順は site.json の platforms の順＝Actions の入力欄の順）
       platforms: (data.site.platforms ?? []).map((p) => ({ id: p.id, name: p.name })),
     }),
@@ -412,6 +421,7 @@ export function orderEditorPage(data) {
     <button type="button" role="tab" id="oe-tab-spinoffGroups" aria-controls="oe-panel" data-oe-tab="spinoffGroups">スピンオフ</button>
     <button type="button" role="tab" id="oe-tab-otherNovelGroups" aria-controls="oe-panel" data-oe-tab="otherNovelGroups">その他の小説</button>
     <button type="button" role="tab" id="oe-tab-ids" aria-controls="oe-panel" data-oe-tab="ids">作品ID</button>
+    <button type="button" role="tab" id="oe-tab-copy" aria-controls="oe-panel" data-oe-tab="copy">コピー</button>
   </div>
   <section class="oe-panel" id="oe-panel" role="tabpanel" data-oe-panel></section>
   <noscript><p class="oe-noscript">このツールを使うには JavaScript を有効にしてください。</p></noscript>

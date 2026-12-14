@@ -35,6 +35,8 @@ let lastMessage = '';
 /** クリックで選んだ作品（↑↓キーで移動する対象）。{ ref, workId }。端末には保存しない */
 let selected = null;
 let saveFailed = false;
+/** 「コピー」タブで選んだタグ・グループ（選んだ順）。端末には保存しない */
+const picks = { tags: [], spinoffGroups: [], otherNovelGroups: [] };
 
 // ---------------------------------------------------------------- 小さな道具
 const h = (tag, attrs = {}, ...children) => {
@@ -86,7 +88,8 @@ async function fetchPublic() {
   // 「すべて」の掲載順に入っていない作品があれば、公開ページと同じく末尾に加えた状態から編集を始める
   for (const key of LIST_KEYS) layout[ORDER_KEY[key]] = resolveListing(layout, key, works).all;
   const platforms = (Array.isArray(d.platforms) ? d.platforms : []).filter((x) => x && typeof x.id === 'string');
-  return { revision: String(d.revision ?? ''), works, idList, platforms, layout, map: new Map(works.map((w) => [w.id, w])) };
+  const tagList = (Array.isArray(d.tagList) ? d.tagList : []).filter((t) => t && typeof t.name === 'string' && t.name);
+  return { revision: String(d.revision ?? ''), works, idList, platforms, tagList, layout, map: new Map(works.map((w) => [w.id, w])) };
 }
 
 function freshSession() {
@@ -267,7 +270,7 @@ function render() {
   }
   panel.setAttribute('aria-labelledby', `oe-tab-${ui.tab}`);
   const scroll = window.scrollY;
-  panel.replaceChildren(ui.tab === 'top' ? renderTop() : ui.tab === 'ids' ? renderIds() : renderLists(ui.tab));
+  panel.replaceChildren(ui.tab === 'top' ? renderTop() : ui.tab === 'ids' ? renderIds() : ui.tab === 'copy' ? renderCopy() : renderLists(ui.tab));
   window.scrollTo(0, scroll);
   applySelection();
   renderStatus();
@@ -413,6 +416,68 @@ function workDetail(w) {
   const mp = pub.platforms.find((p) => p.id === w.mainPlatform);
   row('カードのメインにする投稿サイト', [{ text: mp ? mp.name : (w.mainPlatform || '指定なし（既定：Caita）') }], { copy: false });
   return dl;
+}
+
+/**
+ * 登録済みのタグ・グループを選んで「、」区切りのテキストにし、コピーする（GitHub Actions の入力やチャットでの指示に使う）。
+ * 選んだ順に並べる。選択は端末に保存せず、「選択をクリア」で解除する。公開中のデータ（order.json）が対象で、編集中の下書きは含めない。
+ */
+function renderCopy() {
+  const frag = document.createDocumentFragment();
+  frag.append(h('div', { class: 'oe-panel__head' },
+    h('h2', { class: 'oe-panel__title', text: 'タグ・グループのコピー' }),
+    h('p', { class: 'oe-panel__note', text: '登録済みのタグ・グループを押して選ぶと、選んだ順に「、」区切りのテキストになります。GitHub Actions の入力欄やチャットでの指示に貼り付けて使えます。グループは公開中の内容です（編集中の下書きは含みません）。' })));
+  const catLabel = { relationship: '恋愛・関係性', genre: 'ジャンル・世界観', tone: '読後感', format: '形式・状態', other: '未分類' };
+  const tagBlocks = Object.keys(catLabel).map((cat) => {
+    const names = pub.tagList.filter((t) => t.category === cat).map((t) => t.name);
+    return names.length ? { heading: catLabel[cat], items: names.map((n) => ({ value: n, label: n, cls: `tag tag--${cat}` })) } : null;
+  }).filter(Boolean);
+  frag.append(pickSection('tags', 'タグ', tagBlocks));
+  for (const [key, name] of [['spinoffGroups', 'スピンオフのグループ'], ['otherNovelGroups', 'その他の小説のグループ']]) {
+    const groups = (pub.layout[key] ?? []).filter((g) => g && g.title);
+    frag.append(pickSection(key, name, [{ items: groups.map((g) => ({ value: g.title, label: g.title, badge: g.unassigned ? '自動' : '' })) }]));
+  }
+  return frag;
+}
+
+function pickSection(key, name, blocks) {
+  const chosen = picks[key];
+  const valid = new Set(blocks.flatMap((b) => b.items.map((it) => it.value)));
+  // 公開データの更新で無くなったものは選択から外す
+  for (let i = chosen.length - 1; i >= 0; i--) if (!valid.has(chosen[i])) chosen.splice(i, 1);
+  const text = chosen.join('、');
+  const sec = h('section', { class: 'oe-pick', 'aria-label': name });
+  sec.append(h('h3', { class: 'oe-pick__title' }, name, h('span', { class: 'oe-pick__count', text: `${chosen.length}件選択中` })));
+  if (!valid.size) sec.append(h('p', { class: 'oe-empty', text: `登録済みの${name}はありません。` }));
+  for (const b of blocks) {
+    if (b.heading) sec.append(h('p', { class: 'oe-pick__heading', text: b.heading }));
+    const ul = h('ul', { class: 'oe-pick__list' });
+    for (const it of b.items) {
+      const n = chosen.indexOf(it.value);
+      ul.append(h('li', {}, h('button', {
+        type: 'button', class: `oe-pick__chip ${it.cls ?? 'oe-pick__chip--group'}`, 'aria-pressed': String(n >= 0),
+        onclick: () => {
+          const i = chosen.indexOf(it.value);
+          if (i >= 0) chosen.splice(i, 1); else chosen.push(it.value);
+          render();
+        },
+      }, n >= 0 ? h('span', { class: 'oe-pick__no', 'aria-hidden': 'true', text: String(n + 1) }) : null,
+      it.label, it.badge ? h('span', { class: 'oe-pick__badge', text: it.badge }) : null)));
+    }
+    sec.append(ul);
+  }
+  sec.append(h('div', { class: 'oe-pick__out' },
+    h('output', { class: 'oe-pick__text', 'aria-live': 'polite', text: text || '（未選択）' }),
+    h('div', { class: 'oe-pick__btns' },
+      h('button', {
+        type: 'button', class: 'oe-btn oe-btn--small oe-btn--primary', disabled: !chosen.length,
+        onclick: async () => toast(await copyText(text) ? `${name}（${chosen.length}件）をコピーしました` : 'コピーできませんでした。テキストを選択してコピーしてください'),
+      }, 'コピー'),
+      h('button', {
+        type: 'button', class: 'oe-btn oe-btn--small', disabled: !chosen.length,
+        onclick: () => { chosen.length = 0; render(); toast(`${name}の選択をクリアしました`); },
+      }, '選択をクリア'))));
+  return sec;
 }
 
 function renderLists(key) {
@@ -1250,7 +1315,7 @@ document.addEventListener('visibilitychange', async () => {
 
 // ---------------------------------------------------------------- 起動
 (async () => {
-  if (!['top', ...LIST_KEYS, 'ids'].includes(ui.tab)) ui.tab = 'top';
+  if (!['top', ...LIST_KEYS, 'ids', 'copy'].includes(ui.tab)) ui.tab = 'top';
   try {
     pub = await fetchPublic();
   } catch (err) {
