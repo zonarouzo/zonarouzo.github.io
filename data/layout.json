@@ -40,25 +40,25 @@
     }
   ],
   "otherNovelOrder": [
-    "shirayuri-no-sono",
-    "himegimi-ningyo",
-    "neko-wa-ekitai",
     "koisuru-majo",
-    "kyuri-no-kuni",
+    "neko-wa-ekitai",
+    "sennen-majo",
     "ori-futago",
-    "sennen-majo"
+    "kyuri-no-kuni",
+    "shirayuri-no-sono",
+    "himegimi-ningyo"
   ],
   "otherNovelGroups": [
     {
       "id": "yuri",
       "title": "百合",
       "works": [
-        "shirayuri-no-sono",
-        "himegimi-ningyo",
-        "neko-wa-ekitai",
         "koisuru-majo",
+        "neko-wa-ekitai",
+        "sennen-majo",
         "kyuri-no-kuni",
-        "sennen-majo"
+        "shirayuri-no-sono",
+        "himegimi-ningyo"
       ]
     },
     {
@@ -94,8 +94,9 @@
       "id": "codependency",
       "title": "依存・執着",
       "works": [
+        "ori-futago",
         "shirayuri-no-sono",
-        "ori-futago"
+        "himegimi-ningyo"
       ]
     },
     {
