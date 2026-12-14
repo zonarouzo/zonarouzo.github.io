@@ -602,6 +602,38 @@
           }
         ]
       }
+    },
+    {
+      "id": "maid-yakusoku",
+      "title": "メイド二人の甘い約束",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01KZG2MFP0A9X0BPKZ04C3S2J5.png",
+      "tagline": "キスはもっと特別なものにしたい――そう言って自分からお預けしたはずのキス。それなのに、欲しくてたまらなくなってしまった。甘いお預けの先に待っているのは、二人だけの特別なキス。",
+      "tags": [
+        "百合",
+        "ハッピーエンド",
+        "甘々",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KZF4QDX90H1PB6XJJKXT9FA9"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n8636mo/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/2912051605832452036"
+          }
+        ]
+      }
     }
   ]
 }
