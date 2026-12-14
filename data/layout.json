@@ -47,8 +47,22 @@
       ]
     },
     {
+      "id": "spinoff-mxmszbds8at",
+      "title": "キウイ",
+      "works": [
+        "maid-kyuketsu",
+        "yukata-wo-matotte",
+        "hoshifuru-yoru",
+        "ponkotsu-tantei",
+        "hyakka-no-sono",
+        "shohen-tsuzuri",
+        "bedmake-yuwaku"
+      ]
+    },
+    {
       "id": "modern-parody",
       "title": "現代パロディ",
+      "description": "『人魚と姫』のキャラクターたちが現代にいたら……のパロディ作品です。",
       "works": [
         "yukata-wo-matotte",
         "hoshifuru-yoru"
@@ -57,6 +71,7 @@
     {
       "id": "collab",
       "title": "コラボ",
+      "description": "他の作家さんの作品とのコラボ要素のある作品です。",
       "works": [
         "ponkotsu-tantei"
       ]
