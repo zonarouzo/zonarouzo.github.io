@@ -576,6 +576,32 @@
           }
         ]
       }
+    },
+    {
+      "id": "mugen-wa-koi",
+      "title": "夢幻は恋を映す",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KZ0TFHD57QAAAXA4K3CD5QPY.jpeg",
+      "tagline": "幻術に捕らえた宿敵は、私を強く抱き寄せた。宿敵のはずなのに。戦場のはずなのに。幻術が映し出した本心に、胸の奥が熱くなっていく――。",
+      "tags": [
+        "百合",
+        "忍者",
+        "ハッピーエンド",
+        "ツンデレ",
+        "甘々",
+        "告白",
+        "Caita表紙連携",
+        "Caita独占掲載",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KZ8MA2573BV0639EDMSJ5HJ4"
+          }
+        ]
+      }
     }
   ]
 }

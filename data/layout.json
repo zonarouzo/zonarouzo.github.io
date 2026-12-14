@@ -61,6 +61,7 @@
     }
   ],
   "otherNovelOrder": [
+    "mugen-wa-koi",
     "seifuku-no-futari",
     "nashi-no-osushiyasan",
     "tabun-ushi",
@@ -77,6 +78,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "mugen-wa-koi",
         "seifuku-no-futari",
         "koisuru-majo",
         "neko-wa-ekitai",
@@ -104,6 +106,7 @@
       "id": "sweet",
       "title": "甘々",
       "works": [
+        "mugen-wa-koi",
         "seifuku-no-futari",
         "koisuru-majo",
         "sennen-majo"
@@ -131,6 +134,7 @@
       "id": "caita-cover",
       "title": "Caita表紙連携",
       "works": [
+        "mugen-wa-koi",
         "tabun-ushi",
         "neko-wa-ekitai"
       ]
