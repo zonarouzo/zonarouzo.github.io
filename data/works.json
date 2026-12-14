@@ -338,6 +338,7 @@
         "ハッピーエンド",
         "異種族",
         "告白",
+        "執着",
         "中編",
         "完結"
       ],
@@ -345,6 +346,16 @@
         "caita": [
           {
             "url": "https://caita.ai/series/01KEMAEA6Z7JM092G22QW48TSN"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n4228le/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/822139840964677127"
           }
         ]
       }
