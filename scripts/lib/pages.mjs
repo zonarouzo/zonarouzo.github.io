@@ -85,7 +85,7 @@ export function mermaidMainPage(data) {
       <span class="guide-card__more">${spinoffCount ? `${spinoffCount}作品を見る` : '一覧を見る'}<span class="guide-card__arrow" aria-hidden="true">›</span></span>
     </a>
   </section>
-  ${when(main, () => shareSection(workShareText(ctx, main)))}
+  ${when(main, () => shareSection(ctx, main))}
 </div>`;
 
   return {
@@ -260,7 +260,7 @@ export function workPage(data, work) {
       <div class="prose">${paragraphs(work.synopsis)}</div>
     </section>`)}
     ${platformLinks(ctx, work, work.links)}
-    ${shareSection(workShareText(ctx, work))}
+    ${shareSection(ctx, work)}
     ${when(related.length, () => `<section class="related">
       <h2 class="section-title">関連作品</h2>
       ${workList(ctx, related)}

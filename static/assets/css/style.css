@@ -466,39 +466,59 @@ main.theme-mermaid .link-card:hover .link-card__title { color: var(--mm-blue); }
 .share .share-button { font-size: 0.88rem; padding: 0.45rem 1.1rem; }
 main.theme-mermaid .share-button:hover { border-color: var(--mm-line-strong); }
 
-/* シェア用ダイアログ（Web Share API 非対応・失敗時。static/assets/js/share.js が生成） */
+/* シェアのウィンドウ（static/assets/js/share.js が生成）。共有テキスト全文と、各URLを1件ずつコピーする */
 html.is-dialog-open { overflow: hidden; }
 .share-dialog {
-  width: min(100% - 2rem, 34rem); max-height: min(88dvh, 44rem); padding: 1.1rem 1.25rem 1.25rem;
+  width: min(100% - 2rem, 36rem); max-height: min(90dvh, 46rem); padding: 1.1rem 1.25rem 1rem;
   border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text);
   box-shadow: 0 12px 40px rgba(40, 30, 20, 0.2);
 }
 .share-dialog[open] { display: flex; flex-direction: column; }
 .share-dialog::backdrop { background: rgba(40, 32, 26, 0.45); }
-.share-dialog__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
-.share-dialog__title { margin: 0; font-size: 1.1rem; }
+.share-dialog [hidden] { display: none !important; }
+.share-dialog__header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.6rem; }
+.share-dialog__title { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; }
 .share-dialog__close {
   flex: none; width: 2.5rem; height: 2.5rem; margin: -0.4rem -0.6rem -0.4rem 0; border: 0; border-radius: 50%;
   background: transparent; color: var(--color-text-muted); font-size: 1.5rem; line-height: 1; cursor: pointer;
 }
 .share-dialog__close:hover { background: var(--color-accent-soft); color: var(--color-text); }
+/* 内容が多いときはこの部分だけスクロール（見出し・閉じるボタンは常に表示） */
+.share-dialog__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.share-dialog__section + .share-dialog__section { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--color-border); }
+.share-dialog__section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 0.5rem; }
+.share-dialog__heading { margin: 0; font-size: 0.9rem; font-family: var(--font-body); font-weight: 600; letter-spacing: 0.02em; color: var(--color-text-muted); }
+.share-dialog__section > .share-dialog__heading { margin-bottom: 0.4rem; }
 .share-dialog__text {
-  flex: 1 1 auto; min-height: 6rem; overflow: auto; padding: 0.85rem 1rem;
+  max-height: 11.5rem; overflow: auto; padding: 0.7rem 0.9rem;
   background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-small);
-  font-size: 0.9rem; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
+  font-size: 0.85rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all;
   user-select: text; -webkit-user-select: text;
 }
-.share-dialog__status { min-height: 1.5em; margin: 0.6rem 0 0; font-size: 0.85rem; text-align: center; }
+.share-dialog__links { margin: 0; padding: 0; list-style: none; }
+.share-dialog__link { display: flex; align-items: center; gap: 0.75rem; padding: 0.55rem 0; }
+.share-dialog__link + .share-dialog__link { border-top: 1px dashed var(--color-border); }
+.share-dialog__link-body { flex: 1; min-width: 0; }
+.share-dialog__link-name { margin: 0; font-size: 0.88rem; font-weight: 600; }
+.share-dialog__link-note { margin-left: 0.5em; font-weight: 400; font-size: 0.8rem; color: var(--color-text-muted); }
+.share-dialog__link-url { margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--color-text-muted); overflow-wrap: anywhere; word-break: break-all; user-select: text; -webkit-user-select: text; }
+.share-dialog__status { flex: none; min-height: 1.5em; margin: 0.6rem 0 0; font-size: 0.85rem; text-align: center; }
 .share-dialog__status.is-success { color: #2f6b3a; }
 .share-dialog__status.is-error { color: #a33a2c; }
-.share-dialog__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.4rem; }
-.share-dialog__copy, .share-dialog__cancel {
-  min-height: 2.75rem; padding: 0.5rem 1.4rem; border-radius: var(--radius-small); font: inherit; font-size: 0.92rem; cursor: pointer;
+.share-dialog__actions { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 0.3rem; }
+.share-dialog__copy, .share-dialog__copy-url, .share-dialog__cancel {
+  min-height: 2.75rem; padding: 0.45rem 1.2rem; border-radius: var(--radius-small); font: inherit; font-size: 0.9rem; cursor: pointer;
 }
-.share-dialog__copy { background: var(--color-accent); color: var(--color-on-accent); border: 1px solid var(--color-accent); }
+.share-dialog__copy { background: var(--color-accent); color: var(--color-on-accent); border: 1px solid var(--color-accent); font-weight: 600; }
 .share-dialog__copy:hover { background: var(--color-accent-strong); border-color: var(--color-accent-strong); }
+.share-dialog__copy-url { flex: none; min-height: 2.5rem; padding: 0.35rem 0.95rem; background: var(--color-surface); color: var(--color-accent-strong); border: 1px solid var(--color-accent); font-size: 0.85rem; font-weight: 600; }
+.share-dialog__copy-url:hover { background: var(--color-accent-soft); }
 .share-dialog__cancel { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
 .share-dialog__cancel:hover { border-color: var(--color-accent); }
+@media (max-width: 640px) {
+  .share-dialog { width: calc(100% - 1.25rem); padding: 1rem 1rem 0.9rem; }
+  .share-dialog__text { max-height: 9rem; }
+}
 
 /* ---------- 作品検索ページ（search/。条件欄は pages.mjs の searchPage、動作は static/assets/js/search.js） ----------
    ZOvel 共通テーマ。幅は一覧ページと同じ .container。通常のページスクロールで操作する（固定表示・独立スクロールなし） */

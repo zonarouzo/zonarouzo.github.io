@@ -306,7 +306,7 @@ ${subList.map(({ p, l }) => {
   <div class="work-card__links">
     <div class="work-card__actions">
       ${subHtml}
-      ${shareButton(workShareText(ctx, work), { label: `『${work.title}』`, className: 'work-card__share' })}
+      ${workShareButton(ctx, work, { className: 'work-card__share' })}
     </div>
     ${special}
   </div>
@@ -554,6 +554,20 @@ export function workShareText(ctx, work) {
   return blocks.join('\n\n');
 }
 
+/**
+ * 作品の URL だけをコピーするための一覧（シェアのウィンドウの「URLだけコピー」）。
+ * 投稿サイトは site.json の platforms の順、同じサイトの複数URLは登録順（補足は共有テキストと同じ）。最後に特設ページ。
+ */
+export function workShareLinks(ctx, work) {
+  const out = [];
+  for (const p of ctx.data.site.platforms ?? []) {
+    for (const l of (work.links?.[p.id] ?? []).filter((x) => x?.url)) out.push({ site: p.name, note: linkNote(work, l), url: l.url });
+  }
+  const sp = specialPageAbs(ctx, work);
+  if (sp) out.push({ site: '特設ページ', note: '', url: sp });
+  return out;
+}
+
 /** サイト・ページそのものの共有テキスト：タイトル／短い説明（あれば）／ページURL */
 export function pageShareText(ctx, { title, description } = {}) {
   return [title || ctx.data.site.siteName, description, ctx.abs(ctx.pagePath)].filter(Boolean).join('\n\n');
@@ -562,15 +576,23 @@ export function pageShareText(ctx, { title, description } = {}) {
 /** 共有アイコン（Lucide「share-2」ISC License をもとにしたインラインSVG） */
 const SHARE_SVG = '<svg class="share-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></g></svg>';
 
-/** シェアボタン（共通）。label は読み上げ用の補足（例：作品名） */
-export function shareButton(text, { label = '', className = '' } = {}) {
+/**
+ * シェアボタン（共通）。押すとシェアのウィンドウ（static/assets/js/share.js）を開き、共有テキスト全文または各URLをコピーする。
+ * label は読み上げ用の補足（例：作品名）、links は workShareLinks() の結果（URLだけコピーする候補）
+ */
+export function shareButton(text, { label = '', className = '', links = [] } = {}) {
   const cls = ['share-button', className].filter(Boolean).join(' ');
-  return `<button type="button" class="${cls}" data-share-text="${esc(text)}"${label ? ` aria-label="${esc(label)}をシェア"` : ''}>${SHARE_SVG}<span>シェア</span></button>`;
+  return `<button type="button" class="${cls}" data-share-text="${esc(text)}"${links.length ? ` data-share-links="${esc(JSON.stringify(links))}"` : ''}${label ? ` data-share-title="${esc(label)}" aria-label="${esc(label)}をシェア"` : ''}>${SHARE_SVG}<span>シェア</span></button>`;
 }
 
-/** ページ下部のシェア欄（本編ページ・特設ページ）。作品ページでは作品の共有テキストを使う */
-export function shareSection(text) {
+/** 作品のシェアボタン（共有テキスト全文と各URL） */
+export function workShareButton(ctx, work, opts = {}) {
+  return shareButton(workShareText(ctx, work), { label: `『${work.title}』`, links: workShareLinks(ctx, work), ...opts });
+}
+
+/** ページ下部のシェア欄（本編ページ・特設ページ）。作品の共有テキストと各URLを使う */
+export function shareSection(ctx, work) {
   return `<div class="share">
-  ${shareButton(text)}
+  ${workShareButton(ctx, work)}
 </div>`;
 }
