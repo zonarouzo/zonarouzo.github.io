@@ -125,7 +125,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
     {
       "title": "朗読上映",
       "items": [
-        { "type": "youtube", "url": "https://www.youtube.com/live/At-dn_2QbZs", "description": "VRChatのプラネタリウム企画にて、本作品が朗読上映されました。" }
+        { "type": "youtube", "url": "https://www.youtube.com/live/At-dn_2QbZs", "description": "VRChatのプラネタリウム企画『星めぐり朗読会』にて、本作品が朗読上映されました。" }
       ]
     },
     {
