@@ -235,9 +235,14 @@ export const medalIcon = (className) => MEDAL_SVG.replace('class="award__icon"',
 const STAR_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 /** 受賞歴の表示名：表示用の短縮名称（shortName。作者が指定した場合のみ）またはコンテスト名＋賞名 */
-const awardLabel = (a) => `${a.shortName || a.contest} ${a.prize}`;
+/** 受賞歴の補足：主催・開催年（あれば「（Caita・2026年）」の形で名称の後ろに付ける。どちらもなければ空） */
+const awardNote = (a) => {
+  const parts = [a.organizer, a.year ? `${a.year}年` : ''].filter(Boolean);
+  return parts.length ? `（${parts.join('・')}）` : '';
+};
+const awardLabel = (a) => `${a.shortName || a.contest} ${a.prize}${awardNote(a)}`;
 /** 受賞歴の正式な表記（共有テキスト・ツールチップ用。短縮しない） */
-const awardFullName = (a) => `${a.contest} ${a.prize}`;
+const awardFullName = (a) => `${a.contest} ${a.prize}${awardNote(a)}`;
 
 /**
  * 受賞歴（共通部品）。作品カード・『人魚と姫』本編ページ・トップページのメイン連載カードで使う。
@@ -252,8 +257,8 @@ export function awardList(ctx, work, { variant = 'card', className = '' } = {}) 
   const label = list.every((a) => a.kind === 'award') ? '受賞歴' : '受賞歴・実績';
   return `<ul class="${cls}" aria-label="${label}">${list.map((a) => {
     const icon = a.kind === 'award' ? MEDAL_SVG : STAR_SVG;
-    const detail = [a.year ? `${a.year}年` : '', a.organizer ? `主催：${a.organizer}` : ''].filter(Boolean).join('・');
-    const tip = a.shortName || detail ? ` title="${esc(awardFullName(a) + (detail ? `（${detail}）` : ''))}"` : '';
+    // 短縮名称を使う場合だけ、マウスを重ねたときに正式名称を表示する
+    const tip = a.shortName ? ` title="${esc(awardFullName(a))}"` : '';
     const text = esc(awardLabel(a));
     return a.url
       ? `<li><a class="award award--${a.kind}" href="${esc(a.url)}" ${EXT_ATTRS}${tip}>${icon}<span class="award__text">${text}\u2060<span class="award__ext" aria-hidden="true">↗</span></span><span class="visually-hidden">（受賞発表ページ・外部サイトが新しいタブで開きます）</span></a></li>`

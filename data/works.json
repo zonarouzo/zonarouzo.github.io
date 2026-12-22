@@ -46,7 +46,23 @@
             "url": "https://kakuyomu.jp/works/822139842092096897"
           }
         ]
-      }
+      },
+      "awards": [
+        {
+          "contest": "2月の月例賞",
+          "prize": "金賞",
+          "organizer": "Caita",
+          "year": 2026,
+          "url": "https://caita.ai/award/2026-february-monthly"
+        },
+        {
+          "contest": "企画小説賞",
+          "prize": "奨励賞",
+          "organizer": "Caita",
+          "year": 2026,
+          "url": "https://caita.ai/community-award/community-award-asano-masumi-first/result"
+        }
+      ]
     },
     {
       "id": "sennen-majo",
