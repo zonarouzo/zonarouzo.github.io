@@ -352,9 +352,9 @@ export function workCard(ctx, work, { headingLevel = 3, showCategory = false } =
 ${subList.map(({ p, l }) => {
   const { short, full } = platformLabel(p);
   const name = full + (l.label ? ` ${l.label}` : '');
-  return `      <li><a class="work-card__sub" href="${esc(l.url)}" ${EXT_ATTRS}${short !== full ? ` title="${esc(name)}"` : ''}>${platformIcon(ctx, p)}${short !== full
+  return `      <li><a class="work-card__sub" href="${esc(l.url)}" ${EXT_ATTRS}${short !== full ? ` title="${esc(name)}"` : ''}>${platformIcon(ctx, p)}<span class="work-card__sub-text">${short !== full
     ? `<span aria-hidden="true">${esc(short)}</span><span class="visually-hidden">${esc(full)}</span>`
-    : `<span>${esc(full)}</span>`}${when(l.label, () => `<span class="work-card__sub-label">${esc(l.label)}</span>`)}${extIcon('work-card__sub-ext')}${EXT_NOTE}</a></li>`;
+    : esc(full)}${when(l.label, () => ` <span class="work-card__sub-label">${esc(l.label)}</span>`)}</span>${extIcon('work-card__sub-ext')}${EXT_NOTE}</a></li>`;
 }).join('\n')}
     </ul>`
     : '';

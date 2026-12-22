@@ -328,7 +328,8 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
 .award__ext .ext-svg { width: 1.05em; height: 1.05em; }
 a.award { cursor: pointer; }
 a.award:hover { color: var(--color-award-text-strong); }
-a.award:hover :is(.award__text, .award__note) { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+/* 下線は名称から（主催・開催年）まで同じ位置・太さで連続させる（文字の大きさが違っても途切れて見えないよう、位置と太さを px で固定） */
+a.award:hover :is(.award__text, .award__note) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a.award:focus-visible { outline: 2px solid var(--color-award-icon); outline-offset: 2px; border-radius: 2px; }
 /* 作品カード：所属（検索結果）の下・タイトルの上。カード全体のリンク（::after）の手前に重ね、受賞発表ページへのリンクだけを押せるようにする */
 .work-card__awards { margin: 0 0 0.8rem; position: relative; z-index: 1; pointer-events: none; }
@@ -410,11 +411,14 @@ a.award:focus-visible { outline: 2px solid var(--color-award-icon); outline-offs
   font-size: 0.84rem; color: var(--color-text-muted); text-decoration: none; border-radius: 4px;
 }
 .work-card__sub .platform-icon { width: 15px; height: 15px; }
-.work-card__sub-label { font-size: 0.78rem; overflow-wrap: anywhere; }
+.work-card__sub-text { min-width: 0; overflow-wrap: anywhere; }
+.work-card__sub-label { font-size: 0.78rem; }
 .work-card__sub-ext, .work-card__special-mark { opacity: 0.8; }
 .work-card__sub-ext { margin-left: 0; }
 .work-card__sub-ext .ext-svg { width: 12px; height: 12px; }
-.work-card__sub:hover, .work-card__special:hover { color: var(--color-accent-strong); text-decoration: underline; }
+/* ホバー時の下線はテキスト部分（サイト名＋章名などをまとめた1つの要素）だけに連続して引く（アイコンには引かない） */
+.work-card__sub:hover, .work-card__special:hover { color: var(--color-accent-strong); }
+.work-card__sub:hover .work-card__sub-text, .work-card__special:hover > span:not([class]) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .work-card__special { display: flex; color: var(--color-link); padding: 0.45rem 0; }
 .work-card__special-mark { margin-left: auto; font-size: 1.1em; }
 .work-card__special-mark.ext-icon .ext-svg { width: 14px; height: 14px; }
