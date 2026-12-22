@@ -3,7 +3,7 @@ import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderR
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupTabs, awardList, medalIcon, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupTabs, awardList, medalIcon, extIcon, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -17,7 +17,7 @@ export function homePage(data) {
   const pickups = resolveIds(data, lay.homePickups);
   const seriesLogoHtml = seriesLogo(ctx);
   const xLink = author.x
-    ? `<a class="author-profile__x" href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a>`
+    ? `<a class="author-profile__x" href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）${extIcon()}<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a>`
     : '';
   const accounts = accountLinks(ctx);
   // 『人魚と姫』本編の作品データ（受賞歴は本編の作品データで管理し、メイン連載カードにも表示する）
@@ -195,7 +195,7 @@ export function aboutPage(data) {
         <p class="profile__name">${esc(site.authorName)}</p>
         ${when(author.bio, () => `<div class="prose">${paragraphs(author.bio)}</div>`)}
         ${when(author.style, () => `<div class="prose profile__style">${paragraphs(author.style)}</div>`)}
-        ${when(author.x, () => `<p class="profile__x"><a href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）<span class="ext-icon" aria-hidden="true">↗</span><span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a></p>`)}
+        ${when(author.x, () => `<p class="profile__x"><a href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）${extIcon()}<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a></p>`)}
       </div>
     </div>
   </section>

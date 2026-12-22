@@ -39,6 +39,7 @@
   --color-award-text: #896b30;
   --color-award-text-strong: #6f5524; /* ホバー時 */
   --color-award-icon: #a48642;
+  --color-award-note: #7f6f52;        /* 主催・開催年（くすんだ金色。白・淡い水色の背景でもコントラスト 4.5 以上） */
   --tag-other-bg: #eceef2;        --tag-other-text: #4c5160;        /* 未分類：控えめな共通色 */
 
   /* ヘッダー・フッター（テーマに関係なく共通） */
@@ -307,36 +308,51 @@ a.tag:hover { color: var(--tag-other-text); }
 main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160deg, var(--mm-blue-soft), var(--mm-lavender-soft)); color: var(--mm-heading); }
 
 /* ---------- 受賞歴（共通部品 awardList()） ----------
-   メダルのアイコン＋受賞名（落ち着いた金色の文字。背景・帯・大きなバッジは使わない）。複数ある場合は作者指定の順に縦に並べる。
-   受賞発表ページの URL がある場合だけリンク（↗ 付き）。長い名称は自然に折り返す */
-.awards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; }
+   メダルのアイコン＋受賞名（落ち着いた金色の文字。背景・枠・帯・大きなバッジ・グラデーション・光沢は使わない）。
+   情報の強弱：コンテスト名＝通常の太さ／賞名＝太字（700）／（主催・開催年）＝少し小さく、くすんだ金色。
+   複数ある場合は作者指定の順に縦に並べ、ひとつのまとまり（独立した情報ブロック）として前後に余白をとる。
+   受賞発表ページの URL がある場合だけリンク（共通の外部リンクアイコン付き）。長い名称は自然に折り返す */
+.awards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
 .awards > li { display: flex; max-width: 100%; }
 .award {
-  display: inline-flex; align-items: flex-start; gap: 0.3em; padding: 0.12rem 0;
+  display: inline-flex; align-items: flex-start; gap: 0.4em;
   font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.03em; color: var(--color-award-text); text-decoration: none; overflow-wrap: anywhere;
 }
-.award__icon { flex: none; width: 1.15em; height: 1.15em; margin-top: 0.17em; color: var(--color-award-icon); }
-.award__ext { margin-left: 0.2em; font-size: 0.9em; opacity: 0.85; }
+/* メダル：行の高さ（1.5em）の中で上下中央。折り返しても1行目の横に留まる */
+.award__icon { flex: none; width: 1.35em; height: 1.35em; margin-top: 0.075em; color: var(--color-award-icon); }
+.award__text { min-width: 0; }
+.award__prize { font-weight: 700; }
+.award__note { font-size: 0.87em; color: var(--color-award-note); }
+/* （主催・開催年）はひとまとまりで折り返す（行末に収まらなければ括弧ごと次の行へ。1行より長い場合だけ中で折り返す） */
+.award__note { display: inline-block; max-width: 100%; }
+.award__ext .ext-svg { width: 1.05em; height: 1.05em; }
 a.award { cursor: pointer; }
 a.award:hover { color: var(--color-award-text-strong); }
-a.award:hover .award__text { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a.award:hover :is(.award__text, .award__note) { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a.award:focus-visible { outline: 2px solid var(--color-award-icon); outline-offset: 2px; border-radius: 2px; }
-/* 作品カード：タイトルのすぐ上。カード全体のリンク（::after）の手前に重ね、受賞発表ページへのリンクだけを押せるようにする */
-.work-card__awards { margin: 0 0 0.15rem; position: relative; z-index: 1; pointer-events: none; }
+/* 作品カード：所属（検索結果）の下・タイトルの上。カード全体のリンク（::after）の手前に重ね、受賞発表ページへのリンクだけを押せるようにする */
+.work-card__awards { margin: 0 0 0.8rem; position: relative; z-index: 1; pointer-events: none; }
+.work-card__category + .work-card__awards { margin-top: 0.35rem; }
 .work-card__awards a { pointer-events: auto; }
 @media (pointer: coarse) {
   /* スマートフォン：リンクの受賞名をタップしやすく（見た目の行間は変えず、タップ領域だけ上下に広げる） */
   .awards a.award { position: relative; }
-  .awards a.award::after { content: ""; position: absolute; inset: -0.3rem -0.25rem; }
+  .awards a.award::after { content: ""; position: absolute; inset: -0.2rem -0.25rem; }
 }
-/* 『人魚と姫』本編ページ：タグの上に中央寄せ */
-.awards--series { align-items: center; margin: 1.5rem auto 0; }
-.awards--series .award { font-size: 0.9rem; }
-.awards--series + .series-tags { margin-top: 0.6rem; }
-/* トップページのメイン連載カード：タイトルロゴの下、キャッチコピーの上 */
-.awards--feature { margin: 0 0 0.5rem; }
-.awards--feature .award { font-size: 0.85rem; }
-.work-detail__awards { margin: 0 0 0.3rem; }
+/* 『人魚と姫』本編ページ：タグの上に中央寄せ。まとまり全体を中央に置き、各行のメダルと文字の開始位置はそろえる */
+.awards--series { width: fit-content; max-width: 100%; margin: 1.75rem auto 0; }
+.awards--series .award { font-size: 0.95rem; }
+.awards--series + .series-tags { margin-top: 1.15rem; }
+/* トップページのメイン連載カード：タイトルロゴの下、キャッチコピーの上（それぞれ独立して見えるよう上下に余白） */
+.awards--feature { margin: 0.6rem 0 1.1rem; }
+.awards--feature .award { font-size: 0.88rem; }
+.work-detail__awards { margin: 0 0 0.6rem; }
+
+/* 外部リンクアイコン（共通部品 extIcon()。四角＋右上の矢印）。文中・補助リンクではテキストに合わせた大きさにする */
+.ext-icon { display: inline-flex; flex: none; margin-left: 0.3em; vertical-align: -0.08em; }
+.ext-icon .ext-svg { width: 0.95em; height: 0.95em; }
+/* 最後の1文字とアイコンを同じ行に（アイコンだけが次の行に送られないように） */
+.nowrap { white-space: nowrap; }
 
 /* ---------- work list (list format) ---------- */
 /* PC は2列・スマホは1列（幅に応じて自動）。同じ行のカードは高さをそろえる */
@@ -395,10 +411,22 @@ a.award:focus-visible { outline: 2px solid var(--color-award-icon); outline-offs
 }
 .work-card__sub .platform-icon { width: 15px; height: 15px; }
 .work-card__sub-label { font-size: 0.78rem; overflow-wrap: anywhere; }
-.work-card__sub-ext, .work-card__special-mark { font-size: 0.85em; opacity: 0.8; }
+.work-card__sub-ext, .work-card__special-mark { opacity: 0.8; }
+.work-card__sub-ext { margin-left: 0; }
+.work-card__sub-ext .ext-svg { width: 12px; height: 12px; }
 .work-card__sub:hover, .work-card__special:hover { color: var(--color-accent-strong); text-decoration: underline; }
 .work-card__special { display: flex; color: var(--color-link); padding: 0.45rem 0; }
 .work-card__special-mark { margin-left: auto; font-size: 1.1em; }
+.work-card__special-mark.ext-icon .ext-svg { width: 14px; height: 14px; }
+/* PC の2列表示（画面幅 936px 以上）：同じ段のカードで、メイン領域・下部リンク領域の高さをそろえる（subgrid）。
+   区切り線（下部リンク領域の上端）とカードの下端が同じ高さになる。サブリンクは上、シェアボタンは右下にそろえる。
+   スマートフォン・タブレット（1列）はカードごとの自然な高さのまま */
+@media (min-width: 936px) {
+  .work-card { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+  .work-card__actions { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .work-card__subs { grid-column: 1; }
+  .work-card__share { grid-column: 2; align-self: end; }
+}
 @media (max-width: 600px) {
   .work-card__main {
     padding: 0.9rem; column-gap: 0.85rem; grid-template-columns: 80px minmax(0, 1fr); grid-template-rows: auto auto auto;
@@ -473,7 +501,6 @@ main.theme-mermaid .link-card:hover .link-card__title { color: var(--mm-blue); }
 .link-card__site .platform-icon { width: 18px; height: 18px; }
 .link-card__ext { display: inline-flex; color: var(--color-text-muted); transition: color 0.15s; }
 .link-card:hover .link-card__ext { color: var(--color-accent-strong); }
-.ext-icon { margin-left: 0.25em; font-size: 0.85em; }
 .platform-icon { width: 16px; height: 16px; flex: none; object-fit: contain; border-radius: 3px; }
 
 .platform-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -930,7 +957,8 @@ main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
     font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: var(--mm-heading, #17405a);
     text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
   }
-  .series-catch + .series-tags, .series-catch + .awards--series { margin-top: 0.75rem; }
+  .series-catch + .series-tags { margin-top: 0.75rem; }
+  .series-catch + .awards--series { margin-top: 1rem; }
 }
 /* スマホ用メインビジュアル（<picture> で出し分け）。人物が右側にいる構図のため、ロゴは左上に置く */
 .series-hero__visual picture { display: contents; }

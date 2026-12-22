@@ -227,6 +227,24 @@ export function tagChips(ctx, names, { className = '' } = {}) {
     .join('')}</ul>`;
 }
 
+/**
+ * 外部リンクアイコン（サイト全体で共通。四角＋右上の矢印。Lucide「external-link」ISC License をもとにしたインラインSVG）。
+ * 外部サイトへのリンクはすべてこのアイコンで示す（矢印「↗」だけの表現は使わない）。サイト内のページへのリンクは › で区別する。
+ * リンクカード・アカウントカードは EXT_SVG をそのまま、本文中・補助リンクは extIcon() を使う（大きさは style.css の .ext-icon と各部品のクラス）。
+ */
+const EXT_SVG = '<svg class="ext-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** 文中・補助リンク用の外部リンクアイコン（テキストの大きさに合わせる） */
+export function extIcon(className = '') {
+  return `<span class="ext-icon${className ? ` ${className}` : ''}" aria-hidden="true">${EXT_SVG}</span>`;
+}
+/** テキストの最後の1文字と後ろの要素（外部リンクアイコンなど）を同じ行にまとめる（アイコンだけが次の行に送られないように） */
+function withTail(text, tail) {
+  if (!tail) return esc(text);
+  const chars = Array.from(String(text));
+  const last = chars.pop() ?? '';
+  return `${esc(chars.join(''))}<span class="nowrap">${esc(last)}${tail}</span>`;
+}
+
 /** メダルのアイコン（受賞。Lucide「medal」ISC License をもとにしたインラインSVG） */
 const MEDAL_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/></g></svg>';
 /** メダルのアイコン（検索ページの「受賞作品」など、受賞歴の表示以外で使う） */
@@ -234,13 +252,11 @@ export const medalIcon = (className) => MEDAL_SVG.replace('class="award__icon"',
 /** 星のアイコン（受賞以外の実績。Lucide「star」ISC License をもとにしたインラインSVG） */
 const STAR_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
-/** 受賞歴の表示名：表示用の短縮名称（shortName。作者が指定した場合のみ）またはコンテスト名＋賞名 */
 /** 受賞歴の補足：主催・開催年（あれば「（Caita・2026年）」の形で名称の後ろに付ける。どちらもなければ空） */
 const awardNote = (a) => {
   const parts = [a.organizer, a.year ? `${a.year}年` : ''].filter(Boolean);
   return parts.length ? `（${parts.join('・')}）` : '';
 };
-const awardLabel = (a) => `${a.shortName || a.contest} ${a.prize}${awardNote(a)}`;
 /** 受賞歴の正式な表記（共有テキスト・ツールチップ用。短縮しない） */
 const awardFullName = (a) => `${a.contest} ${a.prize}${awardNote(a)}`;
 
@@ -259,9 +275,12 @@ export function awardList(ctx, work, { variant = 'card', className = '' } = {}) 
     const icon = a.kind === 'award' ? MEDAL_SVG : STAR_SVG;
     // 短縮名称を使う場合だけ、マウスを重ねたときに正式名称を表示する
     const tip = a.shortName ? ` title="${esc(awardFullName(a))}"` : '';
-    const text = esc(awardLabel(a));
+    // 表示：コンテスト名（短縮名称があればそれ。通常の太さ）＋賞名（太字）＋（主催・開催年）（小さく控えめ）＋外部リンクアイコン
+    const note = awardNote(a);
+    const tail = a.url ? extIcon('award__ext') : '';
+    const text = `<span class="award__contest">${esc(a.shortName || a.contest)}</span> <strong class="award__prize">${note ? esc(a.prize) : withTail(a.prize, tail)}</strong>${when(note, () => `<span class="award__note">${withTail(note, tail)}</span>`)}`;
     return a.url
-      ? `<li><a class="award award--${a.kind}" href="${esc(a.url)}" ${EXT_ATTRS}${tip}>${icon}<span class="award__text">${text}\u2060<span class="award__ext" aria-hidden="true">↗</span></span><span class="visually-hidden">（受賞発表ページ・外部サイトが新しいタブで開きます）</span></a></li>`
+      ? `<li><a class="award award--${a.kind}" href="${esc(a.url)}" ${EXT_ATTRS}${tip}>${icon}<span class="award__text">${text}</span><span class="visually-hidden">（受賞発表ページ・外部サイトが新しいタブで開きます）</span></a></li>`
       : `<li><span class="award award--${a.kind}"${tip}>${icon}<span class="award__text">${text}</span></span></li>`;
   }).join('')}</ul>`;
 }
@@ -274,13 +293,13 @@ const BOOK_SVG = '<svg class="book-svg" viewBox="0 0 24 24" width="16" height="1
 /** 投稿サイトの表示名（shortName があれば略称）。略称のときは正式名を返す */
 const platformLabel = (p) => ({ short: p.shortName || p.name, full: p.name });
 
-/** 作品特設ページへのリンク（サイト内は ›、外部は ↗ と新しいタブ） */
+/** 作品特設ページへのリンク（サイト内は ›、外部は外部リンクアイコンと新しいタブ） */
 function specialLink(ctx, work, className) {
   const sp = specialPageOf(work);
   if (!sp) return '';
   return sp.internal
     ? `<a class="${className}" href="${ctx.url(sp.href)}">${BOOK_SVG}<span>作品特設ページ</span><span class="${className}-mark" aria-hidden="true">›</span></a>`
-    : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>作品特設ページ</span><span class="${className}-mark" aria-hidden="true">↗</span>${EXT_NOTE}</a>`;
+    : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>作品特設ページ</span>${extIcon(`${className}-mark`)}${EXT_NOTE}</a>`;
 }
 
 /** 検索結果で表示する作品の分類 */
@@ -335,7 +354,7 @@ ${subList.map(({ p, l }) => {
   const name = full + (l.label ? ` ${l.label}` : '');
   return `      <li><a class="work-card__sub" href="${esc(l.url)}" ${EXT_ATTRS}${short !== full ? ` title="${esc(name)}"` : ''}>${platformIcon(ctx, p)}${short !== full
     ? `<span aria-hidden="true">${esc(short)}</span><span class="visually-hidden">${esc(full)}</span>`
-    : `<span>${esc(full)}</span>`}${when(l.label, () => `<span class="work-card__sub-label">${esc(l.label)}</span>`)}<span class="work-card__sub-ext" aria-hidden="true">↗</span>${EXT_NOTE}</a></li>`;
+    : `<span>${esc(full)}</span>`}${when(l.label, () => `<span class="work-card__sub-label">${esc(l.label)}</span>`)}${extIcon('work-card__sub-ext')}${EXT_NOTE}</a></li>`;
 }).join('\n')}
     </ul>`
     : '';
@@ -419,7 +438,7 @@ ${list.map((l) => linkCard(ctx, work, p, l)).join('\n')}
 <h2 class="section-title section-title--sub">${cards.length ? 'その他の投稿サイトで読む' : '投稿サイトで読む'}</h2>
 <ul class="platform-links">
 ${buttons
-  .flatMap(({ p, list }) => list.map((l) => `  <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${platformIcon(ctx, p)}${esc(p.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}<span class="ext-icon" aria-hidden="true">↗</span>${EXT_NOTE}</a></li>`))
+  .flatMap(({ p, list }) => list.map((l) => `  <li><a class="platform-link" href="${esc(l.url)}" target="_blank" rel="noopener">${platformIcon(ctx, p)}${esc(p.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}${extIcon()}${EXT_NOTE}</a></li>`))
   .join('\n')}
 </ul>
 </section>\n`;
@@ -427,8 +446,6 @@ ${buttons
   return html;
 }
 
-/** 外部リンクアイコン（SVG） */
-const EXT_SVG = '<svg class="ext-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /**
  * リンクカード（Caitaなど display:"card" の投稿サイト）
