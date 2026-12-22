@@ -122,6 +122,7 @@ main.theme-mermaid {
 }
 main.theme-mermaid .page-title,
 main.theme-mermaid .work-detail__title,
+main.theme-mermaid .feature-head__title,
 main.theme-mermaid .section-title:not(.section-title--sub) { color: var(--mm-heading); }
 /* セクション見出しの下線：淡い青紫の線の左端に、金色の短い線を添える */
 main.theme-mermaid .section-title { position: relative; }
@@ -285,6 +286,64 @@ a.tag:hover { color: var(--tag-other-text); }
 .read-info dd { margin: 0; flex: 1; min-width: 12em; }
 
 .back-link { margin-top: 3rem; font-size: 0.92rem; }
+
+/* ---------- 特集ページ（共通テンプレート。pages.mjs の workPage）----------
+   配色は所属のテーマ（スピンオフは main.theme-mermaid、その他の小説は ZOvel 共通）。作品ごとの専用CSS・背景・ロゴは作らない */
+.feature-back { margin: 1.25rem 0 0; font-size: 0.9rem; }
+.feature-back a { text-decoration: none; }
+.feature-back a:hover { text-decoration: underline; }
+/* 作品情報：PC は表紙（200px）の右に所属・受賞歴・タイトル・紹介文・タグ。スマホは表紙を小さくして右に情報、タグは全幅 */
+.feature-head {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); column-gap: 1.75rem; margin-top: 1.25rem;
+  grid-template-areas: "cover info" "cover tags"; grid-template-rows: auto 1fr;
+}
+.feature-head__cover { grid-area: cover; }
+.feature-head__cover .cover { box-shadow: var(--shadow); }
+.feature-head__info { grid-area: info; min-width: 0; }
+.feature-head__tags { grid-area: tags; margin-top: 1rem; align-content: start; }
+.feature-head__category { margin: 0; font-size: 0.82rem; color: var(--color-text-muted); letter-spacing: 0.05em; }
+.feature-head__awards { margin: 0.5rem 0 0; }
+.feature-head__awards .award { font-size: 0.9rem; }
+.feature-head__title { margin: 0.75rem 0 0; font-size: clamp(1.4rem, 4vw, 1.9rem); line-height: 1.45; color: var(--color-work-title); overflow-wrap: anywhere; }
+.feature-head__category + .feature-head__title { margin-top: 0.3rem; }
+.feature-head__tagline { margin: 0.6rem 0 0; font-family: var(--font-heading); color: var(--color-text); }
+.feature-section { margin-top: 2.25rem; }
+.feature .share { margin-top: 2.5rem; }
+@media (max-width: 600px) {
+  .feature-head { grid-template-columns: 104px minmax(0, 1fr); column-gap: 1rem; grid-template-areas: "cover info" "tags tags"; grid-template-rows: auto auto; }
+  .feature-head__title { font-size: 1.35rem; }
+  .feature-head__awards .award { font-size: 0.82rem; }
+}
+/* YouTube 動画：16:9。PC では最大幅 720px で中央 */
+.feature-video { margin: 0 auto; max-width: 720px; }
+.feature-video__frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-small); overflow: hidden; box-shadow: var(--shadow); }
+.feature-video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.feature-video__caption { margin-top: 0.75rem; }
+.feature-video__caption p { margin: 0.35rem 0 0; }
+.feature-video__title { font-weight: 600; }
+.feature-video__more { font-size: 0.9rem; }
+.feature-video + .feature-video, .feature-exts + .feature-video, .feature-video + .feature-exts,
+.work-list + .feature-video, .feature-video + .work-list, .work-list + .feature-exts, .feature-exts + .work-list { margin-top: 1.5rem; }
+/* 外部コンテンツ（声劇台本版など）：控えめなリンクカード。画像があるときだけサムネイル */
+.feature-exts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.feature-ext {
+  display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1rem;
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
+  color: var(--color-text); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s;
+}
+.feature-ext:hover { border-color: var(--color-accent); box-shadow: var(--shadow-hover); color: var(--color-text); }
+.feature-ext__thumb { flex: none; width: 56px; aspect-ratio: 3 / 4; border-radius: var(--radius-small); overflow: hidden; background: var(--color-accent-soft); }
+.feature-ext__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.feature-ext__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.feature-ext__title { font-weight: 700; color: var(--color-work-title); overflow-wrap: anywhere; }
+.feature-ext:hover .feature-ext__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.feature-ext__desc { font-size: 0.85rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.feature-ext__site { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--color-text-muted); }
+.feature-ext__site .platform-icon { width: 15px; height: 15px; }
+.feature-ext__ext { flex: none; display: inline-flex; color: var(--color-text-muted); }
+.feature-ext:hover .feature-ext__ext { color: var(--color-accent-strong); }
+/* 「小説を読む」：リンクカード（Caita など）とその他の投稿サイトのボタン */
+.feature-read .link-cards + .platform-links { margin-top: 1rem; }
 
 /* ---------- cover ---------- */
 .cover {

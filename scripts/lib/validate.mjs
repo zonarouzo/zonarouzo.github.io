@@ -1,7 +1,7 @@
 // 管理データの簡易検証。errors があればビルドを中止する。
 import fs from 'node:fs';
 import path from 'node:path';
-import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf, AWARD_KINDS, awardsOf } from './data.mjs';
+import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf, AWARD_KINDS, awardsOf, FEATURE_ITEM_TYPES, youtubeId, parseStart } from './data.mjs';
 import { LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, resolveListing } from '../../static/assets/js/order-core.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -10,8 +10,13 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards',
+  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature',
 ]);
+const FEATURE_ITEM_FIELDS = {
+  work: ['type', 'workId'],
+  external: ['type', 'title', 'url', 'description', 'image', 'imageAlt', 'platform', 'siteName'],
+  youtube: ['type', 'url', 'title', 'description', 'start'],
+};
 const AWARD_FIELDS = new Set(['contest', 'prize', 'kind', 'year', 'organizer', 'url', 'shortName']);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt', 'main']);
 // 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
@@ -93,6 +98,45 @@ export function validate(data) {
     if (awardsOf(w).length !== w.awards.length) warnings.push(`${where}: 表示・検索の対象にならない受賞歴があります（contest・prize を確認してください）`);
   };
 
+  // 特集ページの関連コンテンツ（works.json の feature）。作品IDの参照は works.json 読み込み後に確認する（下の featureRefs）
+  const featureRefs = [];
+  const checkFeature = (where, w) => {
+    if (w.feature == null) return;
+    if (typeof w.feature !== 'object' || Array.isArray(w.feature)) return errors.push(`${where}: feature はオブジェクトで指定してください`);
+    for (const k of Object.keys(w.feature)) if (k !== 'sections') warnings.push(`${where} feature: 未知の項目 "${k}"`);
+    if (w.specialPage !== true) warnings.push(`${where}: feature がありますが specialPage が true ではないため、特集ページは公開されません`);
+    const secs = w.feature.sections;
+    if (secs == null) return;
+    if (!Array.isArray(secs)) return errors.push(`${where} feature.sections は配列で指定してください`);
+    secs.forEach((sec, si) => {
+      const ws = `${where} feature.sections[${si}]`;
+      if (!sec || typeof sec !== 'object') return errors.push(`${ws}: オブジェクトで指定してください`);
+      if (typeof sec.title !== 'string' || !sec.title.trim()) errors.push(`${ws}: 見出し (title) は必須です`);
+      for (const k of Object.keys(sec)) if (!['title', 'items'].includes(k)) warnings.push(`${ws}: 未知の項目 "${k}"`);
+      if (!Array.isArray(sec.items)) return errors.push(`${ws}: items は配列で指定してください`);
+      if (!sec.items.length) warnings.push(`${ws}: 中身がないため、見出し「${sec.title}」は表示されません`);
+      sec.items.forEach((it, ii) => {
+        const wi = `${ws}.items[${ii}]`;
+        if (!it || typeof it !== 'object') return errors.push(`${wi}: オブジェクトで指定してください`);
+        if (!FEATURE_ITEM_TYPES.includes(it.type)) return errors.push(`${wi}: type は ${FEATURE_ITEM_TYPES.join(' / ')} のいずれかです`);
+        for (const k of Object.keys(it)) if (!FEATURE_ITEM_FIELDS[it.type].includes(k)) warnings.push(`${wi}: 未知の項目 "${k}"（type "${it.type}"）`);
+        if (it.type === 'work') {
+          if (typeof it.workId !== 'string' || !it.workId) errors.push(`${wi}: workId（作品ID）は必須です`);
+          else featureRefs.push({ wi, self: w.id, id: it.workId });
+        } else if (it.type === 'external') {
+          if (typeof it.title !== 'string' || !it.title.trim()) errors.push(`${wi}: title（表示タイトル）は必須です`);
+          checkUrl(`${wi} url`, it.url);
+          checkImage(`${wi} image`, it.image);
+          if (it.platform != null && !platformIds.has(it.platform)) errors.push(`${wi}: 未定義の投稿サイトID "${it.platform}"`);
+        } else {
+          checkUrl(`${wi} url`, it.url);
+          if (typeof it.url === 'string' && !youtubeId(it.url)) errors.push(`${wi}: YouTube の動画URLではないか、動画IDを読み取れません (${it.url})`);
+          if (it.start != null && parseStart(it.start) == null) errors.push(`${wi}: start（再生開始時間）は秒の数値か "1:23:45" 形式で指定してください`);
+        }
+      });
+    });
+  };
+
   // --- site.json ---
   if (!site.siteName) errors.push('site.json: siteName は必須です');
   if (!site.authorName) errors.push('site.json: author.name は必須です');
@@ -145,23 +189,30 @@ export function validate(data) {
     checkImage(`${where} cover`, w.cover);
     checkImage(`${where} ogImage`, w.ogImage);
     checkLinks(`${where} links`, w.links);
-    // 一覧カードのリンク（メインの投稿サイト・特設ページ）
+    // 一覧カードのリンク（メインの投稿サイト・特集ページ）
     if (w.mainPlatform != null) {
       if (!platformIds.has(w.mainPlatform)) errors.push(`${where}: mainPlatform "${w.mainPlatform}" は data/site.json の platforms にありません`);
       else if (!(w.links?.[w.mainPlatform] ?? []).length) warnings.push(`${where}: mainPlatform "${w.mainPlatform}" のURLが links にありません（既定の順でメインの投稿サイトを選びます）`);
     }
     if (w.specialPage != null) {
       if (w.category === 'main') warnings.push(`${where}: 本編の specialPage は使われません（本編ページは mermaid/ です）`);
-      else if (w.specialPage === true) { /* サイト内に特設ページ works/{id}/ を生成 */ }
+      else if (w.specialPage === true) { /* サイト内に特集ページ works/{id}/ を生成 */ }
       else if (typeof w.specialPage === 'string') checkUrl(`${where} specialPage`, w.specialPage);
-      else if (w.specialPage !== false) errors.push(`${where}: specialPage は true（サイト内に特設ページを作る）か、外部の特設ページのURLです`);
+      else if (w.specialPage !== false) errors.push(`${where}: specialPage は true（サイト内に特集ページを作る）か、外部の特集ページのURLです`);
     }
     if (w.category !== 'main' && !readLinksOf(data, w).main) {
       warnings.push(`${where}: 投稿サイトのURLが1件も登録されていません（カードはリンクなしで表示されます）`);
     }
     checkAwards(where, w);
+    checkFeature(where, w);
     for (const k of Object.keys(w)) if (!WORK_FIELDS.has(k)) warnings.push(`${where}: 未知の項目 "${k}"（綴りを確認してください）`);
   });
+
+  // 特集ページの関連作品：works.json に登録済み（＝公開中）の作品だけを参照できる。カードとして表示するだけなので、相互参照しても繰り返し表示にはならない
+  for (const r of featureRefs) {
+    if (!ids.has(r.id)) errors.push(`${r.wi}: 存在しない作品ID "${r.id}"（works.json に登録された作品だけを指定できます）`);
+    else if (r.id === r.self) warnings.push(`${r.wi}: 特集ページの作品自身を関連作品にしています`);
+  }
 
   works.forEach((w) => {
     (w.related ?? []).forEach((rid) => {

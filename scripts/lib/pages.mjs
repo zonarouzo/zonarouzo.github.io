@@ -1,9 +1,9 @@
 // 各ページの組み立て。戻り値は { path, html }。
-import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision, listing, isAwarded } from './data.mjs';
+import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision, listing, isAwarded, featureSections } from './data.mjs';
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupTabs, awardList, medalIcon, extIcon, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupTabs, awardList, medalIcon, extIcon, seriesSubNav, readSection, featureContent, CATEGORY_LABEL, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -223,55 +223,56 @@ export function aboutPage(data) {
   };
 }
 
+/**
+ * 作品の特集ページ（works/{id}/。works.json の specialPage: true の作品だけ生成。共通テンプレート）。
+ * 構成：共通ヘッダー →（『人魚と姫』のスピンオフはサブナビ）→ 一覧への戻りリンク → 作品情報（表紙・所属・受賞歴・タイトル・紹介文・タグ）
+ *       → あらすじ（あれば）→ 小説を読む → 関連コンテンツ（feature.sections。作者指定の見出し・順）→ シェア → 共通フッター
+ * 配色は所属に応じた既存テーマ（シリーズ作品は main.theme-mermaid、その他の小説は ZOvel 共通）。専用のバナー・背景・ロゴは使わない。
+ */
 export function workPage(data, work) {
   const path = workPath(work);
   const ctx = makeCtx(data, path);
   const { mermaid } = data;
   const isSeries = work.series === 'mermaid';
   const related = resolveIds(data, work.related).filter((w) => w.id !== work.id);
+  // 所属する一覧への戻りリンク（一覧から来た場合は back-link.js がブラウザの「戻る」と同じ動きにし、グループの選択・スクロール位置を保つ）
   const back = work.category === 'spinoff'
-    ? { href: 'mermaid/spinoffs/', label: 'スピンオフ一覧へ戻る' }
-    : { href: 'novels/', label: 'その他の小説一覧へ戻る' };
-
+    ? { href: 'mermaid/spinoffs/', label: 'スピンオフ一覧へ' }
+    : { href: 'novels/', label: 'その他の小説へ' };
   const hasReadInfo = work.readingGuide || typeof work.readableWithoutMain === 'boolean';
-  const seriesBox = isSeries
-    ? `<aside class="notice notice--series" aria-label="シリーズ情報">
-    <p class="notice__title">『${esc(mermaid.title)}』シリーズのスピンオフ作品です</p>
-    ${when(hasReadInfo, () => `<dl class="read-info">
+  const sections = featureSections(work);
+
+  const body = `${when(isSeries, () => seriesSubNav(ctx, 'spinoffs'))}
+<div class="container container--narrow">
+  <p class="feature-back"><a href="${ctx.url(back.href)}" data-back-link>‹ ${esc(back.label)}</a></p>
+  <article class="feature">
+    <header class="feature-head">
+      <div class="feature-head__cover">${cover(ctx, work, { lazy: false, width: 200 })}</div>
+      <div class="feature-head__info">
+        <p class="feature-head__category">${esc(CATEGORY_LABEL[work.category] ?? '')}</p>
+        ${awardList(ctx, work, { className: 'feature-head__awards' })}
+        <h1 class="feature-head__title">${esc(work.title)}</h1>
+        ${when(work.tagline, () => `<p class="feature-head__tagline">${esc(work.tagline)}</p>`)}
+      </div>
+      ${tagChips(ctx, workTagNames(work), { className: 'feature-head__tags' })}
+    </header>
+    ${when(hasReadInfo, () => `<dl class="read-info notice">
       ${when(typeof work.readableWithoutMain === 'boolean', () => `<div><dt>本編との関係</dt><dd>${work.readableWithoutMain ? '本編未読でもお楽しみいただけます。' : '本編を読んでからの閲覧をおすすめします。'}</dd></div>`)}
       ${when(work.readingGuide, () => `<div><dt>読了推奨</dt><dd>${esc(work.readingGuide)}</dd></div>`)}
     </dl>`)}
-    <p><a href="${ctx.url('mermaid/')}">『${esc(mermaid.title)}』本編ページへ</a></p>
-  </aside>`
-    : '';
-
-  const body = `${when(isSeries, () => mermaidHero(ctx, { current: 'spinoffs' }))}
-<div class="container container--narrow">
-  <article class="work-detail">
-    <header class="work-detail__header">
-      <div class="work-detail__cover">${cover(ctx, work, { lazy: false, width: 260 })}</div>
-      <div class="work-detail__heading">
-        ${when(isSeries, () => `<p class="work-detail__series">『${esc(mermaid.title)}』スピンオフ</p>`)}
-        ${awardList(ctx, work, { className: 'work-detail__awards' })}
-        <h1 class="work-detail__title">${esc(work.title)}</h1>
-        ${when(work.tagline, () => `<p class="work-detail__tagline">${esc(work.tagline)}</p>`)}
-        ${tagChips(ctx, workTagNames(work))}
-      </div>
-    </header>
-    ${seriesBox}
     ${when(work.spoilerWarning, () => `<div class="notice notice--warning"><p class="notice__title">ネタバレ注意</p><p>${esc(work.spoilerWarning)}</p></div>`)}
     ${when(work.synopsis, () => `<section class="prose-section">
       <h2 class="section-title">あらすじ</h2>
       <div class="prose">${paragraphs(work.synopsis)}</div>
     </section>`)}
-    ${platformLinks(ctx, work, work.links)}
-    ${shareSection(ctx, work)}
-    ${when(related.length, () => `<section class="related">
+    ${readSection(ctx, work)}
+    ${featureContent(ctx, work, sections)}
+    ${when(related.length, () => `<section class="feature-section">
       <h2 class="section-title">関連作品</h2>
-      ${workList(ctx, related)}
+      ${workList(ctx, related, { showCategory: true })}
     </section>`)}
+    ${shareSection(ctx, work)}
   </article>
-  <p class="back-link"><a href="${ctx.url(back.href)}">← ${esc(back.label)}</a></p>
 </div>`;
 
   return {
@@ -282,8 +283,9 @@ export function workPage(data, work) {
       ogImage: work.ogImage || work.cover,
       ogType: 'article',
       section: isSeries ? 'mermaid' : 'novels',
-      mainClass: `${isSeries ? 'theme-mermaid ' : ''}page-work`,
+      mainClass: `${isSeries ? 'theme-mermaid ' : ''}page-work page-feature`,
       body,
+      scripts: ['assets/js/back-link.js'],
     }),
   };
 }

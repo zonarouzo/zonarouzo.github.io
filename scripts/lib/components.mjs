@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, awardsOf } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart } from './data.mjs';
 
 /** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
 const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
@@ -287,23 +287,23 @@ export function awardList(ctx, work, { variant = 'card', className = '' } = {}) 
 
 /** 外部リンク（新しいタブ）の共通属性 */
 const EXT_ATTRS = 'target="_blank" rel="noopener"';
-/** 本のアイコン（作品特設ページ） */
+/** 本のアイコン（特集ページ） */
 const BOOK_SVG = '<svg class="book-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
 
 /** 投稿サイトの表示名（shortName があれば略称）。略称のときは正式名を返す */
 const platformLabel = (p) => ({ short: p.shortName || p.name, full: p.name });
 
-/** 作品特設ページへのリンク（サイト内は ›、外部は外部リンクアイコンと新しいタブ） */
+/** 外部の特集ページへのリンク（作品カードの下部。サイト内の特集ページはカードのメイン領域から移動する） */
 function specialLink(ctx, work, className) {
   const sp = specialPageOf(work);
   if (!sp) return '';
   return sp.internal
-    ? `<a class="${className}" href="${ctx.url(sp.href)}">${BOOK_SVG}<span>作品特設ページ</span><span class="${className}-mark" aria-hidden="true">›</span></a>`
-    : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>作品特設ページ</span>${extIcon(`${className}-mark`)}${EXT_NOTE}</a>`;
+    ? `<a class="${className}" href="${ctx.url(sp.href)}">${BOOK_SVG}<span>特集ページ</span><span class="${className}-mark" aria-hidden="true">›</span></a>`
+    : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>特集ページ</span>${extIcon(`${className}-mark`)}${EXT_NOTE}</a>`;
 }
 
 /** 検索結果で表示する作品の分類 */
-const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫・スピンオフ', other: 'その他の小説' };
+export const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫・スピンオフ', other: 'その他の小説' };
 
 /**
  * 作品カード（スピンオフ・その他の小説・関連作品・作品検索の結果で共通）。
@@ -312,7 +312,7 @@ const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫�
  *   2. タグ … 作品検索ページへのリンク（メイン領域のリンクより手前に重ねる）。押すとタグ検索
  *   3. サブリンク（代表URL以外の投稿サイト・URL）… 登録がある時だけ
  *   4. シェアボタン（汎用シェア。全作品）
- *   5. 作品特設ページ … 登録がある時だけ
+ *   5. 外部の特集ページ … 登録がある時だけ（サイト内の特集ページはメイン領域の「特集ページへ ›」）
  * 投稿サイトのURLが1件もない作品はメイン領域をリンクにしない（リンクを捏造しない）。
  * 『人魚と姫』本編（作品検索の結果でのみ表示）は、メイン領域をサイト内の本編ページへのリンクにし、投稿サイトのリンクはすべてサブリンクに並べる。
  * @param {object} o  headingLevel, showCategory（作品の分類を表示。作品検索の結果用）
@@ -320,21 +320,26 @@ const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫�
 export function workCard(ctx, work, { headingLevel = 3, showCategory = false } = {}) {
   const h = `h${headingLevel}`;
   const isMain = work.category === 'main';
+  // サイト内の特集ページがある作品：メイン領域は特集ページへ（本編の「シリーズページへ」と同じ形）、投稿サイトはすべて下部へ
+  const hasFeature = !isMain && hasInternalPage(work);
   const { main, subs, all } = readLinksOf(ctx.data, work);
+  const internalTarget = (label) => ({ href: ctx.url(workPath(work)), internal: true, site: `<span class="work-card__site work-card__site--internal">${label}</span><span class="work-card__ext work-card__ext--internal" aria-hidden="true">›</span>`, note: `（${label}）` });
   // メイン領域のリンク先
   const target = isMain
-    ? { href: ctx.url(workPath(work)), internal: true, site: `<span class="work-card__site work-card__site--internal">シリーズページへ</span><span class="work-card__ext work-card__ext--internal" aria-hidden="true">›</span>`, note: '（シリーズページへ）' }
-    : main
+    ? internalTarget('シリーズページへ')
+    : hasFeature
+      ? internalTarget('特集ページへ')
+      : main
       ? {
         href: main.l.url, internal: false,
         site: `<span class="work-card__site">${platformIcon(ctx, main.p)}<span class="work-card__site-name">${esc(main.p.name)}</span>${when(main.l.label, () => `<span class="work-card__site-label">${esc(main.l.label)}</span>`)}</span><span class="work-card__ext">${EXT_SVG}</span>`,
         note: `（${main.p.name}${main.l.label ? ` ${main.l.label}` : ''}・外部サイトが新しいタブで開きます）`,
       }
-      : null;
+        : null;
   const titleHtml = target
     ? `<a class="work-card__link" href="${esc(target.href)}"${target.internal ? '' : ` ${EXT_ATTRS}`}>${esc(work.title)}<span class="visually-hidden">${esc(target.note)}</span></a>`
     : esc(work.title);
-  const subList = isMain ? all : subs;
+  const subList = isMain || hasFeature ? all : subs;
   // メイン領域はグリッド配置：PC は表紙の右にタイトル・紹介文・タグ・投稿サイト、スマホはタグと投稿サイトをカード全幅に
   const mainArea = `<div class="work-card__main${target ? '' : ' work-card__main--static'}">
     <div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!target })}</div>
@@ -348,7 +353,7 @@ export function workCard(ctx, work, { headingLevel = 3, showCategory = false } =
     ${when(target, () => `<div class="work-card__footer" aria-hidden="true">${target.site}</div>`)}
   </div>`;
   const subHtml = subList.length
-    ? `<ul class="work-card__subs" aria-label="${isMain ? '投稿サイト' : 'ほかの投稿サイト・話'}">
+    ? `<ul class="work-card__subs" aria-label="${isMain || hasFeature ? '投稿サイト' : 'ほかの投稿サイト・話'}">
 ${subList.map(({ p, l }) => {
   const { short, full } = platformLabel(p);
   const name = full + (l.label ? ` ${l.label}` : '');
@@ -358,8 +363,8 @@ ${subList.map(({ p, l }) => {
 }).join('\n')}
     </ul>`
     : '';
-  const special = isMain ? '' : specialLink(ctx, work, 'work-card__special');
-  // 下部：サブリンクとシェアボタン（右寄せ。収まらなければ次の行の右端へ）、その下に特設ページ
+  const special = isMain || hasFeature ? '' : specialLink(ctx, work, 'work-card__special');
+  // 下部：サブリンクとシェアボタン（右寄せ。収まらなければ次の行の右端へ）、その下に外部の特集ページ
   return `<li class="work-card" data-work-id="${esc(work.id)}">
   ${mainArea}
   <div class="work-card__links">
@@ -522,7 +527,13 @@ export function mermaidHero(ctx, { large = false, current, headingIsTitle = fals
     ${when(large && mermaid.catchcopy, () => `<p class="series-hero__catch">${esc(heroCatch(mermaid))}</p>`)}
   </div>
 </div>
-<nav class="sub-nav" aria-label="『${esc(mermaid.title)}』メニュー">
+${seriesSubNav(ctx, current)}`;
+}
+
+/** 『人魚と姫』のサブナビ（本編・スピンオフ・年表）。バナーの下と、スピンオフの特集ページ（バナーなし）で共通 */
+export function seriesSubNav(ctx, current) {
+  const { mermaid } = ctx.data;
+  return `<nav class="sub-nav" aria-label="『${esc(mermaid.title)}』メニュー">
   <ul>
 ${SUB_NAV.map((n) => {
   const isCurrent = ctx.pagePath === n.path;
@@ -579,7 +590,7 @@ function linkNote(work, l) {
   return `${head}${l.label ?? ''}`.trim();
 }
 
-/** 作品の特設ページの絶対URL（本編は『人魚と姫』本編ページ）。なければ null */
+/** 作品の特集ページの絶対URL（本編は『人魚と姫』本編ページ）。なければ null */
 function specialPageAbs(ctx, work) {
   if (work.category === 'main' && work.series === 'mermaid') return ctx.abs(workPath(work));
   const sp = specialPageOf(work);
@@ -597,7 +608,7 @@ export function workShareText(ctx, work) {
   const awards = awardsOf(work);
   if (awards.length) blocks.push(awards.map((a) => `${a.kind === 'award' ? '🏅' : '◇'} ${awardFullName(a)}`).join('\n'));
   if (work.tagline) blocks.push(work.tagline);
-  // 投稿サイトごと（特設ページも）に空行で区切る
+  // 投稿サイトごと（特集ページも）に空行で区切る
   for (const p of ctx.data.site.platforms ?? []) {
     const list = (work.links?.[p.id] ?? []).filter((l) => l?.url);
     if (!list.length) continue;
@@ -610,7 +621,7 @@ export function workShareText(ctx, work) {
     blocks.push(lines.join('\n'));
   }
   const sp = specialPageAbs(ctx, work);
-  if (sp) blocks.push(`■ 特設ページ\n${sp}`);
+  if (sp) blocks.push(`■ ${work.category === 'main' ? '特設ページ' : '特集ページ'}\n${sp}`);
   return blocks.join('\n\n');
 }
 
@@ -624,7 +635,7 @@ export function workShareLinks(ctx, work) {
     for (const l of (work.links?.[p.id] ?? []).filter((x) => x?.url)) out.push({ site: p.name, note: linkNote(work, l), url: l.url });
   }
   const sp = specialPageAbs(ctx, work);
-  if (sp) out.push({ site: '特設ページ', note: '', url: sp });
+  if (sp) out.push({ site: work.category === 'main' ? '特設ページ' : '特集ページ', note: '', url: sp });
   return out;
 }
 
@@ -650,9 +661,99 @@ export function workShareButton(ctx, work, opts = {}) {
   return shareButton(workShareText(ctx, work), { label: `『${work.title}』`, links: workShareLinks(ctx, work), ...opts });
 }
 
-/** ページ下部のシェア欄（本編ページ・特設ページ）。作品の共有テキストと各URLを使う */
+/** ページ下部のシェア欄（本編ページ・作品の特集ページ）。作品の共有テキストと各URLを使う */
 export function shareSection(ctx, work) {
   return `<div class="share">
   ${workShareButton(ctx, work)}
 </div>`;
+}
+
+/**
+ * 特集ページの「小説を読む」：登録済みの投稿先をすべて表示する（Caita などリンクカードのサイト → その他のサイトのボタン）。
+ * 見出しは「小説を読む」1つにまとめ、既存のリンクカード（linkCard）・ボタン（.platform-link）を使う
+ */
+export function readSection(ctx, work) {
+  const { site } = ctx.data;
+  const links = work?.links ?? {};
+  const cards = [];
+  const buttons = [];
+  for (const p of site.platforms ?? []) {
+    const list = (links[p.id] ?? []).filter((l) => l?.url);
+    for (const l of list) (p.display === 'card' ? cards : buttons).push({ p, l });
+  }
+  if (!cards.length && !buttons.length) return '';
+  return `<section class="read-section feature-read" aria-labelledby="feature-read-title">
+  <h2 class="section-title" id="feature-read-title">小説を読む</h2>
+  ${when(cards.length, () => `<ul class="link-cards">\n${cards.map(({ p, l }) => linkCard(ctx, work, p, l)).join('\n')}\n</ul>`)}
+  ${when(buttons.length, () => `<ul class="platform-links">\n${buttons.map(({ p, l }) => `  <li><a class="platform-link" href="${esc(l.url)}" ${EXT_ATTRS}>${platformIcon(ctx, p)}${esc(p.name)}${when(l.label, () => `<span class="platform-link__label">${esc(l.label)}</span>`)}${extIcon()}${EXT_NOTE}</a></li>`).join('\n')}\n</ul>`)}
+</section>`;
+}
+
+/** YouTube の視聴ページの URL（再生開始時間があれば t=秒 を付ける。それ以外は登録された URL のまま） */
+function youtubeWatchUrl(url, start) {
+  if (start == null) return url;
+  const u = new URL(url);
+  u.searchParams.set('t', String(start));
+  return u.href;
+}
+
+/**
+ * 特集ページの YouTube 動画。プライバシー強化モード（youtube-nocookie.com）で埋め込み、自動再生しない。
+ * 16:9・最大幅あり・遅延読み込み・全画面表示可。下に「YouTubeで見る」（埋め込みが制限されている動画もここから見られる）
+ */
+function youtubeItem(ctx, item, sectionTitle) {
+  const id = youtubeId(item.url);
+  if (!id) return '';
+  const start = parseStart(item.start);
+  const src = `https://www.youtube-nocookie.com/embed/${id}${start != null ? `?start=${start}` : ''}`;
+  const label = item.title || `${sectionTitle}（YouTube動画）`;
+  return `<figure class="feature-video">
+  <div class="feature-video__frame"><iframe src="${esc(src)}" title="${esc(label)}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <figcaption class="feature-video__caption">
+    ${when(item.title, () => `<p class="feature-video__title">${esc(item.title)}</p>`)}
+    ${when(item.description, () => `<p class="feature-video__desc">${esc(item.description).replace(/\n/g, '<br>')}</p>`)}
+    <p class="feature-video__more"><a href="${esc(youtubeWatchUrl(item.url, start))}" ${EXT_ATTRS}>YouTubeで見る${extIcon()}${EXT_NOTE}</a></p>
+  </figcaption>
+</figure>`;
+}
+
+/** 特集ページの外部コンテンツ（声劇台本版・外部の関連作品など）。画像があればサムネイル、なければテキストだけのリンクカード */
+function externalItem(ctx, item) {
+  const p = item.platform ? (ctx.data.site.platforms ?? []).find((x) => x.id === item.platform) : null;
+  const siteName = item.siteName || p?.name || '';
+  return `  <li><a class="feature-ext${item.image ? ' feature-ext--image' : ''}" href="${esc(item.url)}" ${EXT_ATTRS}>
+    ${when(item.image, () => `<span class="feature-ext__thumb">${img(ctx, { src: item.image, alt: item.imageAlt || '', width: 72, height: 96 })}</span>`)}
+    <span class="feature-ext__body">
+      <span class="feature-ext__title">${esc(item.title)}</span>
+      ${when(item.description, () => `<span class="feature-ext__desc">${esc(item.description)}</span>`)}
+      ${when(siteName, () => `<span class="feature-ext__site">${p ? platformIcon(ctx, p) : ''}${esc(siteName)}</span>`)}
+    </span>
+    <span class="feature-ext__ext">${EXT_SVG}</span>${EXT_NOTE}
+  </a></li>`;
+}
+
+/**
+ * 特集ページの関連コンテンツ（見出しごと。見出し・中身の順は作者指定のまま。中身のない見出しは出さない）。
+ * 登録済みの作品は共通の作品カード（workCard）で表示し、続けて並んだ作品はまとめて1つの一覧（PC 2列）にする。
+ * 作品カードは作品データから作るだけで、関連作品の特集ページの中身は展開しない（相互参照しても繰り返さない）。
+ */
+export function featureContent(ctx, work, sections) {
+  return sections.map((sec, si) => {
+    const runs = [];
+    for (const it of sec.items) {
+      const last = runs[runs.length - 1];
+      if (last && last.type === it.type && it.type !== 'youtube') last.items.push(it);
+      else runs.push({ type: it.type, items: [it] });
+    }
+    const body = runs.map((r) => {
+      if (r.type === 'work') return workList(ctx, r.items.map((it) => ctx.data.workMap.get(it.workId)).filter(Boolean), { headingLevel: 3, showCategory: true });
+      if (r.type === 'external') return `<ul class="feature-exts">\n${r.items.map((it) => externalItem(ctx, it)).join('\n')}\n</ul>`;
+      return youtubeItem(ctx, r.items[0], sec.title);
+    }).filter(Boolean).join('\n');
+    if (!body) return '';
+    return `<section class="feature-section" aria-labelledby="feature-sec-${si}">
+  <h2 class="section-title" id="feature-sec-${si}">${esc(sec.title)}</h2>
+  ${body}
+</section>`;
+  }).join('\n');
 }

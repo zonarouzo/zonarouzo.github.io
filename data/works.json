@@ -524,6 +524,30 @@
             "url": "https://caita.ai/series/01KYSG87BFPMBEXKEAY0BZ87Z9"
           }
         ]
+      },
+      "specialPage": true,
+      "awards": [
+        {
+          "contest": "9月の月例賞",
+          "prize": "奨励賞",
+          "organizer": "Caita",
+          "year": 2026,
+          "url": "https://caita.ai/award/2026-september-monthly/result"
+        }
+      ],
+      "feature": {
+        "sections": [
+          {
+            "title": "朗読上映",
+            "items": [
+              {
+                "type": "youtube",
+                "url": "https://www.youtube.com/live/At-dn_2QbZs",
+                "description": "VRChatのプラネタリウム企画にて、本作品が朗読上映されました。"
+              }
+            ]
+          }
+        ]
       }
     },
     {

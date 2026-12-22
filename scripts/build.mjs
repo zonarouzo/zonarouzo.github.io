@@ -3,7 +3,7 @@
 //   2. static/ を _site/ にコピー
 //   3. 全ページの HTML（OGPタグ込み）と sitemap.xml / robots.txt を生成
 //      （作品検索ページ・掲載順マネージャーとその公開データも生成。管理ツールはサイトマップに含めない）
-//      ※ 作品の個別ページは、作者が指定した作品（works.json の specialPage: true）の特設ページだけを生成する
+//      ※ 作品の個別ページは、作者が指定した作品（works.json の specialPage: true）の特集ページだけを生成する
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadData, OUT_DIR, STATIC_DIR, hasInternalPage } from './lib/data.mjs';

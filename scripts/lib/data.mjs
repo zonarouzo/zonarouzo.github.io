@@ -90,9 +90,9 @@ export function workPath(work) {
 }
 
 /**
- * 作品の特設ページ（works.json の specialPage）。
- * - true … このサイト内に特設ページ（works/{id}/）を生成する
- * - "https://〜" … 外部の特設ページへリンクする
+ * 作品の特集ページ（works.json の specialPage）。
+ * - true … このサイト内に特集ページ（works/{id}/）を生成する（関連コンテンツは feature）。false や削除で非公開
+ * - "https://〜" … 外部の特集ページへリンクする
  * 未設定なら null（一般作品は詳細ページを作らず、一覧カードから投稿サイトへ直接誘導する）
  */
 export function specialPageOf(work) {
@@ -102,8 +102,52 @@ export function specialPageOf(work) {
   return null;
 }
 
-/** サイト内に特設ページを生成する作品か */
+/** サイト内に特集ページを生成する作品か */
 export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
+
+/**
+ * 特集ページの関連コンテンツ（works.json の作品の feature.sections）。
+ * 見出し（title）ごとのまとまりを作者指定の順のまま返す。中身のない見出しは除く（表示しない）。
+ * 各コンテンツ（items）は type で区別する：
+ * - "work"     … ZOvel に登録済みの作品（workId）。共通の作品カードで表示する（作品情報は複製しない）
+ * - "external" … 外部コンテンツ（title・url 必須。description・image・imageAlt・platform・siteName は任意）
+ * - "youtube"  … YouTube 動画（url 必須。title・description・start（再生開始時間）は任意）
+ */
+export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube'];
+export function featureSections(work) {
+  const sections = Array.isArray(work?.feature?.sections) ? work.feature.sections : [];
+  return sections
+    .filter((s) => s && typeof s.title === 'string' && s.title.trim())
+    .map((s) => ({ ...s, items: (Array.isArray(s.items) ? s.items : []).filter((it) => it && FEATURE_ITEM_TYPES.includes(it.type)) }))
+    .filter((s) => s.items.length);
+}
+
+/** YouTube の URL から動画IDを取り出す（watch?v= / youtu.be / live / embed / shorts）。取り出せなければ null */
+export function youtubeId(url) {
+  let u;
+  try { u = new URL(url); } catch { return null; }
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  let id = null;
+  if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else {
+      const m = u.pathname.match(/^\/(?:live|embed|shorts)\/([^/]+)/);
+      if (m) id = m[1];
+    }
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/** 再生開始時間を秒に変換する（数値の秒、または "1:23:45" / "23:45" 形式の文字列）。未指定・不正なら null */
+export function parseStart(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 ? v : null;
+  if (typeof v !== 'string' || !/^\d+(:\d{1,2}){0,2}$/.test(v.trim())) return null;
+  const parts = v.trim().split(':').map(Number);
+  if (parts.slice(1).some((n) => n >= 60)) return null;
+  return parts.reduce((t, n) => t * 60 + n, 0);
+}
 
 /**
  * 作品の読書リンクを「メイン」と「サブ」に振り分ける。
