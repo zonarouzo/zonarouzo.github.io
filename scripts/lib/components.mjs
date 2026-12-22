@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, awardsOf } from './data.mjs';
 
 /** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
 const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
@@ -227,6 +227,40 @@ export function tagChips(ctx, names, { className = '' } = {}) {
     .join('')}</ul>`;
 }
 
+/** メダルのアイコン（受賞。Lucide「medal」ISC License をもとにしたインラインSVG） */
+const MEDAL_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/></g></svg>';
+/** メダルのアイコン（検索ページの「受賞作品」など、受賞歴の表示以外で使う） */
+export const medalIcon = (className) => MEDAL_SVG.replace('class="award__icon"', `class="${className}"`);
+/** 星のアイコン（受賞以外の実績。Lucide「star」ISC License をもとにしたインラインSVG） */
+const STAR_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+/** 受賞歴の表示名：表示用の短縮名称（shortName。作者が指定した場合のみ）またはコンテスト名＋賞名 */
+const awardLabel = (a) => `${a.shortName || a.contest} ${a.prize}`;
+/** 受賞歴の正式な表記（共有テキスト・ツールチップ用。短縮しない） */
+const awardFullName = (a) => `${a.contest} ${a.prize}`;
+
+/**
+ * 受賞歴（共通部品）。作品カード・『人魚と姫』本編ページ・トップページのメイン連載カードで使う。
+ * - 作品データの awards を作者指定の順のまま、すべて縦に並べる（自動で並べ替え・省略しない）。受賞歴がなければ何も出力しない
+ * - 公式の受賞発表ページの URL があれば、アイコンと受賞名を含む領域を外部リンクにする（なければ通常のテキスト）
+ * - variant：'card'（作品カード）／'series'（本編ページ。中央寄せ）／'feature'（トップのメイン連載カード）。見た目の差は style.css の .awards--* だけ
+ */
+export function awardList(ctx, work, { variant = 'card', className = '' } = {}) {
+  const list = awardsOf(work);
+  if (!list.length) return '';
+  const cls = ['awards', `awards--${variant}`, className].filter(Boolean).join(' ');
+  const label = list.every((a) => a.kind === 'award') ? '受賞歴' : '受賞歴・実績';
+  return `<ul class="${cls}" aria-label="${label}">${list.map((a) => {
+    const icon = a.kind === 'award' ? MEDAL_SVG : STAR_SVG;
+    const detail = [a.year ? `${a.year}年` : '', a.organizer ? `主催：${a.organizer}` : ''].filter(Boolean).join('・');
+    const tip = a.shortName || detail ? ` title="${esc(awardFullName(a) + (detail ? `（${detail}）` : ''))}"` : '';
+    const text = esc(awardLabel(a));
+    return a.url
+      ? `<li><a class="award award--${a.kind}" href="${esc(a.url)}" ${EXT_ATTRS}${tip}>${icon}<span class="award__text">${text}\u2060<span class="award__ext" aria-hidden="true">↗</span></span><span class="visually-hidden">（受賞発表ページ・外部サイトが新しいタブで開きます）</span></a></li>`
+      : `<li><span class="award award--${a.kind}"${tip}>${icon}<span class="award__text">${text}</span></span></li>`;
+  }).join('')}</ul>`;
+}
+
 /** 外部リンク（新しいタブ）の共通属性 */
 const EXT_ATTRS = 'target="_blank" rel="noopener"';
 /** 本のアイコン（作品特設ページ） */
@@ -282,6 +316,7 @@ export function workCard(ctx, work, { headingLevel = 3, showCategory = false } =
     <div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!target })}</div>
     <div class="work-card__head">
       ${when(showCategory, () => `<p class="work-card__category">${esc(CATEGORY_LABEL[work.category] ?? '')}</p>`)}
+      ${awardList(ctx, work, { className: 'work-card__awards' })}
       <${h} class="work-card__title">${titleHtml}</${h}>
       ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
     </div>
@@ -531,11 +566,14 @@ function specialPageAbs(ctx, work) {
 }
 
 /**
- * 作品の共有テキスト：『タイトル』／一行紹介文／投稿サイトごとの全URL（site.json の platforms の順、サイト内は登録順）／特設ページ。
+ * 作品の共有テキスト：『タイトル』／受賞歴（あれば。🏅＋正式名称。受賞以外の実績は ◇）／一行紹介文／投稿サイトごとの全URL（site.json の platforms の順、サイト内は登録順）／特設ページ。
  * 未登録の項目は行ごと省略する。URLは登録されたものをそのまま使う。
  */
 export function workShareText(ctx, work) {
   const blocks = [`『${work.title}』`];
+  // 受賞歴（作者指定の順にすべて。正式名称で、受賞発表ページの URL は含めない）
+  const awards = awardsOf(work);
+  if (awards.length) blocks.push(awards.map((a) => `${a.kind === 'award' ? '🏅' : '◇'} ${awardFullName(a)}`).join('\n'));
   if (work.tagline) blocks.push(work.tagline);
   // 投稿サイトごと（特設ページも）に空行で区切る
   for (const p of ctx.data.site.platforms ?? []) {

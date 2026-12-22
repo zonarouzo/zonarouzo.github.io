@@ -66,6 +66,23 @@ export function workListTagNames(work) {
   return workTagNames(work);
 }
 
+/**
+ * 受賞歴・実績の種別。kind を省略した場合は "award"（受賞）。
+ * - award：受賞（大賞・優秀賞・特別賞など）。「受賞作品」の検索対象になる
+ * - achievement：受賞以外の実績（入選・最終選考通過・特別選出など、作者が受賞として扱わないもの）。表示はするが「受賞作品」の検索対象にならない
+ */
+export const AWARD_KINDS = ['award', 'achievement'];
+
+/** 作品の受賞歴・実績（作者指定の順のまま。コンテスト名・賞名のないものは除く） */
+export function awardsOf(work) {
+  return (Array.isArray(work?.awards) ? work.awards : [])
+    .filter((a) => a && typeof a === 'object' && typeof a.contest === 'string' && a.contest.trim() && typeof a.prize === 'string' && a.prize.trim())
+    .map((a) => ({ ...a, kind: AWARD_KINDS.includes(a.kind) ? a.kind : 'award' }));
+}
+
+/** 受賞作品か（受賞歴のうち kind が award のものが1件以上ある）。検索の「受賞作品」はこの判定だけを使う */
+export const isAwarded = (work) => awardsOf(work).some((a) => a.kind === 'award');
+
 /** 作品ページのサイト内パス（末尾スラッシュ付き、先頭スラッシュなし） */
 export function workPath(work) {
   if (work.category === 'main' && work.series === 'mermaid') return 'mermaid/';

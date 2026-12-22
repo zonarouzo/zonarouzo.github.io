@@ -1,9 +1,9 @@
 // 各ページの組み立て。戻り値は { path, html }。
-import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision, listing } from './data.mjs';
+import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision, listing, isAwarded } from './data.mjs';
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupTabs, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupTabs, awardList, medalIcon, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -20,6 +20,8 @@ export function homePage(data) {
     ? `<a class="author-profile__x" href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a>`
     : '';
   const accounts = accountLinks(ctx);
+  // 『人魚と姫』本編の作品データ（受賞歴は本編の作品データで管理し、メイン連載カードにも表示する）
+  const main = data.workMap.get(mermaid.mainWorkId);
 
   const body = `<section class="author-profile" aria-labelledby="author-name">
   ${authorIcon(ctx, { size: 72, eager: true })}
@@ -38,6 +40,7 @@ ${when(accounts, () => `<section class="home-accounts" aria-labelledby="accounts
   <div class="home-feature__body">
     <p class="home-feature__label">メイン連載</p>
     <h2 class="home-feature__title" id="home-feature-title">${seriesLogoHtml}</h2>
+    ${when(main, () => awardList(ctx, main, { variant: 'feature' }))}
     ${when(mermaid.catchcopy, () => `<p class="home-feature__catch">${esc(mermaid.catchcopy)}</p>`)}
     ${tagChips(ctx, mermaid.homeTags ?? [], { className: 'home-feature__tags' })}
     <p class="button-row">
@@ -69,6 +72,7 @@ export function mermaidMainPage(data) {
   const body = `${mermaidHero(ctx, { large: true, current: 'main', headingIsTitle: true })}
 <div class="container container--narrow">
   ${when(data.mermaid.mainVisual && data.mermaid.catchcopy, () => `<p class="series-catch">${esc(heroCatch(data.mermaid))}</p>`)}
+  ${when(main, () => awardList(ctx, main, { variant: 'series' }))}
   ${tagChips(ctx, workTagNames(main), { className: 'series-tags' })}
   ${when(main?.spoilerWarning, () => `<div class="notice notice--warning"><p class="notice__title">ネタバレについて</p><p>${esc(main.spoilerWarning)}</p></div>`)}
   ${when(main?.synopsis, () => `<section class="prose-section">
@@ -248,6 +252,7 @@ export function workPage(data, work) {
       <div class="work-detail__cover">${cover(ctx, work, { lazy: false, width: 260 })}</div>
       <div class="work-detail__heading">
         ${when(isSeries, () => `<p class="work-detail__series">『${esc(mermaid.title)}』スピンオフ</p>`)}
+        ${awardList(ctx, work, { className: 'work-detail__awards' })}
         <h1 class="work-detail__title">${esc(work.title)}</h1>
         ${when(work.tagline, () => `<p class="work-detail__tagline">${esc(work.tagline)}</p>`)}
         ${tagChips(ctx, workTagNames(work))}
@@ -316,7 +321,7 @@ export function searchPage(data) {
   });
   const json = JSON.stringify({
     tags,
-    works: works.map((w) => ({ id: w.id, title: w.title, scope: w.series === 'mermaid' ? 'mermaid' : 'other', tags: workTagNames(w) })),
+    works: works.map((w) => ({ id: w.id, title: w.title, scope: w.series === 'mermaid' ? 'mermaid' : 'other', tags: workTagNames(w), awarded: isAwarded(w) })),
   }).replace(/</g, '\\u003c');
   const scopes = [['all', 'すべて'], ['mermaid', '人魚と姫'], ['other', 'その他の小説']];
   const body = `<div class="container">
@@ -339,6 +344,9 @@ ${scopes.map(([k, v]) => `        <button type="button" class="search__scope" da
       <div class="search__tag-panel" id="search-tag-panel" hidden data-search-panel></div>
       <div class="search__selected" hidden data-search-selected><span class="search__selected-label" id="search-selected-label">選択中：</span><ul class="search__chips" aria-labelledby="search-selected-label" data-search-chips></ul></div>
     </div>
+    ${when(works.some(isAwarded), () => `<div class="search__row search__award-row">
+      <label class="search__award"><input type="checkbox" class="search__award-input" name="awarded" value="1" data-search-awarded>${medalIcon('search__award-icon')}<span>受賞作品</span></label>
+    </div>`)}
     <p class="search__notice" role="status" hidden data-search-notice></p>
   </form>
   <div class="search__status">

@@ -35,6 +35,10 @@
   --tag-genre-bg: #eae5f8;        --tag-genre-text: #65469a;        /* ジャンル・世界観：ラベンダー */
   --tag-tone-bg: #f5eedb;         --tag-tone-text: #82652d;         /* 読後感・方向性：淡い金色（文字は指定の #896B30 をコントラスト確保のため少し濃く） */
   --tag-format-bg: #e3edf9;       --tag-format-text: #315f96;       /* 作品の形式・状態：水色 */
+  /* 受賞歴（作品カード・本編ページ・トップのメイン連載・検索の「受賞作品」で共通）：落ち着いた金色の文字とアイコン。背景は塗らない */
+  --color-award-text: #896b30;
+  --color-award-text-strong: #6f5524; /* ホバー時 */
+  --color-award-icon: #a48642;
   --tag-other-bg: #eceef2;        --tag-other-text: #4c5160;        /* 未分類：控えめな共通色 */
 
   /* ヘッダー・フッター（テーマに関係なく共通） */
@@ -301,6 +305,38 @@ a.tag:hover { color: var(--tag-other-text); }
 .cover-placeholder--mermaid { background: linear-gradient(160deg, #e3f2f8, #a8d0e4); color: #1d4a66; }
 /* シリーズページ内の表紙の代替表示：淡い青 → ラベンダー（トップページでは従来の水色のまま） */
 main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160deg, var(--mm-blue-soft), var(--mm-lavender-soft)); color: var(--mm-heading); }
+
+/* ---------- 受賞歴（共通部品 awardList()） ----------
+   メダルのアイコン＋受賞名（落ち着いた金色の文字。背景・帯・大きなバッジは使わない）。複数ある場合は作者指定の順に縦に並べる。
+   受賞発表ページの URL がある場合だけリンク（↗ 付き）。長い名称は自然に折り返す */
+.awards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.awards > li { display: flex; max-width: 100%; }
+.award {
+  display: inline-flex; align-items: flex-start; gap: 0.3em; padding: 0.12rem 0;
+  font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.03em; color: var(--color-award-text); text-decoration: none; overflow-wrap: anywhere;
+}
+.award__icon { flex: none; width: 1.15em; height: 1.15em; margin-top: 0.17em; color: var(--color-award-icon); }
+.award__ext { margin-left: 0.2em; font-size: 0.9em; opacity: 0.85; }
+a.award { cursor: pointer; }
+a.award:hover { color: var(--color-award-text-strong); }
+a.award:hover .award__text { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a.award:focus-visible { outline: 2px solid var(--color-award-icon); outline-offset: 2px; border-radius: 2px; }
+/* 作品カード：タイトルのすぐ上。カード全体のリンク（::after）の手前に重ね、受賞発表ページへのリンクだけを押せるようにする */
+.work-card__awards { margin: 0 0 0.15rem; position: relative; z-index: 1; pointer-events: none; }
+.work-card__awards a { pointer-events: auto; }
+@media (pointer: coarse) {
+  /* スマートフォン：リンクの受賞名をタップしやすく（見た目の行間は変えず、タップ領域だけ上下に広げる） */
+  .awards a.award { position: relative; }
+  .awards a.award::after { content: ""; position: absolute; inset: -0.3rem -0.25rem; }
+}
+/* 『人魚と姫』本編ページ：タグの上に中央寄せ */
+.awards--series { align-items: center; margin: 1.5rem auto 0; }
+.awards--series .award { font-size: 0.9rem; }
+.awards--series + .series-tags { margin-top: 0.6rem; }
+/* トップページのメイン連載カード：タイトルロゴの下、キャッチコピーの上 */
+.awards--feature { margin: 0 0 0.5rem; }
+.awards--feature .award { font-size: 0.85rem; }
+.work-detail__awards { margin: 0 0 0.3rem; }
 
 /* ---------- work list (list format) ---------- */
 /* PC は2列・スマホは1列（幅に応じて自動）。同じ行のカードは高さをそろえる */
@@ -589,6 +625,15 @@ html.is-dialog-open { overflow: hidden; }
 .search__message p { margin: 0.25rem 0; }
 .search__note { margin: 0; font-size: 0.85rem; color: var(--color-text-muted); }
 .page-search [hidden] { display: none !important; }
+/* 受賞作品のチェックボックス（タグの絞り込みの下。控えめな金色のアイコンとラベル） */
+.search__award-row { margin-top: 0.7rem; }
+.search__award {
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0 0.25rem 0 0.1rem;
+  font-size: 0.92rem; color: var(--color-award-text); cursor: pointer; letter-spacing: 0.03em;
+}
+.search__award-input { width: 1.1rem; height: 1.1rem; margin: 0 0.1rem 0 0; accent-color: var(--color-award-text); cursor: pointer; }
+.search__award-icon { flex: none; width: 1.1rem; height: 1.1rem; color: var(--color-award-icon); }
+.search__award:hover span { text-decoration: underline; text-underline-offset: 0.2em; }
 @media (max-width: 640px) {
   .page-search .page-header { padding: 1.25rem 0 0.75rem; }
 }
@@ -885,7 +930,7 @@ main.theme-mermaid .guide-card__title { color: var(--mm-heading); }
     font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; color: var(--mm-heading, #17405a);
     text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere;
   }
-  .series-catch + .series-tags { margin-top: 0.75rem; }
+  .series-catch + .series-tags, .series-catch + .awards--series { margin-top: 0.75rem; }
 }
 /* スマホ用メインビジュアル（<picture> で出し分け）。人物が右側にいる構図のため、ロゴは左上に置く */
 .series-hero__visual picture { display: contents; }

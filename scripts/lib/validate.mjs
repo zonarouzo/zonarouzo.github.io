@@ -1,7 +1,7 @@
 // 管理データの簡易検証。errors があればビルドを中止する。
 import fs from 'node:fs';
 import path from 'node:path';
-import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf } from './data.mjs';
+import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf, AWARD_KINDS, awardsOf } from './data.mjs';
 import { LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, resolveListing } from '../../static/assets/js/order-core.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -10,8 +10,9 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage',
+  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards',
 ]);
+const AWARD_FIELDS = new Set(['contest', 'prize', 'kind', 'year', 'organizer', 'url', 'shortName']);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt', 'main']);
 // 公開リポジトリ方針により掲載禁止のホスト（ムーンライトノベルズ等のR18サイト）
 const FORBIDDEN_HOSTS = ['noc.syosetu.com', 'mnlt.syosetu.com', 'mid.syosetu.com', 'novel18.syosetu.com', 'xmypage.syosetu.com'];
@@ -65,6 +66,31 @@ export function validate(data) {
       // 同じサイトに複数のURLがある場合、カードで区別できるよう label（章・巻など）が必要
       if (list.length > 1 && list.some((l) => !l?.label)) warnings.push(`${where}.${pid}: 同じサイトに複数のURLがあります。カードで区別できるよう各リンクに label を付けてください`);
     }
+  };
+
+  // 受賞歴・実績（works.json の awards）。名称・URL は作者の提供どおりに登録し、検証で書き換えない
+  const checkAwards = (where, w) => {
+    if (w.awards == null) return;
+    if (!Array.isArray(w.awards)) return errors.push(`${where}: awards は配列で指定してください`);
+    const seen = new Set();
+    w.awards.forEach((a, i) => {
+      const at = `${where} awards[${i}]`;
+      if (!a || typeof a !== 'object' || Array.isArray(a)) return errors.push(`${at}: オブジェクトで指定してください`);
+      for (const k of ['contest', 'prize']) {
+        if (typeof a[k] !== 'string' || !a[k].trim()) errors.push(`${at}: ${k === 'contest' ? 'コンテスト・文学賞の正式名称 (contest)' : '賞の名称 (prize)'} は必須です`);
+      }
+      if (a.kind != null && !AWARD_KINDS.includes(a.kind)) errors.push(`${at}: kind は ${AWARD_KINDS.join(' / ')} のいずれかです（省略時は award＝受賞）`);
+      if (a.year != null && !(Number.isInteger(a.year) && a.year >= 1900 && a.year <= 2100)) errors.push(`${at}: year は西暦の数値です（例：2026）`);
+      for (const k of ['organizer', 'shortName']) if (a[k] != null && (typeof a[k] !== 'string' || !a[k].trim())) errors.push(`${at}: ${k} は文字列です（不要なら項目ごと省略）`);
+      if (a.url != null) checkUrl(`${at} url`, a.url);
+      for (const k of Object.keys(a)) if (!AWARD_FIELDS.has(k)) warnings.push(`${at}: 未知の項目 "${k}"（綴りを確認してください）`);
+      const key = [a.contest, a.prize, a.year ?? ''].map((x) => String(x ?? '').trim()).join('\u0000');
+      if (seen.has(key)) errors.push(`${at}: 同じ受賞歴が重複しています（${a.contest} ${a.prize}${a.year ? ` ${a.year}年` : ''}）`);
+      seen.add(key);
+    });
+    // 表示・共有・受賞作品の判定（検索の「受賞作品」）はすべて data.mjs の awardsOf() / isAwarded() で受賞歴から行う。
+    // 表示できない受賞歴（必須項目の欠け）があると、表示と判定の対象から外れるため知らせる（上のエラーで中止される）
+    if (awardsOf(w).length !== w.awards.length) warnings.push(`${where}: 表示・検索の対象にならない受賞歴があります（contest・prize を確認してください）`);
   };
 
   // --- site.json ---
@@ -133,6 +159,7 @@ export function validate(data) {
     if (w.category !== 'main' && !readLinksOf(data, w).main) {
       warnings.push(`${where}: 投稿サイトのURLが1件も登録されていません（カードはリンクなしで表示されます）`);
     }
+    checkAwards(where, w);
     for (const k of Object.keys(w)) if (!WORK_FIELDS.has(k)) warnings.push(`${where}: 未知の項目 "${k}"（綴りを確認してください）`);
   });
 
