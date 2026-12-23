@@ -274,7 +274,7 @@ export function validate(data) {
   for (const id of Array.isArray(layout.homePickups) ? layout.homePickups : []) {
     ref('layout.json homePickups', id);
     const w = data.workMap.get(id);
-    if (w && w.category !== 'other') warnings.push(`layout.json homePickups: "${id}" は「その他の小説」の作品ではありません`);
+    if (w && !['other', 'spinoff'].includes(w.category)) warnings.push(`layout.json homePickups: "${id}" は「その他の小説」「スピンオフ」の作品ではありません（本編はトップのメイン連載カードで紹介します）`);
   }
   if (Array.isArray(layout.homePickups) && new Set(layout.homePickups).size !== layout.homePickups.length) warnings.push('layout.json homePickups: 同じ作品が重複しています');
 

@@ -22,8 +22,8 @@ export const LIST_LABEL = { spinoffGroups: 'スピンオフ', otherNovelGroups: 
 export const ORDER_KEY = { spinoffGroups: 'spinoffOrder', otherNovelGroups: 'otherNovelOrder' };
 /** 「その他」グループ（未分類作品の自動収容先）が設定されていない場合に使う既定値 */
 export const UNASSIGNED_DEFAULT = { id: 'others', title: 'その他' };
-/** トップのピックアップに掲載できる分類（既存仕様：その他の小説のみ） */
-export const PICKUP_CATEGORY = 'other';
+/** トップのピックアップに掲載できる分類（その他の小説・スピンオフ。本編はトップのメイン連載カードで紹介するため対象外） */
+export const PICKUP_CATEGORIES = ['other', 'spinoff'];
 
 export const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -122,7 +122,7 @@ export function validateOrder(order, works) {
   for (const id of pickups) {
     const w = map.get(id);
     if (!w) errors.push(`トップ：存在しない作品ID "${id}" が含まれています`);
-    else if (w.category !== PICKUP_CATEGORY) errors.push(`トップ：${name(id)} は「その他の小説」の作品ではないため、ピックアップに載せられません`);
+    else if (!PICKUP_CATEGORIES.includes(w.category)) errors.push(`トップ：${name(id)} は「その他の小説」「スピンオフ」の作品ではないため、ピックアップに載せられません`);
     if (seenPick.has(id)) errors.push(`トップ：${name(id)} が重複しています`);
     seenPick.add(id);
   }
@@ -198,10 +198,10 @@ export function rebaseOrder(srcOrder, { knownWorks, baseOrder }, works, current)
   const keepIf = (ids, cat, where) => ids.filter((id) => {
     const w = map.get(id);
     if (!w) { notes.push(`${where}：公開データにない作品ID "${id}" を外しました`); return false; }
-    if (w.category !== cat) { notes.push(`${where}：${name(id)} は分類が変わったため外しました`); return false; }
+    if (Array.isArray(cat) ? !cat.includes(w.category) : w.category !== cat) { notes.push(`${where}：${name(id)} は分類が変わったため外しました`); return false; }
     return true;
   });
-  order.homePickups = keepIf(order.homePickups, PICKUP_CATEGORY, 'トップ');
+  order.homePickups = keepIf(order.homePickups, PICKUP_CATEGORIES, 'トップ');
   for (const key of LIST_KEYS) {
     order[ORDER_KEY[key]] = keepIf(order[ORDER_KEY[key]], LIST_CATEGORY[key], `${LIST_LABEL[key]}「すべて」`);
     for (const g of order[key]) g.works = keepIf(g.works, LIST_CATEGORY[key], `${LIST_LABEL[key]}「${g.title || g.id}」`);
@@ -217,7 +217,7 @@ export function rebaseOrder(srcOrder, { knownWorks, baseOrder }, works, current)
   };
   for (const id of newWorks) {
     const w = map.get(id);
-    if (cur.homePickups.includes(id) && w.category === PICKUP_CATEGORY) {
+    if (cur.homePickups.includes(id) && PICKUP_CATEGORIES.includes(w.category)) {
       insertLike(order.homePickups, cur.homePickups, id);
       notes.push(`トップ：新しく登録された ${name(id)} をピックアップに加えました（公開中の位置）`);
     }
@@ -297,7 +297,7 @@ export function structureErrors(order, works) {
   if (new Set(order.homePickups).size !== order.homePickups.length) errors.push('トップのピックアップに同じ作品が重複しています');
   for (const id of order.homePickups) {
     const w = map.get(id);
-    if (w && w.category !== PICKUP_CATEGORY) errors.push(`トップのピックアップに『${w.title}』（「その他の小説」以外の作品）が含まれています`);
+    if (w && !PICKUP_CATEGORIES.includes(w.category)) errors.push(`トップのピックアップに『${w.title}』（「その他の小説」「スピンオフ」以外の作品）が含まれています`);
   }
   return errors;
 }

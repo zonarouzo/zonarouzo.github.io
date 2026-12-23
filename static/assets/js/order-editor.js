@@ -5,7 +5,7 @@
 //   ハンドル（⠿）をつかんだときだけドラッグを始めるので、作品のタイトルや表紙の上では通常どおりスクロールできる
 // - データ由来の文字列は textContent でだけ表示する（HTML として解釈しない）
 import {
-  LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, PICKUP_CATEGORY, ID_RE,
+  LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, PICKUP_CATEGORIES, ID_RE,
   normalizeOrder, sameOrder, resolveListing, validateOrder, rebaseOrder, buildExport, parseExport, structureErrors,
 } from './order-core.mjs';
 
@@ -340,7 +340,7 @@ function renderTop() {
   const frag = document.createDocumentFragment();
   frag.append(h('div', { class: 'oe-panel__head' },
     h('h2', { class: 'oe-panel__title', text: 'トップのピックアップ' }),
-    h('p', { class: 'oe-panel__note', text: 'トップページの「その他の小説」に表示する作品です（「その他の小説」の作品だけを選べます）。外しても作品データは削除されません。' }),
+    h('p', { class: 'oe-panel__note', text: 'トップページの「その他の小説」に表示する作品です（「その他の小説」と「スピンオフ」の作品から選べます）。外しても作品データは削除されません。' }),
     h('p', { class: 'oe-panel__tools' }, h('button', { type: 'button', class: 'oe-btn oe-btn--small', 'data-act': 'preview' }, '公開順を確認'))));
   const ids = session.state.homePickups;
   const box = h('div', { class: 'oe-flat' });
@@ -644,13 +644,17 @@ function chooseGroup(workId, fromRef, mode) {
   btns.find((b) => !b.disabled)?.focus();
 }
 
+/** トップのピックアップの作品選択で、作品の分類を添える */
+const PICKUP_LABEL = { other: 'その他の小説', spinoff: 'スピンオフ' };
+
 /** 作品の追加（公開中の作品から選ぶ。タイトル検索つき） */
 function pickWork(ref) {
   const r = parseRef(ref);
-  const category = r.kind === 'pickups' ? PICKUP_CATEGORY : LIST_CATEGORY[r.key];
+  // トップのピックアップは「その他の小説」と「スピンオフ」から選べる（分類ごとに、その他の小説 → スピンオフの順）
+  const categories = r.kind === 'pickups' ? PICKUP_CATEGORIES : [LIST_CATEGORY[r.key]];
   const target = arrayOf(session.state, ref);
   // 追加できる作品を先に、掲載済みの作品を後に（それぞれ登録順）
-  const all = pub.works.filter((w) => w.category === category);
+  const all = categories.flatMap((c) => pub.works.filter((w) => w.category === c));
   const candidates = [...all.filter((w) => !target.includes(w.id)), ...all.filter((w) => target.includes(w.id))];
   const input = h('input', { type: 'text', class: 'oe-input', role: 'searchbox', inputmode: 'search', placeholder: 'タイトルで絞り込む', 'aria-label': 'タイトルで絞り込む', autocomplete: 'off' });
   const list = h('ul', { class: 'oe-pick' });
@@ -658,6 +662,7 @@ function pickWork(ref) {
   for (const w of candidates) {
     const has = target.includes(w.id);
     let note = has ? 'すでに掲載されています' : '';
+    if (r.kind === 'pickups') note = [PICKUP_LABEL[w.category], note].filter(Boolean).join('・');
     if (!has && r.kind === 'group') {
       const others = groupsContaining(session.state, r.key, w.id);
       note = others.length ? `グループ：${others.map((g) => g.title.trim() || g.id).join('、')}` : 'グループなし（「その他」に表示）';

@@ -14,7 +14,9 @@ export function homePage(data) {
   const author = site.author ?? {};
   // トップページ「その他の小説」のピックアップ：layout.json の homePickups（作者が指定した順。自動選出しない）。
   // 一覧ページと同じ共通の作品カード（workList / workCard）で表示する（トップページ専用のカードは作らない）
+  // 「その他の小説」と「スピンオフ」から選べる。スピンオフが含まれる場合は、各カードに分類（「人魚と姫・スピンオフ」など）を添えて区別する
   const pickups = resolveIds(data, lay.homePickups);
+  const pickupHasSpinoff = pickups.some((w) => w.category === 'spinoff');
   const seriesLogoHtml = seriesLogo(ctx);
   const xLink = author.x
     ? `<a class="author-profile__x" href="${esc(author.x)}" target="_blank" rel="noopener">X（旧Twitter）${extIcon()}<span class="visually-hidden">（外部サイトが新しいタブで開きます）</span></a>`
@@ -52,7 +54,7 @@ ${when(accounts, () => `<section class="home-accounts" aria-labelledby="accounts
 
 <section class="home-section home-other" aria-labelledby="other-title">
   <h2 class="section-title" id="other-title">その他の小説</h2>
-  ${pickups.length ? workList(ctx, pickups, { headingLevel: 3 }) : `<p class="home-other__lead">『${esc(mermaid.title)}』とは別の、中編・短編小説を紹介しています。</p>`}
+  ${pickups.length ? workList(ctx, pickups, { headingLevel: 3, showCategory: pickupHasSpinoff }) : `<p class="home-other__lead">『${esc(mermaid.title)}』とは別の、中編・短編小説を紹介しています。</p>`}
   <p class="button-row home-other__more"><a class="button" href="${ctx.url('novels/')}">その他の小説をすべて見る</a></p>
 </section>`;
 

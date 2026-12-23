@@ -1,4 +1,4 @@
-# 【手動実行】トップページ「その他の小説」のおすすめ（layout.json の homePickups）を更新する。
+# 【手動実行】トップページ「その他の小説」のおすすめ（layout.json の homePickups）を更新する。その他の小説・スピンオフの作品を指定できる。
 # 実行できるのはリポジトリへの書き込み権限を持つ人だけ（GitHub の仕様）。
 # 入力 → 検証（エラーなら何も保存しない）→ main にコミット → サイトを公開
 name: トップのおすすめを更新
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       works:
-        description: '載せる作品ID（表示したい順に、カンマか読点で区切る。例：sennen-majo, xxx）。空欄で実行するとおすすめをすべて外す'
+        description: '載せる作品ID（表示したい順に、カンマか読点で区切る。その他の小説・スピンオフから選べる。例：sennen-majo, xxx）。空欄で実行するとおすすめをすべて外す'
         required: false
         type: string
 
