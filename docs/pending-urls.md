@@ -10,13 +10,12 @@
 
 ---
 
-## 登録候補一覧（全41件・2026-12-23 Caita プロフィール確認時点）
+## 登録候補一覧（全40件・2026-12-23 Caita プロフィール確認時点）
 
-### ① なろう・カクヨム・原石航路 URL 控えがある候補（7件）
+### ① なろう・カクヨム・原石航路 URL 控えがある候補（6件）
 
 | 作品名 | ジャンル / 状態 | Caita | 小説家になろう | カクヨム | 原石航路 |
 |---|---|---|---|---|---|
-| ライラックの瞳に恋をした | 百合 / 完結 27話 | https://caita.ai/series/01M5SRM34C0NP3W71VRWNQ79JX | https://ncode.syosetu.com/n4445nd/ | https://kakuyomu.jp/works/11054822669306581894 | https://gensekikoro.com/novel/a195216a-73d4-40e8-8e41-06bc88932aa5 |
 | 来年の七夕祭りも、貴女と | 百合 / 短編 | https://caita.ai/series/01KWKFBZ289RMESHBYXPDXJM2T | https://ncode.syosetu.com/n1093ml/ | https://kakuyomu.jp/works/2912051603526227148 | |
 | あなたと私はシマエナガ | 百合 / 短編 | https://caita.ai/series/01KPX1A24VNA2EAF5GNTQBF08N | https://ncode.syosetu.com/n6749mc/ | https://kakuyomu.jp/works/2912051598481545973 | |
 | いずれ最強の結界魔法使いとなる娘の初恋の記憶 | 百合 / 短編 | https://caita.ai/series/01KPE6GJFQ5K3QEK7BAGSWQ8N1 | https://ncode.syosetu.com/n9328mb/ | https://kakuyomu.jp/works/2912051598022633808 | |

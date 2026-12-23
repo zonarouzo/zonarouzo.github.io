@@ -65,6 +65,45 @@
       ]
     },
     {
+      "id": "lilac-no-hitomi",
+      "title": "ライラックの瞳に恋をした",
+      "series": "mermaid",
+      "category": "spinoff",
+      "cover": "https://caita-image.com/image/01M9Y0QPF6GPC8K1F0RVY40FS3.png",
+      "tagline": "たった一夜の恋が、私の旅に色を添えた――。宮廷魔術師キウイの誕生秘話。",
+      "tags": [
+        "百合",
+        "ファンタジー",
+        "ハッピーエンド",
+        "身分差",
+        "告白",
+        "中編",
+        "完結"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M5SRM34C0NP3W71VRWNQ79JX"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n4445nd/"
+          }
+        ],
+        "genseki": [
+          {
+            "url": "https://gensekikoro.com/novel/a195216a-73d4-40e8-8e41-06bc88932aa5"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/11054822669306581894"
+          }
+        ]
+      }
+    },
+    {
       "id": "sennen-majo",
       "title": "千年の孤独を溶かされた魔女",
       "category": "other",
