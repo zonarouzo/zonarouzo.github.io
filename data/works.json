@@ -205,7 +205,16 @@
             "url": "https://kakuyomu.jp/works/2912051595560915228"
           }
         ]
-      }
+      },
+      "awards": [
+        {
+          "contest": "3月の月例賞",
+          "prize": "奨励賞",
+          "organizer": "Caita",
+          "year": 2026,
+          "url": "https://caita.ai/award/2026-march-monthly/result"
+        }
+      ]
     },
     {
       "id": "koisuru-majo",
@@ -381,7 +390,16 @@
             "url": "https://kakuyomu.jp/works/822139840964677127"
           }
         ]
-      }
+      },
+      "awards": [
+        {
+          "contest": "1月の月例賞",
+          "prize": "奨励賞",
+          "organizer": "Caita",
+          "year": 2026,
+          "url": "https://caita.ai/award/2026-january-monthly/result"
+        }
+      ]
     },
     {
       "id": "shirayuri-no-sono",
