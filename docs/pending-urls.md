@@ -12,10 +12,11 @@
 
 ## 登録候補一覧（全41件・2026-12-23 Caita プロフィール確認時点）
 
-### ① なろう・カクヨム URL 控えがある候補（6件）
+### ① なろう・カクヨム・原石航路 URL 控えがある候補（7件）
 
 | 作品名 | ジャンル / 状態 | Caita | 小説家になろう | カクヨム | 原石航路 |
 |---|---|---|---|---|---|
+| ライラックの瞳に恋をした | 百合 / 完結 27話 | https://caita.ai/series/01M5SRM34C0NP3W71VRWNQ79JX | https://ncode.syosetu.com/n4445nd/ | https://kakuyomu.jp/works/11054822669306581894 | https://gensekikoro.com/novel/a195216a-73d4-40e8-8e41-06bc88932aa5 |
 | 来年の七夕祭りも、貴女と | 百合 / 短編 | https://caita.ai/series/01KWKFBZ289RMESHBYXPDXJM2T | https://ncode.syosetu.com/n1093ml/ | https://kakuyomu.jp/works/2912051603526227148 | |
 | あなたと私はシマエナガ | 百合 / 短編 | https://caita.ai/series/01KPX1A24VNA2EAF5GNTQBF08N | https://ncode.syosetu.com/n6749mc/ | https://kakuyomu.jp/works/2912051598481545973 | |
 | いずれ最強の結界魔法使いとなる娘の初恋の記憶 | 百合 / 短編 | https://caita.ai/series/01KPE6GJFQ5K3QEK7BAGSWQ8N1 | https://ncode.syosetu.com/n9328mb/ | https://kakuyomu.jp/works/2912051598022633808 | |
@@ -36,7 +37,7 @@
 | 【やさしいどうわ】にんぎょとひめ | 詩・童話・その他 / 短編 | https://caita.ai/series/01KQVYNHDDEFP73YRY02FK961N | | | |
 | 編集者キウイの甘い新生活 | 百合 / 短編 | https://caita.ai/series/01KNX1N7PWENB6PVXN9A2VRND0 | | | |
 
-### ③ その他の小説候補（28件）
+### ③ その他の小説候補（27件）
 
 | 作品名 | ジャンル / 状態 | Caita | 小説家になろう | カクヨム | 原石航路 |
 |---|---|---|---|---|---|
@@ -44,7 +45,6 @@
 | けものみちの向こう | 恋愛 / 完結 5話 | https://caita.ai/series/01M8M06TMTKBZA13RZ6HTEPJA6 | | | |
 | きゅうりになりたい | ホラー / 連載中 33話 | https://caita.ai/series/01M7C1986BKG6ZS0YNZ04W07YT | | | |
 | ◆百合掌編◆ 週次チャレンジまとめ | 百合 / 連載中 10話 | https://caita.ai/series/01M6B95VP6ESSQQWJ9CJ0EWHVQ | | | |
-| ライラックの瞳に恋をした | 百合 / 完結 27話 | https://caita.ai/series/01M5SRM34C0NP3W71VRWNQ79JX | | | |
 | 私の好きな人は、私のサブアカを愛している | ホラー / 完結 8話 | https://caita.ai/series/01M4TP2ZN5A42SRSCM7W26MWTK | | | |
 | 推しの魔法少女が怪異になりました | 百合 / 完結 7話 | https://caita.ai/series/01M3BK4DV4YC8T6GPYNXZA0R6N | | | |
 | ミミのあさごはん | 詩・童話・その他 / 短編 | https://caita.ai/series/01M33NG26MXNJTHED6BVRDN5ZV | | | |
