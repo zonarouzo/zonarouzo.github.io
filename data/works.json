@@ -65,6 +65,48 @@
       ]
     },
     {
+      "id": "tanabata-rainen",
+      "title": "来年の七夕祭りも、貴女と",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01KWKK07GR3Z0WVNGCN5J5F6ZR.png",
+      "tagline": "三年間の『彼氏役』は、今年で終わり。来年からは――。",
+      "tags": [
+        "百合",
+        "現代",
+        "ハッピーエンド",
+        "甘々",
+        "片想い",
+        "告白",
+        "短編"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01KWKFBZ289RMESHBYXPDXJM2T"
+          }
+        ],
+        "narou": [
+          {
+            "url": "https://ncode.syosetu.com/n1093ml/"
+          }
+        ],
+        "kakuyomu": [
+          {
+            "url": "https://kakuyomu.jp/works/2912051603526227148"
+          }
+        ]
+      },
+      "awards": [
+        {
+          "contest": "夏の季節賞",
+          "prize": "奨励賞",
+          "organizer": "Caita",
+          "year": 2026,
+          "url": "https://caita.ai/award/2026-summer-june/result"
+        }
+      ]
+    },
+    {
       "id": "lilac-no-hitomi",
       "title": "ライラックの瞳に恋をした",
       "series": "mermaid",

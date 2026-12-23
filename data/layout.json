@@ -83,6 +83,7 @@
     }
   ],
   "otherNovelOrder": [
+    "tanabata-rainen",
     "futago-hanabatake",
     "muma-no-jinmonkan",
     "mugen-wa-koi",
@@ -102,6 +103,7 @@
       "id": "yuri",
       "title": "百合",
       "works": [
+        "tanabata-rainen",
         "mugen-wa-koi",
         "seifuku-no-futari",
         "koisuru-majo",
@@ -131,6 +133,7 @@
       "id": "sweet",
       "title": "甘々",
       "works": [
+        "tanabata-rainen",
         "mugen-wa-koi",
         "seifuku-no-futari",
         "koisuru-majo",

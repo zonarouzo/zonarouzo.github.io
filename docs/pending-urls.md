@@ -10,13 +10,12 @@
 
 ---
 
-## 登録候補一覧（全40件・2026-12-23 Caita プロフィール確認時点）
+## 登録候補一覧（全39件・2026-12-23 Caita プロフィール確認時点）
 
-### ① なろう・カクヨム・原石航路 URL 控えがある候補（6件）
+### ① なろう・カクヨム・原石航路 URL 控えがある候補（5件）
 
 | 作品名 | ジャンル / 状態 | Caita | 小説家になろう | カクヨム | 原石航路 |
 |---|---|---|---|---|---|
-| 来年の七夕祭りも、貴女と | 百合 / 短編 | https://caita.ai/series/01KWKFBZ289RMESHBYXPDXJM2T | https://ncode.syosetu.com/n1093ml/ | https://kakuyomu.jp/works/2912051603526227148 | |
 | あなたと私はシマエナガ | 百合 / 短編 | https://caita.ai/series/01KPX1A24VNA2EAF5GNTQBF08N | https://ncode.syosetu.com/n6749mc/ | https://kakuyomu.jp/works/2912051598481545973 | |
 | いずれ最強の結界魔法使いとなる娘の初恋の記憶 | 百合 / 短編 | https://caita.ai/series/01KPE6GJFQ5K3QEK7BAGSWQ8N1 | https://ncode.syosetu.com/n9328mb/ | https://kakuyomu.jp/works/2912051598022633808 | |
 | メイド二人の甘い仕事事情 | 百合 / 短編 | https://caita.ai/series/01KN06HXVQ45NJ8VDX7NH8PSM5 | https://ncode.syosetu.com/n0319lj/ | https://kakuyomu.jp/works/822139841894662594 | |
