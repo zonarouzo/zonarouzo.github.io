@@ -252,6 +252,24 @@ export const medalIcon = (className) => MEDAL_SVG.replace('class="award__icon"',
 /** 星のアイコン（受賞以外の実績。Lucide「star」ISC License をもとにしたインラインSVG） */
 const STAR_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 2.8l2.75 5.57 6.15.9-4.45 4.33 1.05 6.12L12 16.83l-5.5 2.89 1.05-6.12L3.1 9.27l6.15-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
+/** トロフィーのアイコン（銀賞・金賞。Lucide「trophy」ISC License をもとにしたインラインSVG） */
+const TROPHY_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></g></svg>';
+/** 王冠のアイコン（優秀賞。Lucide「crown」ISC License をもとにしたインラインSVG） */
+const CROWN_SVG = '<svg class="award__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></g></svg>';
+
+/**
+ * 受賞ランクの共通定義（賞名 prize → アイコンとランク）。色は style.css の .award--rank-* と --color-award-rank-* で管理する。
+ * Caita のランク：奨励賞 ＜ 銀賞 ＜ 金賞 ＜ 優秀賞。ここにない賞名（他の文学賞など）は共通のメダル・落ち着いた色（--color-award-default）。
+ * 作品ごとの指定は不要（作品データの prize から自動で決まる）。受賞以外の実績（kind: achievement）は星のアイコン・共通色。
+ */
+export const AWARD_RANKS = {
+  '奨励賞': { rank: 'encouragement', icon: MEDAL_SVG },
+  '銀賞': { rank: 'silver', icon: TROPHY_SVG },
+  '金賞': { rank: 'gold', icon: TROPHY_SVG },
+  '優秀賞': { rank: 'excellence', icon: CROWN_SVG },
+};
+const awardStyle = (a) => (a.kind === 'award' ? AWARD_RANKS[a.prize] ?? { rank: '', icon: MEDAL_SVG } : { rank: '', icon: STAR_SVG });
+
 /** 受賞歴の補足：主催・開催年（あれば「（Caita・2026年）」の形で名称の後ろに付ける。どちらもなければ空） */
 const awardNote = (a) => {
   const parts = [a.organizer, a.year ? `${a.year}年` : ''].filter(Boolean);
@@ -272,7 +290,8 @@ export function awardList(ctx, work, { variant = 'card', className = '' } = {}) 
   const cls = ['awards', `awards--${variant}`, className].filter(Boolean).join(' ');
   const label = list.every((a) => a.kind === 'award') ? '受賞歴' : '受賞歴・実績';
   return `<ul class="${cls}" aria-label="${label}">${list.map((a) => {
-    const icon = a.kind === 'award' ? MEDAL_SVG : STAR_SVG;
+    const { rank, icon } = awardStyle(a);
+    const cls = `award award--${a.kind}${rank ? ` award--rank-${rank}` : ''}`;
     // 短縮名称を使う場合だけ、マウスを重ねたときに正式名称を表示する
     const tip = a.shortName ? ` title="${esc(awardFullName(a))}"` : '';
     // 表示：コンテスト名（短縮名称があればそれ。通常の太さ）＋賞名（太字）＋（主催・開催年）（小さく控えめ）＋外部リンクアイコン
@@ -280,8 +299,8 @@ export function awardList(ctx, work, { variant = 'card', className = '' } = {}) 
     const tail = a.url ? extIcon('award__ext') : '';
     const text = `<span class="award__contest">${esc(a.shortName || a.contest)}</span> <strong class="award__prize">${note ? esc(a.prize) : withTail(a.prize, tail)}</strong>${when(note, () => `<span class="award__note">${withTail(note, tail)}</span>`)}`;
     return a.url
-      ? `<li><a class="award award--${a.kind}" href="${esc(a.url)}" ${EXT_ATTRS}${tip}>${icon}<span class="award__text">${text}</span><span class="visually-hidden">（受賞発表ページ・外部サイトが新しいタブで開きます）</span></a></li>`
-      : `<li><span class="award award--${a.kind}"${tip}>${icon}<span class="award__text">${text}</span></span></li>`;
+      ? `<li><a class="${cls}" href="${esc(a.url)}" ${EXT_ATTRS}${tip}>${icon}<span class="award__text">${text}</span><span class="visually-hidden">（受賞発表ページ・外部サイトが新しいタブで開きます）</span></a></li>`
+      : `<li><span class="${cls}"${tip}>${icon}<span class="award__text">${text}</span></span></li>`;
   }).join('')}</ul>`;
 }
 

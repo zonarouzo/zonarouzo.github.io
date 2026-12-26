@@ -37,9 +37,15 @@
   --tag-format-bg: #e3edf9;       --tag-format-text: #315f96;       /* 作品の形式・状態：水色 */
   /* 受賞歴（作品カード・本編ページ・トップのメイン連載・検索の「受賞作品」で共通）：落ち着いた金色の文字とアイコン。背景は塗らない */
   --color-award-text: #896b30;
-  --color-award-text-strong: #6f5524; /* ホバー時 */
   --color-award-icon: #a48642;
-  --color-award-note: #7f6f52;        /* 主催・開催年（くすんだ金色。白・淡い水色の背景でもコントラスト 4.5 以上） */
+  --color-award-note: #716b63;        /* 主催・開催年（全ランク共通の落ち着いた灰色。白・淡い水色の背景でもコントラスト 4.5 以上） */
+  /* 受賞ランクの色（共通定義。賞名→ランクの対応は components.mjs の AWARD_RANKS）。アイコンと受賞名の文字に使う。
+     奨励賞＝赤みのブラウン／銀賞＝青みのシルバーグレー／金賞＝黄みのゴールド／優秀賞＝金賞と同じ色（王冠で区別）。明暗だけでなく色相で区別する */
+  --color-award-rank-encouragement: #926647;
+  --color-award-rank-silver: #7b899a;
+  --color-award-rank-gold: #a67c16;
+  --color-award-rank-excellence: #a67c16;
+  --color-award-default: #6e6253;     /* 未定義のランク（他の文学賞など）・受賞以外の実績 */        /* 主催・開催年（くすんだ金色。白・淡い水色の背景でもコントラスト 4.5 以上） */
   --tag-other-bg: #eceef2;        --tag-other-text: #4c5160;        /* 未分類：控えめな共通色 */
 
   /* ヘッダー・フッター（テーマに関係なく共通） */
@@ -363,10 +369,15 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
 .awards > li { display: flex; max-width: 100%; }
 .award {
   display: inline-flex; align-items: flex-start; gap: 0.4em;
-  font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.03em; color: var(--color-award-text); text-decoration: none; overflow-wrap: anywhere;
+  font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.03em; color: var(--award-color, var(--color-award-default)); text-decoration: none; overflow-wrap: anywhere;
 }
 /* メダル：行の高さ（1.5em）の中で上下中央。折り返しても1行目の横に留まる */
-.award__icon { flex: none; width: 1.35em; height: 1.35em; margin-top: 0.075em; color: var(--color-award-icon); }
+.award__icon { flex: none; width: 1.35em; height: 1.35em; margin-top: 0.075em; color: currentColor; }
+/* 受賞ランクごとの色（アイコンと受賞名。主催・開催年は共通の --color-award-note） */
+.award--rank-encouragement { --award-color: var(--color-award-rank-encouragement); }
+.award--rank-silver { --award-color: var(--color-award-rank-silver); }
+.award--rank-gold { --award-color: var(--color-award-rank-gold); }
+.award--rank-excellence { --award-color: var(--color-award-rank-excellence); }
 .award__text { min-width: 0; }
 .award__prize { font-weight: 700; }
 .award__note { font-size: 0.87em; color: var(--color-award-note); }
@@ -374,10 +385,10 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
 .award__note { display: inline-block; max-width: 100%; }
 .award__ext .ext-svg { width: 1.05em; height: 1.05em; }
 a.award { cursor: pointer; }
-a.award:hover { color: var(--color-award-text-strong); }
+a.award:hover { color: var(--award-color, var(--color-award-default)); }
 /* 下線は名称から（主催・開催年）まで同じ位置・太さで連続させる（文字の大きさが違っても途切れて見えないよう、位置と太さを px で固定） */
 a.award:hover :is(.award__text, .award__note) { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a.award:focus-visible { outline: 2px solid var(--color-award-icon); outline-offset: 2px; border-radius: 2px; }
+a.award:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 /* 作品カード：所属（検索結果）の下・タイトルの上。カード全体のリンク（::after）の手前に重ね、受賞発表ページへのリンクだけを押せるようにする */
 .work-card__awards { margin: 0 0 0.8rem; position: relative; z-index: 1; pointer-events: none; }
 .work-card__category + .work-card__awards { margin-top: 0.35rem; }
