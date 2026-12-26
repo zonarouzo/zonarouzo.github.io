@@ -65,6 +65,29 @@
       ]
     },
     {
+      "id": "kyuri-ni-naritai",
+      "title": "きゅうりになりたい",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01M7CDXX1TNYW9D5JC69WWHVK7.png",
+      "tagline": "悲しみも、苦しみもない、完璧な存在。 女神様に魔法をかけてもらったら、誰もが幸せな『きゅうり』になれる楽園。 そんな『きゅうりの国』で暮らす、きゅうりになりたい子たちのお話。",
+      "tags": [
+        "百合",
+        "ホラー",
+        "ファンタジー",
+        "ハッピーエンド？",
+        "Caita独占掲載",
+        "掌編集",
+        "連載中"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M7C1986BKG6ZS0YNZ04W07YT"
+          }
+        ]
+      }
+    },
+    {
       "id": "tanabata-rainen",
       "title": "来年の七夕祭りも、貴女と",
       "category": "other",
@@ -295,6 +318,9 @@
           "year": 2026,
           "url": "https://caita.ai/award/2026-march-monthly/result"
         }
+      ],
+      "spinoffs": [
+        "kyuri-ni-naritai"
       ],
       "specialPage": true,
       "feature": {
