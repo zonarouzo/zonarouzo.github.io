@@ -1,7 +1,7 @@
 // 管理データの簡易検証。errors があればビルドを中止する。
 import fs from 'node:fs';
 import path from 'node:path';
-import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf, AWARD_KINDS, awardsOf, FEATURE_ITEM_TYPES, youtubeId, parseStart } from './data.mjs';
+import { STATIC_DIR, TAG_CATEGORIES, workTagNames, readLinksOf, AWARD_KINDS, awardsOf, FEATURE_ITEM_TYPES, FEATURE_IMAGE_SHAPES, youtubeId, parseStart } from './data.mjs';
 import { LIST_KEYS, LIST_CATEGORY, LIST_LABEL, ORDER_KEY, resolveListing } from '../../static/assets/js/order-core.mjs';
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
@@ -14,8 +14,9 @@ const WORK_FIELDS = new Set([
 ]);
 const FEATURE_ITEM_FIELDS = {
   work: ['type', 'workId'],
-  external: ['type', 'title', 'url', 'description', 'image', 'imageAlt', 'platform', 'siteName'],
+  external: ['type', 'title', 'url', 'description', 'image', 'imageAlt', 'imageShape', 'platform', 'siteName', 'action'],
   youtube: ['type', 'url', 'title', 'description', 'start'],
+  link: ['type', 'title', 'url', 'platform', 'siteName', 'description'],
 };
 const AWARD_FIELDS = new Set(['contest', 'prize', 'kind', 'year', 'organizer', 'url', 'shortName']);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt', 'main']);
@@ -123,11 +124,16 @@ export function validate(data) {
         if (it.type === 'work') {
           if (typeof it.workId !== 'string' || !it.workId) errors.push(`${wi}: workId（作品ID）は必須です`);
           else featureRefs.push({ wi, self: w.id, id: it.workId });
-        } else if (it.type === 'external') {
+        } else if (it.type === 'external' || it.type === 'link') {
           if (typeof it.title !== 'string' || !it.title.trim()) errors.push(`${wi}: title（表示タイトル）は必須です`);
           checkUrl(`${wi} url`, it.url);
-          checkImage(`${wi} image`, it.image);
           if (it.platform != null && !platformIds.has(it.platform)) errors.push(`${wi}: 未定義の投稿サイトID "${it.platform}"`);
+          for (const k of ['description', 'siteName', 'action', 'imageAlt']) if (it[k] != null && typeof it[k] !== 'string') errors.push(`${wi}: ${k} は文字列で指定してください`);
+          if (it.type === 'external') {
+            checkImage(`${wi} image`, it.image);
+            if (it.imageShape != null && !FEATURE_IMAGE_SHAPES.includes(it.imageShape)) errors.push(`${wi}: imageShape は ${FEATURE_IMAGE_SHAPES.join(' / ')} のいずれかです`);
+            if (it.imageShape != null && !it.image) warnings.push(`${wi}: image がないため imageShape は使われません`);
+          }
         } else {
           checkUrl(`${wi} url`, it.url);
           if (typeof it.url === 'string' && !youtubeId(it.url)) errors.push(`${wi}: YouTube の動画URLではないか、動画IDを読み取れません (${it.url})`);

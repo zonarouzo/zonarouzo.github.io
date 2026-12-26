@@ -110,10 +110,13 @@ export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
  * 見出し（title）ごとのまとまりを作者指定の順のまま返す。中身のない見出しは除く（表示しない）。
  * 各コンテンツ（items）は type で区別する：
  * - "work"     … ZOvel に登録済みの作品（workId）。共通の作品カードで表示する（作品情報は複製しない）
- * - "external" … 外部コンテンツ（title・url 必須。description・image・imageAlt・platform・siteName は任意）
+ * - "external" … 外部コンテンツのリンクカード（朗読配信など。title・url 必須。description・image・imageAlt・imageShape・platform・siteName・action は任意）
  * - "youtube"  … YouTube 動画（url 必須。title・description・start（再生開始時間）は任意）
+ * - "link"     … 控えめなテキストリンク（声劇台本版などの別バージョン。title・url 必須。platform・siteName・description は任意）
  */
-export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube'];
+export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube', 'link'];
+/** 外部コンテンツのサムネイルの形（portrait＝表紙 3:4、wide＝配信・動画のサムネイル 16:9） */
+export const FEATURE_IMAGE_SHAPES = ['portrait', 'wide'];
 export function featureSections(work) {
   const sections = Array.isArray(work?.feature?.sections) ? work.feature.sections : [];
   return sections

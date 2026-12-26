@@ -717,19 +717,37 @@ function youtubeItem(ctx, item, sectionTitle) {
 </figure>`;
 }
 
-/** 特集ページの外部コンテンツ（声劇台本版・外部の関連作品など）。画像があればサムネイル、なければテキストだけのリンクカード */
+const platformOf = (ctx, id) => (id ? (ctx.data.site.platforms ?? []).find((x) => x.id === id) : null) ?? null;
+
+/**
+ * 特集ページの外部コンテンツ（朗読配信・外部の関連作品など）のリンクカード。
+ * 画像は登録した時だけサムネイルにする（imageShape：portrait＝表紙 3:4、wide＝配信・動画のサムネイル 16:9）。
+ * 下段はサイトのアイコンと、action（「Caitaで聴く」など。なければサイト名）
+ */
 function externalItem(ctx, item) {
-  const p = item.platform ? (ctx.data.site.platforms ?? []).find((x) => x.id === item.platform) : null;
-  const siteName = item.siteName || p?.name || '';
-  return `  <li><a class="feature-ext${item.image ? ' feature-ext--image' : ''}" href="${esc(item.url)}" ${EXT_ATTRS}>
-    ${when(item.image, () => `<span class="feature-ext__thumb">${img(ctx, { src: item.image, alt: item.imageAlt || '', width: 72, height: 96 })}</span>`)}
+  const p = platformOf(ctx, item.platform);
+  const footer = item.action || item.siteName || p?.name || '';
+  const wide = item.imageShape === 'wide';
+  const size = wide ? { width: 160, height: 90 } : { width: 72, height: 96 };
+  return `  <li><a class="feature-ext${item.image ? ` feature-ext--image${wide ? ' feature-ext--wide' : ''}` : ''}" href="${esc(item.url)}" ${EXT_ATTRS}>
+    ${when(item.image, () => `<span class="feature-ext__thumb">${img(ctx, { src: item.image, alt: item.imageAlt || '', ...size })}</span>`)}
     <span class="feature-ext__body">
       <span class="feature-ext__title">${esc(item.title)}</span>
       ${when(item.description, () => `<span class="feature-ext__desc">${esc(item.description)}</span>`)}
-      ${when(siteName, () => `<span class="feature-ext__site">${p ? platformIcon(ctx, p) : ''}${esc(siteName)}</span>`)}
+      ${when(footer, () => `<span class="feature-ext__site">${p ? platformIcon(ctx, p) : ''}${esc(footer)}</span>`)}
     </span>
     <span class="feature-ext__ext">${EXT_SVG}</span>${EXT_NOTE}
   </a></li>`;
+}
+
+/** 特集ページの控えめなテキストリンク（声劇台本版などの別バージョン）。大きなカードにはしない */
+function linkItem(ctx, item) {
+  const p = platformOf(ctx, item.platform);
+  const site = item.siteName || p?.name || '';
+  return `  <li class="feature-link">
+    <a class="feature-link__a" href="${esc(item.url)}" ${EXT_ATTRS}>${p ? platformIcon(ctx, p) : ''}<span class="feature-link__text">${esc(item.title)}${when(site, () => `<span class="feature-link__site">（${esc(site)}）</span>`)}</span>${extIcon()}${EXT_NOTE}</a>
+    ${when(item.description, () => `<p class="feature-link__desc">${esc(item.description)}</p>`)}
+  </li>`;
 }
 
 /**
@@ -748,6 +766,7 @@ export function featureContent(ctx, work, sections) {
     const body = runs.map((r) => {
       if (r.type === 'work') return workList(ctx, r.items.map((it) => ctx.data.workMap.get(it.workId)).filter(Boolean), { headingLevel: 3, showCategory: true });
       if (r.type === 'external') return `<ul class="feature-exts">\n${r.items.map((it) => externalItem(ctx, it)).join('\n')}\n</ul>`;
+      if (r.type === 'link') return `<ul class="feature-links">\n${r.items.map((it) => linkItem(ctx, it)).join('\n')}\n</ul>`;
       return youtubeItem(ctx, r.items[0], sec.title);
     }).filter(Boolean).join('\n');
     if (!body) return '';

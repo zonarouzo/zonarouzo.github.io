@@ -129,20 +129,34 @@ URLが登録されていない投稿サイトは表示されません。Caita未
       ]
     },
     {
+      "title": "朗読配信",
+      "items": [
+        { "type": "external", "title": "〖声活部企画〗夢幻は恋を映す", "url": "https://caita.ai/recitation?id=…", "platform": "caita", "action": "Caitaで聴く" }
+      ]
+    },
+    {
+      "title": "声劇台本版",
+      "items": [
+        { "type": "link", "title": "声劇台本版を読む", "url": "https://caita.ai/series/…", "platform": "caita" }
+      ]
+    },
+    {
       "title": "関連作品",
       "items": [
-        { "type": "work", "workId": "anata-no-kami" },
-        { "type": "external", "title": "〇〇【声劇台本版】", "url": "https://caita.ai/series/…", "platform": "caita" }
+        { "type": "work", "workId": "anata-no-kami" }
       ]
     }
   ]
 }
 ```
 
+コンテンツの例と使う種類：朗読配信（Caita の朗読など）→ `external`、朗読動画 → `youtube`、別バージョンの作品（声劇台本版など。ZOvel では独立した作品にせず元の作品の特集ページに載せる）→ `link`、関連作品・スピンオフ → `work`。
+
 | `type` | 項目 | 説明 |
 |---|---|---|
 | `work` | `workId`（必須） | ZOvel に登録済みの作品（スピンオフ・その他の小説・本編）。共通の作品カードで表示。同じ作品を複数のセクションに入れてもよい |
-| `external` | `title`・`url`（必須）、`description`・`image`・`imageAlt`・`platform`（投稿サイトID。アイコンとサイト名）・`siteName`（任意） | ZOvel に作品登録しない外部コンテンツ（声劇台本版・別サイトの関連作品など）。リンクカードで表示。画像は登録した時だけ（作者の作品ページの画像は外部URLのまま。docs/content-policy.md）。検索・作品一覧には出ない |
+| `external` | `title`・`url`（必須）、`description`・`image`・`imageAlt`・`imageShape`・`platform`（投稿サイトID。アイコンとサイト名）・`siteName`・`action`（任意） | ZOvel に作品登録しない外部コンテンツ（朗読配信・別サイトの関連作品など）。リンクカードで表示。カード下段はサイトのアイコンと `action`（「Caitaで聴く」など。なければサイト名）。画像は登録した時だけ（`imageShape`：`portrait`＝表紙 3:4（省略時）／`wide`＝配信・動画のサムネイル 16:9。外部URLのまま表示。docs/content-policy.md）。検索・作品一覧には出ない |
+| `link` | `title`・`url`（必須）、`platform`・`siteName`・`description`（任意） | 控えめなテキストリンク（声劇台本版などの別バージョン。「声劇台本版を読む」など）。大きなカードにはしない。検索・作品一覧には出ない |
 | `youtube` | `url`（必須）、`title`・`description`・`start`（任意） | YouTube 動画の埋め込み。`url` は `youtube.com/watch?v=` / `youtu.be/` / `youtube.com/live/` / `shorts` / `embed` のどれでもよい（動画IDを自動で取り出す）。`start` は再生開始時間（秒の数値 `65`、または `"1:05"`・`"1:02:03"`）。**作者が指定した時だけ**設定する。`title` がなければ動画の上に題名は出さない |
 
 ### 『人魚と姫』本編の扱い
@@ -318,7 +332,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 - `tags.json` の分類が4カテゴリ以外、`listTags` が文字列の配列でない
 - `mainPlatform` が未定義の投稿サイトID、`specialPage` が `true` / URL 以外、リンクの `main` が true / false 以外
 - 受賞歴（`awards`）：配列でない、`contest`・`prize` がない、`kind` が award / achievement 以外、`year` が西暦の数値でない、URL が不正、同じ受賞歴の重複
-- 特集ページ（`feature`）：見出し（title）がない、`type` が work / external / youtube 以外、存在しない作品ID（works.json に登録された＝公開中の作品だけ指定できる）、外部コンテンツの `title` がない・URL が不正、YouTube の動画IDを読み取れないURL、`start` の書式違反
+- 特集ページ（`feature`）：見出し（title）がない、`type` が work / external / youtube / link 以外、`imageShape` が portrait / wide 以外、存在しない作品ID（works.json に登録された＝公開中の作品だけ指定できる）、外部コンテンツの `title` がない・URL が不正、YouTube の動画IDを読み取れないURL、`start` の書式違反
 - （特集ページの URL は `/works/{作品ID}/` で作品IDが重複しない限り重複しない。作品の関連コンテンツはカードとして表示するだけなので、相互参照しても繰り返し表示にはならない）
 
 警告（ビルドは続行）:

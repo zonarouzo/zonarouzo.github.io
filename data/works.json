@@ -615,7 +615,8 @@
         "現代パロディ",
         "プラネタリウム",
         "掌編集",
-        "完結"
+        "完結",
+        "朗読配信"
       ],
       "links": {
         "caita": [
@@ -732,12 +733,43 @@
         "Caita表紙連携",
         "Caita独占掲載",
         "中編",
-        "完結"
+        "完結",
+        "朗読配信"
       ],
       "links": {
         "caita": [
           {
             "url": "https://caita.ai/series/01KZ8MA2573BV0639EDMSJ5HJ4"
+          }
+        ]
+      },
+      "specialPage": true,
+      "feature": {
+        "sections": [
+          {
+            "title": "朗読配信",
+            "items": [
+              {
+                "type": "external",
+                "title": "〖声活部企画〗夢幻は恋を映す",
+                "url": "https://caita.ai/recitation?id=01M9WMKNDT1Y8CX0YH66KJKCM8&stamp=20261223014003",
+                "image": "https://storage.caita.ai/compressed-upload/172854d253a8c89141b677c378cdf49b.jpg",
+                "imageShape": "wide",
+                "platform": "caita",
+                "action": "Caitaで聴く"
+              }
+            ]
+          },
+          {
+            "title": "声劇台本版",
+            "items": [
+              {
+                "type": "link",
+                "title": "声劇台本版を読む",
+                "url": "https://caita.ai/series/01M30KYJ0VAW9MX5350NK3G9TR",
+                "platform": "caita"
+              }
+            ]
           }
         ]
       }
