@@ -40,8 +40,9 @@
   --color-award-icon: #a48642;
   --color-award-note: #716b63;        /* 主催・開催年（全ランク共通の落ち着いた灰色。白・淡い水色の背景でもコントラスト 4.5 以上） */
   /* 受賞ランクの色（共通定義。賞名→ランクの対応は components.mjs の AWARD_RANKS）。アイコンと受賞名の文字に使う。
-     奨励賞＝赤みのブラウン／銀賞＝青みのシルバーグレー／金賞＝黄みのゴールド／優秀賞＝金賞と同じ色（王冠で区別）。明暗だけでなく色相で区別する */
-  --color-award-rank-encouragement: #926647;
+     奨励賞＝落ち着いたグレージュ系のブラウン（アイコンは文字より淡い色）／銀賞＝青みのシルバーグレー／金賞＝黄みのゴールド／優秀賞＝金賞と同じ色（王冠で区別）。明暗だけでなく色相で区別する */
+  --color-award-rank-encouragement: #8f8073;      /* 文字 */
+  --color-award-rank-encouragement-icon: #a89787; /* アイコン */
   --color-award-rank-silver: #7b899a;
   --color-award-rank-gold: #a67c16;
   --color-award-rank-excellence: #a67c16;
@@ -372,9 +373,9 @@ main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160
   font-size: 0.8rem; line-height: 1.5; letter-spacing: 0.03em; color: var(--award-color, var(--color-award-default)); text-decoration: none; overflow-wrap: anywhere;
 }
 /* メダル：行の高さ（1.5em）の中で上下中央。折り返しても1行目の横に留まる */
-.award__icon { flex: none; width: 1.35em; height: 1.35em; margin-top: 0.075em; color: currentColor; }
+.award__icon { flex: none; width: 1.35em; height: 1.35em; margin-top: 0.075em; color: var(--award-icon-color, currentColor); }
 /* 受賞ランクごとの色（アイコンと受賞名。主催・開催年は共通の --color-award-note） */
-.award--rank-encouragement { --award-color: var(--color-award-rank-encouragement); }
+.award--rank-encouragement { --award-color: var(--color-award-rank-encouragement); --award-icon-color: var(--color-award-rank-encouragement-icon); }
 .award--rank-silver { --award-color: var(--color-award-rank-silver); }
 .award--rank-gold { --award-color: var(--color-award-rank-gold); }
 .award--rank-excellence { --award-color: var(--color-award-rank-excellence); }
