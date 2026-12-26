@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf, parentOf, spinoffsOf } from './data.mjs';
 
 /** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
 const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
@@ -321,8 +321,31 @@ function specialLink(ctx, work, className) {
     : `<a class="${className}" href="${esc(sp.href)}" ${EXT_ATTRS}>${BOOK_SVG}<span>特集ページ</span>${extIcon(`${className}-mark`)}${EXT_NOTE}</a>`;
 }
 
-/** 検索結果で表示する作品の分類 */
+/** 検索結果で表示する作品の分類（スピンオフは categoryLabel() の「親作品 › スピンオフ」） */
 export const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚と姫・スピンオフ', other: 'その他の小説' };
+
+/** 所属ラベルの区切り（小さな右向きのシェブロン） */
+const CHEVRON_SVG = '<svg class="crumb__chevron" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** 親作品のページ（『人魚と姫』本編はシリーズページ、それ以外はサイト内の特集ページ。なければ null） */
+function parentHref(parent) {
+  if (parent.category === 'main') return 'mermaid/';
+  return hasInternalPage(parent) ? workPath(parent) : null;
+}
+
+/**
+ * 作品の所属ラベル（作品カード上部・特集ページの作品情報で共通）。
+ * スピンオフ（parentOf() で親作品が分かる作品）はパンくずに近い「親作品 › スピンオフ」。親作品名だけを同じタブで開くサイト内リンクにする
+ * （親作品のページ＝ctx.parentPage と同じなら自己参照になるのでリンクにしない。親作品にページがない場合もテキストのまま）。
+ * それ以外は従来どおり CATEGORY_LABEL。
+ */
+export function categoryLabel(ctx, work) {
+  const parent = parentOf(ctx.data, work);
+  if (!parent) return esc(CATEGORY_LABEL[work.category] ?? '');
+  const href = ctx.parentPage === parent.id ? null : parentHref(parent);
+  const name = href ? `<a class="crumb__link" href="${ctx.url(href)}">${esc(parent.title)}</a>` : `<span class="crumb__parent">${esc(parent.title)}</span>`;
+  return `<span class="crumb">${name}<span class="crumb__sep">${CHEVRON_SVG}<span class="visually-hidden">の</span></span><span class="crumb__rel">スピンオフ</span></span>`;
+}
 
 /**
  * 作品カード（スピンオフ・その他の小説・関連作品・作品検索の結果で共通）。
@@ -363,11 +386,14 @@ export function workCard(ctx, work, { headingLevel = 3, showCategory = false } =
     ...(isMain || hasFeature ? all : subs),
     ...versionsOf(ctx.data, work).filter((v) => v.showOnCard).map((v) => ({ p: v.p, l: { url: v.url, version: v.label } })),
   ];
+  // 所属ラベル：作品の分類を出す場所（検索結果など）に加え、『人魚と姫』以外の作品のスピンオフは常に「親作品 › スピンオフ」を出す（その他の小説一覧など）
+  const parent = parentOf(ctx.data, work);
+  const showLabel = showCategory || (parent && parent.category !== 'main');
   // メイン領域はグリッド配置：PC は表紙の右にタイトル・紹介文・タグ・投稿サイト、スマホはタグと投稿サイトをカード全幅に
   const mainArea = `<div class="work-card__main${target ? '' : ' work-card__main--static'}">
     <div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!target })}</div>
     <div class="work-card__head">
-      ${when(showCategory, () => `<p class="work-card__category">${esc(CATEGORY_LABEL[work.category] ?? '')}</p>`)}
+      ${when(showLabel, () => `<p class="work-card__category">${categoryLabel(ctx, work)}</p>`)}
       ${awardList(ctx, work, { className: 'work-card__awards' })}
       <${h} class="work-card__title">${titleHtml}</${h}>
       ${when(work.tagline, () => `<p class="work-card__tagline">${esc(work.tagline)}</p>`)}
@@ -785,7 +811,7 @@ function versionItem(ctx, work, item) {
 export function featureContent(ctx, work, sections) {
   return sections.map((sec, si) => {
     // 続けて並んだ同じ形のものは1つの一覧にまとめる（作品カード／リンクカード（外部コンテンツ・別バージョン）。動画は1本ずつ全幅）
-    const kind = (t) => (t === 'external' || t === 'version' ? 'cards' : t);
+    const kind = (t) => (t === 'external' || t === 'version' ? 'cards' : t === 'spinoffs' ? 'work' : t);
     const runs = [];
     for (const it of sec.items) {
       const last = runs[runs.length - 1];
@@ -793,7 +819,11 @@ export function featureContent(ctx, work, sections) {
       else runs.push({ type: kind(it.type), items: [it] });
     }
     const body = runs.map((r) => {
-      if (r.type === 'work') return workList(ctx, r.items.map((it) => ctx.data.workMap.get(it.workId)).filter(Boolean), { headingLevel: 3, showCategory: true });
+      // 作品カード：work（作品ID）と spinoffs（この作品の spinoffs に登録したスピンオフをその順で）。同じ作品は1回だけ
+      if (r.type === 'work') {
+        const list = r.items.flatMap((it) => (it.type === 'spinoffs' ? spinoffsOf(ctx.data, work) : [ctx.data.workMap.get(it.workId)])).filter(Boolean);
+        return workList(ctx, list.filter((w, i) => list.indexOf(w) === i), { headingLevel: 3, showCategory: true });
+      }
       if (r.type === 'cards') {
         const cards = r.items.map((it) => (it.type === 'version' ? versionItem(ctx, work, it) : externalItem(ctx, it))).filter(Boolean);
         return cards.length ? `<ul class="link-cards">\n${cards.join('\n')}\n</ul>` : '';

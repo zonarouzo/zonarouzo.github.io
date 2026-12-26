@@ -361,6 +361,17 @@ a.tag:hover { color: var(--tag-other-text); }
 /* シリーズページ内の表紙の代替表示：淡い青 → ラベンダー（トップページでは従来の水色のまま） */
 main.theme-mermaid .cover-placeholder--mermaid { background: linear-gradient(160deg, var(--mm-blue-soft), var(--mm-lavender-soft)); color: var(--mm-heading); }
 
+/* ---------- 所属ラベル（共通部品 categoryLabel()。作品カード上部・特集ページの作品情報）----------
+   スピンオフは「親作品 › スピンオフ」。親作品名だけがサイト内リンク（同じタブ・外部リンクアイコンなし）。
+   文字サイズ・位置は従来の所属ラベルのまま。背景・枠・バッジは付けない */
+.crumb { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0 0.3em; }
+.crumb__link { color: var(--color-link); text-decoration: none; }
+.crumb__link:hover { color: var(--color-link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.crumb__link:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 2px; }
+.crumb__sep { display: inline-flex; color: var(--color-text-muted); opacity: 0.75; }
+.crumb__chevron { width: 1em; height: 1em; }
+.crumb__rel, .crumb__parent { color: var(--color-text-muted); }
+
 /* ---------- 受賞歴（共通部品 awardList()） ----------
    メダルのアイコン＋受賞名（落ち着いた金色の文字。背景・枠・帯・大きなバッジ・グラデーション・光沢は使わない）。
    情報の強弱：コンテスト名＝通常の太さ／賞名＝太字（700）／（主催・開催年）＝少し小さく、くすんだ金色。
@@ -421,6 +432,8 @@ a.award:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; bo
 /* ---------- work list (list format) ---------- */
 /* PC は2列・スマホは1列（幅に応じて自動）。同じ行のカードは高さをそろえる */
 .work-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 1rem; }
+/* 特集ページ（幅の狭い本文 800px）でも作品一覧と同じく PC（936px 以上）2列・それ未満 1列にする。1件でも全幅に広げない */
+@media (min-width: 936px) { .feature .work-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .work-card {
   display: flex; flex-direction: column; min-width: 0;
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
@@ -453,6 +466,9 @@ a.award:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; bo
 .work-card__tags { grid-area: tags; margin-top: 0.65rem; position: relative; z-index: 1; pointer-events: none; }
 .work-card__tags :is(a, button) { pointer-events: auto; }
 .work-card__category { margin: 0 0 0.2rem; font-size: 0.75rem; letter-spacing: 0.05em; color: var(--color-text-muted); }
+/* 所属ラベルの親作品リンク：メイン領域のリンク（::after）より手前に重ねた独立したリンク（リンクを入れ子にしない） */
+.work-card__category:has(.crumb__link) { position: relative; z-index: 1; pointer-events: none; width: fit-content; max-width: 100%; }
+.work-card__category .crumb__link { pointer-events: auto; }
 .work-card__footer { grid-area: foot; align-self: end; padding-top: 0.7rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 .work-card__site { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.15rem 0.4rem; min-width: 0; font-size: 0.85rem; color: var(--color-text-muted); letter-spacing: 0.03em; }
 .work-card__site .platform-icon { width: 18px; height: 18px; }

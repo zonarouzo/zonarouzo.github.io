@@ -10,7 +10,7 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature', 'versions',
+  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature', 'versions', 'spinoffs',
 ]);
 const VERSION_FIELDS = ['label', 'title', 'platform', 'url', 'cover', 'description', 'showOnCard'];
 const FEATURE_ITEM_FIELDS = {
@@ -18,6 +18,7 @@ const FEATURE_ITEM_FIELDS = {
   external: ['type', 'title', 'url', 'description', 'image', 'imageAlt', 'imageShape', 'platform', 'siteName', 'action'],
   youtube: ['type', 'url', 'title', 'description', 'start'],
   version: ['type', 'label'],
+  spinoffs: ['type'],
 };
 const AWARD_FIELDS = new Set(['contest', 'prize', 'kind', 'year', 'organizer', 'url', 'shortName']);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt', 'main']);
@@ -129,6 +130,8 @@ export function validate(data) {
           const labels = (Array.isArray(w.versions) ? w.versions : []).map((v) => v?.label);
           if (typeof it.label !== 'string' || !it.label) errors.push(`${wi}: label（別バージョンの区別名）は必須です`);
           else if (!labels.includes(it.label)) errors.push(`${wi}: 作品の versions に label「${it.label}」の別バージョンがありません`);
+        } else if (it.type === 'spinoffs') {
+          // 作品の spinoffs に登録したスピンオフ（未登録の間は見出しごと表示しない。仮の作品は登録しない）
         } else if (it.type === 'external') {
           if (typeof it.title !== 'string' || !it.title.trim()) errors.push(`${wi}: title（表示タイトル）は必須です`);
           checkUrl(`${wi} url`, it.url);
@@ -169,7 +172,12 @@ export function validate(data) {
     });
   };
 
-  // --- site.json ---
+  /** 特集ページの関連コンテンツに指定の type の項目があるか */
+function featureSectionsHas(w, type) {
+  return (w.feature?.sections ?? []).some((sec) => (sec?.items ?? []).some((it) => it?.type === type));
+}
+
+// --- site.json ---
   if (!site.siteName) errors.push('site.json: siteName は必須です');
   if (!site.authorName) errors.push('site.json: author.name は必須です');
   try { new URL(site.siteUrl); } catch { errors.push(`site.json: siteUrl が不正です`); }
@@ -247,6 +255,28 @@ export function validate(data) {
     else if (r.id === r.self) warnings.push(`${r.wi}: 特集ページの作品自身を関連作品にしています`);
   }
 
+  // スピンオフの関連付け（親作品の spinoffs。関係はここだけで管理し、スピンオフ側には登録しない）
+  const spinoffParent = new Map();
+  works.forEach((w) => {
+    if (w.spinoffs == null) return;
+    const where = `works.json (${w.id}) spinoffs`;
+    if (!Array.isArray(w.spinoffs)) return errors.push(`${where}: 作品IDの配列で指定してください`);
+    if (w.category === 'main') errors.push(`${where}: 『人魚と姫』のスピンオフは category "spinoff" で管理します（spinoffs は使いません）`);
+    const seen = new Set();
+    w.spinoffs.forEach((sid) => {
+      if (seen.has(sid)) return errors.push(`${where}: 作品ID "${sid}" が重複しています`);
+      seen.add(sid);
+      const child = works.find((x) => x.id === sid);
+      if (!child) return errors.push(`${where}: 存在しない作品ID "${sid}"（works.json に登録された作品だけを指定できます）`);
+      if (sid === w.id) return errors.push(`${where}: 自分自身はスピンオフにできません`);
+      if (child.category === 'main' || (child.category === 'spinoff' && child.series)) errors.push(`${where}: "${sid}" は『人魚と姫』の作品です（シリーズの所属で自動的に関連付けられます）`);
+      if (spinoffParent.has(sid)) errors.push(`${where}: "${sid}" はすでに "${spinoffParent.get(sid)}" のスピンオフです（親作品は1つだけ）`);
+      else spinoffParent.set(sid, w.id);
+    });
+  });
+  works.forEach((w) => {
+    if (w.spinoffs?.length && w.specialPage === true && !featureSectionsHas(w, 'spinoffs')) warnings.push(`works.json (${w.id}): spinoffs がありますが、特集ページの feature.sections に { "type": "spinoffs" } がないため特集ページには表示されません`);
+  });
   works.forEach((w) => {
     (w.related ?? []).forEach((rid) => {
       if (!ids.has(rid)) errors.push(`works.json (${w.id}) related: 存在しない作品ID "${rid}"`);

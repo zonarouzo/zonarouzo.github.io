@@ -106,6 +106,22 @@ export function specialPageOf(work) {
 export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
 
 /**
+ * スピンオフの親作品。関係は1か所だけで管理し、逆方向は自動で求める（重複登録しない）。
+ * - 『人魚と姫』のスピンオフ（category: spinoff・series）：同じシリーズの本編
+ * - それ以外：親作品の `spinoffs`（作品IDの配列）に入っている作品
+ */
+export function parentOf(data, work) {
+  if (!work) return null;
+  if (work.category === 'spinoff' && work.series) return data.works.find((w) => w.category === 'main' && w.series === work.series) ?? null;
+  return data.works.find((w) => w.id !== work.id && Array.isArray(w.spinoffs) && w.spinoffs.includes(work.id)) ?? null;
+}
+
+/** 親作品の `spinoffs` に登録したスピンオフ作品（配列の順＝特集ページでの掲載順。公開中の作品だけ） */
+export function spinoffsOf(data, work) {
+  return (Array.isArray(work?.spinoffs) ? work.spinoffs : []).map((id) => data.workMap.get(id)).filter((w) => w && w.id !== work.id);
+}
+
+/**
  * 特集ページの関連コンテンツ（works.json の作品の feature.sections）。
  * 見出し（title）ごとのまとまりを作者指定の順のまま返す。中身のない見出しは除く（表示しない）。
  * 各コンテンツ（items）は type で区別する：
@@ -114,7 +130,7 @@ export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
  * - "youtube"  … YouTube 動画（url 必須。title・description・start（再生開始時間）は任意）
  * - "version"  … 作品の別バージョン（声劇台本版など）。作品の versions のうち label が一致するものをリンクカードで表示
  */
-export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube', 'version'];
+export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube', 'version', 'spinoffs'];
 
 /**
  * 作品の別バージョン（works.json の作品の versions。声劇台本版など）。

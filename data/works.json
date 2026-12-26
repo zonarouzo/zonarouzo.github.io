@@ -295,7 +295,20 @@
           "year": 2026,
           "url": "https://caita.ai/award/2026-march-monthly/result"
         }
-      ]
+      ],
+      "specialPage": true,
+      "feature": {
+        "sections": [
+          {
+            "title": "スピンオフ",
+            "items": [
+              {
+                "type": "spinoffs"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "koisuru-majo",

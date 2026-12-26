@@ -36,6 +36,7 @@ works.json 内の並び順は表示に影響しません（管理しやすい順
 | `specialPage` | | `true` / URL | 任意。作品の特集ページ。`true`＝サイト内に特集ページ `/works/{id}/` を生成（作品カードのメイン領域が「特集ページへ ›」になる）、`"https://〜"`＝外部の特集ページへリンク。**作者が希望した作品だけ**に設定する。省略・`false` なら特集ページなし（カードのみ） |
 | `feature` | | オブジェクト | 任意。サイト内の特集ページに載せる関連コンテンツ（下記「feature — 特集ページの関連コンテンツ」）。`specialPage: true` のときだけ表示 |
 | `versions` | | 配列 | 任意。別バージョン（声劇台本版など。下記「versions — 別バージョン」）。独立した作品にはしない |
+| `spinoffs` | | 作品ID配列 | 任意。この作品のスピンオフ（独立した作品として登録済みのもの。下記「spinoffs — スピンオフの関連付け」）。配列の順＝特集ページでの掲載順 |
 | `awards` | | 配列 | 任意。受賞歴・実績（下記「awards — 受賞歴」）。未登録なら何も表示しない |
 | `related` | | 作品ID配列 | 関連作品（この順で表示） |
 | `readingGuide` | | 文字列 | 本編の読了推奨箇所（例: 本編第2章読了後推奨） |
@@ -157,8 +158,25 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 |---|---|---|
 | `work` | `workId`（必須） | ZOvel に登録済みの作品（スピンオフ・その他の小説・本編）。共通の作品カードで表示。同じ作品を複数のセクションに入れてもよい |
 | `external` | `title`・`url`（必須）、`description`・`image`・`imageAlt`・`imageShape`・`platform`（投稿サイトID。アイコンとサイト名）・`siteName`・`action`（任意） | ZOvel に作品登録しない外部コンテンツ（朗読配信・別サイトの関連作品など）。通常版の投稿先と同じリンクカード（`.link-card`）で表示。カード下段はサイトのアイコンと `action`（「Caitaで聴く」など。なければサイト名）。画像は登録した時だけ（`imageShape`：`portrait`＝表紙 3:4（省略時）／`wide`＝配信・動画のサムネイル 16:9。外部URLのまま表示。docs/content-policy.md）。検索・作品一覧には出ない |
+| `spinoffs` | （なし） | この作品の `spinoffs`（上記「spinoffs — スピンオフの関連付け」）に登録したスピンオフを、その順で共通の作品カードで表示。未登録なら何も出さない（見出しも出さない） |
 | `version` | `label`（必須） | 作品の `versions`（下記「versions — 別バージョン」）のうち `label` が一致する別バージョンを、通常版の投稿先と同じリンクカードで表示 |
 | `youtube` | `url`（必須）、`title`・`description`・`start`（任意） | YouTube 動画の埋め込み。`url` は `youtube.com/watch?v=` / `youtu.be/` / `youtube.com/live/` / `shorts` / `embed` のどれでもよい（動画IDを自動で取り出す）。`start` は再生開始時間（秒の数値 `65`、または `"1:05"`・`"1:02:03"`）。**作者が指定した時だけ**設定する。`title` がなければ動画の上に題名は出さない |
+
+### spinoffs — スピンオフの関連付け
+
+独立した作品（`works.json` に登録済み）を、別の作品（親作品）のスピンオフとして関連付けます。**関係は親作品の `spinoffs` だけで管理**し、スピンオフ側には何も書きません（親作品は自動で求めます。重複登録しない）。
+
+```json
+{ "id": "kyuri-no-kuni", "spinoffs": ["（スピンオフの作品ID）", "（スピンオフの作品ID）"], "specialPage": true,
+  "feature": { "sections": [ { "title": "スピンオフ", "items": [ { "type": "spinoffs" } ] } ] } }
+```
+
+- 1つの親作品に複数のスピンオフを登録できる。配列の順＝親作品の特集ページでの掲載順（作者が指定。新しいスピンオフの位置に指定がなければ先頭）。1つの作品の親作品は1つだけ。
+- スピンオフは**独立した作品**（別バージョン `versions` とは別物）：独自のタイトル・表紙・紹介文・タグ・受賞歴・投稿先を持ち、作品数・一覧・検索・掲載順（`layout.json`）・グループの対象になる。分類（`category`）は通常どおり（その他の小説なら `other`）。必要ならスピンオフ自体にも特集ページを作れる。
+- 親作品の特集ページ：`feature.sections` に `{ "type": "spinoffs" }` を入れた見出しの位置に、共通の作品カードで表示する。スピンオフが1件もない間は見出しごと表示しない（仮のカード・「準備中」は出さない）。
+- 作品カード上部の所属ラベルが「親作品 › スピンオフ」になり、親作品名から親作品の特集ページへ移動できる（docs/architecture.md の「所属ラベル」）。
+- 『人魚と姫』のスピンオフ（`category: "spinoff"`・`series: "mermaid"`）は、シリーズの所属で本編（親作品）と自動的に関連付けられるため `spinoffs` は使わない。
+- 検証エラー：存在しない作品ID・重複・自分自身・『人魚と姫』の作品・親作品が2つ以上。特集ページに `{ "type": "spinoffs" }` がない場合は警告。
 
 ### versions — 別バージョン（声劇台本版など）
 
@@ -365,7 +383,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 - `mainPlatform` が未定義の投稿サイトID、`specialPage` が `true` / URL 以外、リンクの `main` が true / false 以外
 - 受賞歴（`awards`）：配列でない、`contest`・`prize` がない、`kind` が award / achievement 以外、`year` が西暦の数値でない、URL が不正、同じ受賞歴の重複
 - 別バージョン（`versions`）：`label` がない・重複、未定義の投稿サイトID、URL が不正・通常版の `links` と同じ、`showOnCard` が true / false 以外
-- 特集ページ（`feature`）：見出し（title）がない、`type` が work / external / youtube / version 以外、`version` の label が作品の versions にない、`imageShape` が portrait / wide 以外、存在しない作品ID（works.json に登録された＝公開中の作品だけ指定できる）、外部コンテンツの `title` がない・URL が不正、YouTube の動画IDを読み取れないURL、`start` の書式違反
+- 特集ページ（`feature`）：見出し（title）がない、`type` が work / external / youtube / version / spinoffs 以外、`version` の label が作品の versions にない、`imageShape` が portrait / wide 以外、存在しない作品ID（works.json に登録された＝公開中の作品だけ指定できる）、外部コンテンツの `title` がない・URL が不正、YouTube の動画IDを読み取れないURL、`start` の書式違反
 - （特集ページの URL は `/works/{作品ID}/` で作品IDが重複しない限り重複しない。作品の関連コンテンツはカードとして表示するだけなので、相互参照しても繰り返し表示にはならない）
 
 警告（ビルドは続行）:

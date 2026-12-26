@@ -3,7 +3,7 @@ import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderR
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupTabs, awardList, medalIcon, extIcon, seriesSubNav, readSection, featureContent, CATEGORY_LABEL, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupTabs, awardList, medalIcon, extIcon, seriesSubNav, readSection, featureContent, categoryLabel, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -66,6 +66,7 @@ ${when(accounts, () => `<section class="home-accounts" aria-labelledby="accounts
 
 export function mermaidMainPage(data) {
   const ctx = makeCtx(data, 'mermaid/');
+  ctx.parentPage = data.works.find((w) => w.category === 'main')?.id; // シリーズページ内では親作品（本編）への自己参照リンクを出さない
   const { mermaid } = data;
   const main = data.workMap.get(mermaid.mainWorkId);
   // スピンオフ一覧の作品数（「すべて」の作品数。複数グループに所属していても1作品として数える）
@@ -109,6 +110,7 @@ export function mermaidMainPage(data) {
 
 export function spinoffsPage(data) {
   const ctx = makeCtx(data, 'mermaid/spinoffs/');
+  ctx.parentPage = data.works.find((w) => w.category === 'main')?.id; // シリーズページ内では親作品（本編）への自己参照リンクを出さない
   const { mermaid } = data;
   const body = `${mermaidHero(ctx, { current: 'spinoffs' })}
 <div class="container">
@@ -132,6 +134,7 @@ export function spinoffsPage(data) {
 
 export function timelinePage(data) {
   const ctx = makeCtx(data, 'mermaid/timeline/');
+  ctx.parentPage = data.works.find((w) => w.category === 'main')?.id; // シリーズページ内では親作品（本編）への自己参照リンクを出さない
   const { mermaid } = data;
   const body = `${mermaidHero(ctx, { current: 'timeline' })}
 <div class="container container--narrow">
@@ -236,6 +239,8 @@ export function workPage(data, work) {
   const ctx = makeCtx(data, path);
   const { mermaid } = data;
   const isSeries = work.series === 'mermaid';
+  // 親作品のページ内では所属ラベルの親作品名をリンクにしない（シリーズ作品の特集ページは『人魚と姫』の中、それ以外はこの作品自身）
+  ctx.parentPage = isSeries ? data.works.find((w) => w.category === 'main' && w.series === work.series)?.id : work.id;
   const related = resolveIds(data, work.related).filter((w) => w.id !== work.id);
   // 所属する一覧への戻りリンク（一覧から来た場合は back-link.js がブラウザの「戻る」と同じ動きにし、グループの選択・スクロール位置を保つ）
   const back = work.category === 'spinoff'
@@ -251,7 +256,7 @@ export function workPage(data, work) {
     <header class="feature-head">
       <div class="feature-head__cover">${cover(ctx, work, { lazy: false, width: 200 })}</div>
       <div class="feature-head__info">
-        <p class="feature-head__category">${esc(CATEGORY_LABEL[work.category] ?? '')}</p>
+        <p class="feature-head__category">${categoryLabel(ctx, work)}</p>
         ${awardList(ctx, work, { className: 'feature-head__awards' })}
         <h1 class="feature-head__title">${esc(work.title)}</h1>
         ${when(work.tagline, () => `<p class="feature-head__tagline">${esc(work.tagline)}</p>`)}
