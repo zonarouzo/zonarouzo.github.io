@@ -400,7 +400,11 @@ a.award:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; bo
   .awards a.award::after { content: ""; position: absolute; inset: -0.2rem -0.25rem; }
 }
 /* 『人魚と姫』本編ページ：タグの上に中央寄せ。まとまり全体を中央に置き、各行のメダルと文字の開始位置はそろえる */
-.awards--series { width: fit-content; max-width: 100%; margin: 1.75rem auto 0; }
+.awards--series { width: fit-content; max-width: 100%; margin: 1.75rem auto 0; align-items: center; } /* 各行を中央寄せ（2026-12 作者の指定） */
+.awards--series > li { justify-content: center; text-align: center; }
+/* 折り返したときもアイコンが文字から離れないよう、アイコンを文字と同じ行に流して中央寄せ */
+.awards--series .award { display: inline-block; }
+.awards--series .award__icon { display: inline-block; vertical-align: -0.3em; margin: 0 0.4em 0 0; }
 .awards--series .award { font-size: 0.95rem; }
 .awards--series + .series-tags { margin-top: 1.15rem; }
 /* トップページのメイン連載カード：タイトルロゴの下、キャッチコピーの上（それぞれ独立して見えるよう上下に余白） */
