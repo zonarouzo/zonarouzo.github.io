@@ -65,6 +65,29 @@
       ]
     },
     {
+      "id": "supadari-josou",
+      "title": "スパダリ女装彼氏",
+      "category": "other",
+      "cover": "https://caita-image.com/image/01M35Q8F8PWYP42F9C5GFXDGSC.png",
+      "tagline": "かわいくて、かっこよくて、完璧な、私の彼氏。",
+      "tags": [
+        "恋愛（男女）",
+        "現代",
+        "ハッピーエンド",
+        "甘々",
+        "両想い",
+        "長編",
+        "連載中"
+      ],
+      "links": {
+        "caita": [
+          {
+            "url": "https://caita.ai/series/01M314GME8A1BM726EVGDX7NYY"
+          }
+        ]
+      }
+    },
+    {
       "id": "kyuri-ni-naritai",
       "title": "きゅうりになりたい",
       "category": "other",

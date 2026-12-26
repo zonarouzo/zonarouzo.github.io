@@ -9,7 +9,7 @@
 
 ---
 
-## 登録候補一覧（全38件・2026-12-23 Caita プロフィール確認時点）
+## 登録候補一覧（全37件・2026-12-23 Caita プロフィール確認時点）
 
 ### ① なろう・カクヨム・原石航路 URL 控えがある候補（5件）
 
@@ -34,7 +34,7 @@
 | 【やさしいどうわ】にんぎょとひめ | 詩・童話・その他 / 短編 | https://caita.ai/series/01KQVYNHDDEFP73YRY02FK961N | | | |
 | 編集者キウイの甘い新生活 | 百合 / 短編 | https://caita.ai/series/01KNX1N7PWENB6PVXN9A2VRND0 | | | |
 
-### ③ その他の小説候補（26件）
+### ③ その他の小説候補（25件）
 
 | 作品名 | ジャンル / 状態 | Caita | 小説家になろう | カクヨム | 原石航路 |
 |---|---|---|---|---|---|
@@ -44,7 +44,6 @@
 | 私の好きな人は、私のサブアカを愛している | ホラー / 完結 8話 | https://caita.ai/series/01M4TP2ZN5A42SRSCM7W26MWTK | | | |
 | 推しの魔法少女が怪異になりました | 百合 / 完結 7話 | https://caita.ai/series/01M3BK4DV4YC8T6GPYNXZA0R6N | | | |
 | ミミのあさごはん | 詩・童話・その他 / 短編 | https://caita.ai/series/01M33NG26MXNJTHED6BVRDN5ZV | | | |
-| スパダリ女装彼氏 | 恋愛 / 連載中 14話 | https://caita.ai/series/01M314GME8A1BM726EVGDX7NYY | | | |
 | 天空列車、英雄御一行を乗せて | 異世界ファンタジー / 完結 16話 | https://caita.ai/series/01M2VMEGTWWJ02KF60NHDCAK6Y | | | |
 | ナイス、ブロッコリー！ | 異世界ファンタジー / 完結 5話 | https://caita.ai/series/01M2FZJBTVFGBWT23SKX48RTRX | | | |
 | アリッサムが綻ぶとき | 百合 / 完結 3話 | https://caita.ai/series/01M28D8R9WAYN5CQ6QRVTBGYEJ | | | |

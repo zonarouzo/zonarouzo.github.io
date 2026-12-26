@@ -84,6 +84,7 @@
     }
   ],
   "otherNovelOrder": [
+    "supadari-josou",
     "kyuri-ni-naritai",
     "tanabata-rainen",
     "futago-hanabatake",
@@ -120,6 +121,7 @@
       "id": "romance",
       "title": "恋愛（男女）",
       "works": [
+        "supadari-josou",
         "muma-no-jinmonkan",
         "ori-futago"
       ]
@@ -136,6 +138,7 @@
       "id": "sweet",
       "title": "甘々",
       "works": [
+        "supadari-josou",
         "tanabata-rainen",
         "mugen-wa-koi",
         "seifuku-no-futari",
