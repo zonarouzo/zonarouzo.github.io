@@ -35,6 +35,7 @@ works.json 内の並び順は表示に影響しません（管理しやすい順
 | `mainPlatform` | | 投稿サイトID | 任意。作品カードのメイン領域にする投稿サイト（例: `"narou"`）。省略時は Caita、Caita がなければ `site.json` の `platforms` の順で最初にURLがあるサイト |
 | `specialPage` | | `true` / URL | 任意。作品の特集ページ。`true`＝サイト内に特集ページ `/works/{id}/` を生成（作品カードのメイン領域が「特集ページへ ›」になる）、`"https://〜"`＝外部の特集ページへリンク。**作者が希望した作品だけ**に設定する。省略・`false` なら特集ページなし（カードのみ） |
 | `feature` | | オブジェクト | 任意。サイト内の特集ページに載せる関連コンテンツ（下記「feature — 特集ページの関連コンテンツ」）。`specialPage: true` のときだけ表示 |
+| `versions` | | 配列 | 任意。別バージョン（声劇台本版など。下記「versions — 別バージョン」）。独立した作品にはしない |
 | `awards` | | 配列 | 任意。受賞歴・実績（下記「awards — 受賞歴」）。未登録なら何も表示しない |
 | `related` | | 作品ID配列 | 関連作品（この順で表示） |
 | `readingGuide` | | 文字列 | 本編の読了推奨箇所（例: 本編第2章読了後推奨） |
@@ -137,7 +138,7 @@ URLが登録されていない投稿サイトは表示されません。Caita未
     {
       "title": "声劇台本版",
       "items": [
-        { "type": "link", "title": "声劇台本版を読む", "url": "https://caita.ai/series/…", "platform": "caita" }
+        { "type": "version", "label": "声劇台本版" }
       ]
     },
     {
@@ -150,14 +151,45 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 }
 ```
 
-コンテンツの例と使う種類：朗読配信（Caita の朗読など）→ `external`、朗読動画 → `youtube`、別バージョンの作品（声劇台本版など。ZOvel では独立した作品にせず元の作品の特集ページに載せる）→ `link`、関連作品・スピンオフ → `work`。
+コンテンツの例と使う種類：朗読配信（Caita の朗読など）→ `external`、朗読動画 → `youtube`、別バージョンの作品（声劇台本版など。ZOvel では独立した作品にせず元の作品の特集ページに載せる）→ 作品の `versions` に登録して `version` で参照、関連作品・スピンオフ → `work`。
 
 | `type` | 項目 | 説明 |
 |---|---|---|
 | `work` | `workId`（必須） | ZOvel に登録済みの作品（スピンオフ・その他の小説・本編）。共通の作品カードで表示。同じ作品を複数のセクションに入れてもよい |
-| `external` | `title`・`url`（必須）、`description`・`image`・`imageAlt`・`imageShape`・`platform`（投稿サイトID。アイコンとサイト名）・`siteName`・`action`（任意） | ZOvel に作品登録しない外部コンテンツ（朗読配信・別サイトの関連作品など）。リンクカードで表示。カード下段はサイトのアイコンと `action`（「Caitaで聴く」など。なければサイト名）。画像は登録した時だけ（`imageShape`：`portrait`＝表紙 3:4（省略時）／`wide`＝配信・動画のサムネイル 16:9。外部URLのまま表示。docs/content-policy.md）。検索・作品一覧には出ない |
-| `link` | `title`・`url`（必須）、`platform`・`siteName`・`description`（任意） | 控えめなテキストリンク（声劇台本版などの別バージョン。「声劇台本版を読む」など）。大きなカードにはしない。検索・作品一覧には出ない |
+| `external` | `title`・`url`（必須）、`description`・`image`・`imageAlt`・`imageShape`・`platform`（投稿サイトID。アイコンとサイト名）・`siteName`・`action`（任意） | ZOvel に作品登録しない外部コンテンツ（朗読配信・別サイトの関連作品など）。通常版の投稿先と同じリンクカード（`.link-card`）で表示。カード下段はサイトのアイコンと `action`（「Caitaで聴く」など。なければサイト名）。画像は登録した時だけ（`imageShape`：`portrait`＝表紙 3:4（省略時）／`wide`＝配信・動画のサムネイル 16:9。外部URLのまま表示。docs/content-policy.md）。検索・作品一覧には出ない |
+| `version` | `label`（必須） | 作品の `versions`（下記「versions — 別バージョン」）のうち `label` が一致する別バージョンを、通常版の投稿先と同じリンクカードで表示 |
 | `youtube` | `url`（必須）、`title`・`description`・`start`（任意） | YouTube 動画の埋め込み。`url` は `youtube.com/watch?v=` / `youtu.be/` / `youtube.com/live/` / `shorts` / `embed` のどれでもよい（動画IDを自動で取り出す）。`start` は再生開始時間（秒の数値 `65`、または `"1:05"`・`"1:02:03"`）。**作者が指定した時だけ**設定する。`title` がなければ動画の上に題名は出さない |
+
+### versions — 別バージョン（声劇台本版など）
+
+通常版の作品に、別バージョン（声劇台本版など）を付加コンテンツとして登録します。**ZOvel ではひとつの作品として扱い**、別バージョンを独立した作品として登録しません（一覧・検索・作品数に入らない。新しいタグ・分類も作らない）。複数登録でき、配列の順＝表示順です。
+
+```json
+"versions": [
+  {
+    "label": "声劇台本版",
+    "title": "夢幻は恋を映す（声劇台本版）",
+    "platform": "caita",
+    "url": "https://caita.ai/series/…",
+    "description": "声劇向けに台本形式にしたバージョンです。",
+    "showOnCard": true
+  }
+]
+```
+
+| 項目 | 必須 | 内容 |
+|---|---|---|
+| `label` | ○ | 区別名（例：声劇台本版）。作品内で重複不可。作品カード下部・共有テキストでは「Caita（声劇台本版）」のように投稿サイト名に添える。特集ページから参照するキーにもなる |
+| `title` | | 表示タイトル（特集ページのリンクカード）。省略時は「作品名（label）」 |
+| `platform` | ○ | 投稿サイトID（`site.json` の `platforms`）。アイコンとサイト名 |
+| `url` | ○ | 別バージョンの URL（作者から提供された実在のもの。通常版の `links` と同じURLは不可） |
+| `cover` | | 別バージョン独自の表紙画像（外部URLまたは `images/…`）。**省略時は作品の `cover` をそのまま使う**（同じ表紙なら書かない） |
+| `description` | | 通常版との違いを伝える短い説明文（任意。未登録なら表示しない。あらすじは繰り返さない） |
+| `showOnCard` | | 作品カード下部のリンクに出すか（省略時 `true`。`false` で特集ページ・共有テキストだけ） |
+
+- 作品カード：下部のリンクの、通常版の投稿先の後に「Caita（声劇台本版）」（サイトのアイコン・外部リンクアイコン付き。`showOnCard: false` なら出さない）。
+- 共有テキスト・「URLだけコピー」：通常版の投稿先の後に「■ Caita（声劇台本版）」と URL。
+- 特集ページ：`feature.sections` に `{ "type": "version", "label": "声劇台本版" }` を入れた位置に、通常版の投稿先と同じリンクカード（表紙・タイトル・説明文・サイト名とアイコン・外部リンクアイコン）で表示。
 
 ### 『人魚と姫』本編の扱い
 
@@ -332,7 +364,8 @@ URLが登録されていない投稿サイトは表示されません。Caita未
 - `tags.json` の分類が4カテゴリ以外、`listTags` が文字列の配列でない
 - `mainPlatform` が未定義の投稿サイトID、`specialPage` が `true` / URL 以外、リンクの `main` が true / false 以外
 - 受賞歴（`awards`）：配列でない、`contest`・`prize` がない、`kind` が award / achievement 以外、`year` が西暦の数値でない、URL が不正、同じ受賞歴の重複
-- 特集ページ（`feature`）：見出し（title）がない、`type` が work / external / youtube / link 以外、`imageShape` が portrait / wide 以外、存在しない作品ID（works.json に登録された＝公開中の作品だけ指定できる）、外部コンテンツの `title` がない・URL が不正、YouTube の動画IDを読み取れないURL、`start` の書式違反
+- 別バージョン（`versions`）：`label` がない・重複、未定義の投稿サイトID、URL が不正・通常版の `links` と同じ、`showOnCard` が true / false 以外
+- 特集ページ（`feature`）：見出し（title）がない、`type` が work / external / youtube / version 以外、`version` の label が作品の versions にない、`imageShape` が portrait / wide 以外、存在しない作品ID（works.json に登録された＝公開中の作品だけ指定できる）、外部コンテンツの `title` がない・URL が不正、YouTube の動画IDを読み取れないURL、`start` の書式違反
 - （特集ページの URL は `/works/{作品ID}/` で作品IDが重複しない限り重複しない。作品の関連コンテンツはカードとして表示するだけなので、相互参照しても繰り返し表示にはならない）
 
 警告（ビルドは続行）:

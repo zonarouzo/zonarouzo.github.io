@@ -322,39 +322,14 @@ a.tag:hover { color: var(--tag-other-text); }
 .feature-video__caption p { margin: 0.35rem 0 0; }
 .feature-video__title { font-weight: 600; }
 .feature-video__more { font-size: 0.9rem; }
-.feature-video + .feature-video, .feature-exts + .feature-video, .feature-video + .feature-exts,
-.work-list + .feature-video, .feature-video + .work-list, .work-list + .feature-exts, .feature-exts + .work-list { margin-top: 1.5rem; }
-/* 外部コンテンツ（声劇台本版など）：控えめなリンクカード。画像があるときだけサムネイル */
-.feature-exts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
-.feature-ext {
-  display: flex; align-items: center; gap: 0.9rem; padding: 0.85rem 1rem;
-  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius);
-  color: var(--color-text); text-decoration: none; box-shadow: var(--shadow); transition: box-shadow 0.15s, border-color 0.15s;
-}
-.feature-ext:hover { border-color: var(--color-accent); box-shadow: var(--shadow-hover); color: var(--color-text); }
-.feature-ext__thumb { flex: none; width: 56px; aspect-ratio: 3 / 4; border-radius: var(--radius-small); overflow: hidden; background: var(--color-accent-soft); }
-.feature-ext__thumb img { width: 100%; height: 100%; object-fit: cover; }
-/* 配信・動画のサムネイル（imageShape: "wide"）は 16:9。スマホでは少し小さく */
-.feature-ext--wide .feature-ext__thumb { width: 144px; aspect-ratio: 16 / 9; }
-@media (max-width: 600px) { .feature-ext--wide .feature-ext__thumb { width: 104px; } }
-.feature-ext__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
-.feature-ext__title { font-weight: 700; color: var(--color-work-title); overflow-wrap: anywhere; }
-.feature-ext:hover .feature-ext__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.feature-ext__desc { font-size: 0.85rem; color: var(--color-text-muted); overflow-wrap: anywhere; }
-.feature-ext__site { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--color-text-muted); }
-.feature-ext__site .platform-icon { width: 15px; height: 15px; }
-.feature-ext__ext { flex: none; display: inline-flex; color: var(--color-text-muted); }
-.feature-ext:hover .feature-ext__ext { color: var(--color-accent-strong); }
-/* 控えめなテキストリンク（type: "link"。声劇台本版などの別バージョン） */
-.feature-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.feature-link__a { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; text-decoration: none; }
-.feature-link__a .platform-icon { width: 16px; height: 16px; flex: none; }
-.feature-link__text { overflow-wrap: anywhere; }
-.feature-link__a:hover .feature-link__text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.feature-link__site { font-weight: 400; font-size: 0.85em; color: var(--color-text-muted); }
-.feature-link__desc { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
-.work-list + .feature-links, .feature-exts + .feature-links, .feature-video + .feature-links,
-.feature-links + .work-list, .feature-links + .feature-exts, .feature-links + .feature-video { margin-top: 1.25rem; }
+.feature-section > * + * { margin-top: 1.5rem; }
+.feature-section > .section-title + * { margin-top: 0; }
+/* 特集ページのリンクカード（小説の投稿先・朗読配信などの外部コンテンツ・別バージョン）は、すべて共通の .link-card と
+   .link-cards（PC 2列・スマホ 1列。1件でも全幅に広げない）。動画の埋め込みだけ全幅 */
+/* 外部コンテンツの横長サムネイル（imageShape: "wide"。配信・動画のサムネイル 16:9） */
+.link-card__thumb--wide { flex-basis: 128px; }
+.link-card__thumb--wide .link-card__placeholder { aspect-ratio: 16 / 9; }
+@media (max-width: 600px) { .link-card__thumb--wide { flex-basis: 112px; } }
 /* 「小説を読む」：リンクカード（Caita など）とその他の投稿サイトのボタン */
 .feature-read .link-cards + .platform-links { margin-top: 1rem; }
 

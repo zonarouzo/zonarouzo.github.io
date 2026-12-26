@@ -743,6 +743,16 @@
           }
         ]
       },
+      "versions": [
+        {
+          "label": "声劇台本版",
+          "title": "夢幻は恋を映す（声劇台本版）",
+          "platform": "caita",
+          "url": "https://caita.ai/series/01M30KYJ0VAW9MX5350NK3G9TR",
+          "description": "声劇向けに台本形式にしたバージョンです。",
+          "showOnCard": true
+        }
+      ],
       "specialPage": true,
       "feature": {
         "sections": [
@@ -764,10 +774,8 @@
             "title": "声劇台本版",
             "items": [
               {
-                "type": "link",
-                "title": "声劇台本版を読む",
-                "url": "https://caita.ai/series/01M30KYJ0VAW9MX5350NK3G9TR",
-                "platform": "caita"
+                "type": "version",
+                "label": "声劇台本版"
               }
             ]
           }

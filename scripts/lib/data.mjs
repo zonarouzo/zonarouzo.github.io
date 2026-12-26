@@ -112,9 +112,22 @@ export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
  * - "work"     … ZOvel に登録済みの作品（workId）。共通の作品カードで表示する（作品情報は複製しない）
  * - "external" … 外部コンテンツのリンクカード（朗読配信など。title・url 必須。description・image・imageAlt・imageShape・platform・siteName・action は任意）
  * - "youtube"  … YouTube 動画（url 必須。title・description・start（再生開始時間）は任意）
- * - "link"     … 控えめなテキストリンク（声劇台本版などの別バージョン。title・url 必須。platform・siteName・description は任意）
+ * - "version"  … 作品の別バージョン（声劇台本版など）。作品の versions のうち label が一致するものをリンクカードで表示
  */
-export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube', 'link'];
+export const FEATURE_ITEM_TYPES = ['work', 'external', 'youtube', 'version'];
+
+/**
+ * 作品の別バージョン（works.json の作品の versions。声劇台本版など）。
+ * ZOvel では独立した作品にせず（一覧・検索・作品数に入れない）、元の作品の付加コンテンツとして扱う。
+ * 返す値：{ label, title, url, p（投稿サイト）, cover（省略時は作品の表紙）, description, showOnCard（省略時 true） }
+ */
+export function versionsOf(data, work) {
+  const list = Array.isArray(work?.versions) ? work.versions : [];
+  return list
+    .map((v) => ({ v, p: (data.site.platforms ?? []).find((x) => x.id === v?.platform) }))
+    .filter(({ v, p }) => v && p && typeof v.url === 'string' && v.url && typeof v.label === 'string' && v.label)
+    .map(({ v, p }) => ({ label: v.label, title: v.title || `${work.title}（${v.label}）`, url: v.url, p, cover: v.cover || work.cover, description: v.description || '', showOnCard: v.showOnCard !== false }));
+}
 /** 外部コンテンツのサムネイルの形（portrait＝表紙 3:4、wide＝配信・動画のサムネイル 16:9） */
 export const FEATURE_IMAGE_SHAPES = ['portrait', 'wide'];
 export function featureSections(work) {

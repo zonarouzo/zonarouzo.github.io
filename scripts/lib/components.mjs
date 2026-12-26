@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf } from './data.mjs';
 
 /** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
 const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
@@ -339,7 +339,11 @@ export function workCard(ctx, work, { headingLevel = 3, showCategory = false } =
   const titleHtml = target
     ? `<a class="work-card__link" href="${esc(target.href)}"${target.internal ? '' : ` ${EXT_ATTRS}`}>${esc(work.title)}<span class="visually-hidden">${esc(target.note)}</span></a>`
     : esc(work.title);
-  const subList = isMain || hasFeature ? all : subs;
+  // 下部のリンク：通常版の投稿先 → 別バージョン（versions の showOnCard。「Caita（声劇台本版）」）の順
+  const subList = [
+    ...(isMain || hasFeature ? all : subs),
+    ...versionsOf(ctx.data, work).filter((v) => v.showOnCard).map((v) => ({ p: v.p, l: { url: v.url, version: v.label } })),
+  ];
   // メイン領域はグリッド配置：PC は表紙の右にタイトル・紹介文・タグ・投稿サイト、スマホはタグと投稿サイトをカード全幅に
   const mainArea = `<div class="work-card__main${target ? '' : ' work-card__main--static'}">
     <div class="work-card__cover">${cover(ctx, work, { width: 96, decorative: !!target })}</div>
@@ -356,10 +360,10 @@ export function workCard(ctx, work, { headingLevel = 3, showCategory = false } =
     ? `<ul class="work-card__subs" aria-label="${isMain || hasFeature ? '投稿サイト' : 'ほかの投稿サイト・話'}">
 ${subList.map(({ p, l }) => {
   const { short, full } = platformLabel(p);
-  const name = full + (l.label ? ` ${l.label}` : '');
+  const name = full + (l.version ? `（${l.version}）` : l.label ? ` ${l.label}` : '');
   return `      <li><a class="work-card__sub" href="${esc(l.url)}" ${EXT_ATTRS}${short !== full ? ` title="${esc(name)}"` : ''}>${platformIcon(ctx, p)}<span class="work-card__sub-text">${short !== full
     ? `<span aria-hidden="true">${esc(short)}</span><span class="visually-hidden">${esc(full)}</span>`
-    : esc(full)}${when(l.label, () => ` <span class="work-card__sub-label">${esc(l.label)}</span>`)}</span>${extIcon('work-card__sub-ext')}${EXT_NOTE}</a></li>`;
+    : esc(full)}${l.version ? `<span class="work-card__sub-label">（${esc(l.version)}）</span>` : when(l.label, () => ` <span class="work-card__sub-label">${esc(l.label)}</span>`)}</span>${extIcon('work-card__sub-ext')}${EXT_NOTE}</a></li>`;
 }).join('\n')}
     </ul>`
     : '';
@@ -620,6 +624,8 @@ export function workShareText(ctx, work) {
     }
     blocks.push(lines.join('\n'));
   }
+  // 別バージョン（声劇台本版など）は通常版の後に「■ Caita（声劇台本版）」として
+  for (const v of versionsOf(ctx.data, work)) blocks.push(`■ ${v.p.name}（${v.label}）\n${v.url}`);
   const sp = specialPageAbs(ctx, work);
   if (sp) blocks.push(`■ ${work.category === 'main' ? '特設ページ' : '特集ページ'}\n${sp}`);
   return blocks.join('\n\n');
@@ -634,6 +640,7 @@ export function workShareLinks(ctx, work) {
   for (const p of ctx.data.site.platforms ?? []) {
     for (const l of (work.links?.[p.id] ?? []).filter((x) => x?.url)) out.push({ site: p.name, note: linkNote(work, l), url: l.url });
   }
+  for (const v of versionsOf(ctx.data, work)) out.push({ site: `${v.p.name}（${v.label}）`, note: '', url: v.url });
   const sp = specialPageAbs(ctx, work);
   if (sp) out.push({ site: work.category === 'main' ? '特設ページ' : '特集ページ', note: '', url: sp });
   return out;
@@ -720,34 +727,35 @@ function youtubeItem(ctx, item, sectionTitle) {
 const platformOf = (ctx, id) => (id ? (ctx.data.site.platforms ?? []).find((x) => x.id === id) : null) ?? null;
 
 /**
- * 特集ページの外部コンテンツ（朗読配信・外部の関連作品など）のリンクカード。
- * 画像は登録した時だけサムネイルにする（imageShape：portrait＝表紙 3:4、wide＝配信・動画のサムネイル 16:9）。
+ * 特集ページの外部コンテンツ（朗読配信・外部の関連作品など）。投稿先と同じリンクカード（.link-card）で表示する。
+ * 画像は登録した時だけ（imageShape：portrait＝表紙と同じ 3:4、wide＝配信・動画のサムネイル 16:9）。画像がなければ文字だけ（空白を作らない）。
  * 下段はサイトのアイコンと、action（「Caitaで聴く」など。なければサイト名）
  */
 function externalItem(ctx, item) {
   const p = platformOf(ctx, item.platform);
   const footer = item.action || item.siteName || p?.name || '';
   const wide = item.imageShape === 'wide';
-  const size = wide ? { width: 160, height: 90 } : { width: 72, height: 96 };
-  return `  <li><a class="feature-ext${item.image ? ` feature-ext--image${wide ? ' feature-ext--wide' : ''}` : ''}" href="${esc(item.url)}" ${EXT_ATTRS}>
-    ${when(item.image, () => `<span class="feature-ext__thumb">${img(ctx, { src: item.image, alt: item.imageAlt || '', ...size })}</span>`)}
-    <span class="feature-ext__body">
-      <span class="feature-ext__title">${esc(item.title)}</span>
-      ${when(item.description, () => `<span class="feature-ext__desc">${esc(item.description)}</span>`)}
-      ${when(footer, () => `<span class="feature-ext__site">${p ? platformIcon(ctx, p) : ''}${esc(footer)}</span>`)}
-    </span>
-    <span class="feature-ext__ext">${EXT_SVG}</span>${EXT_NOTE}
+  const thumb = item.image
+    ? `<div class="link-card__thumb${wide ? ' link-card__thumb--wide' : ''}"><div class="link-card__placeholder">${img(ctx, { src: item.image, alt: item.imageAlt || '', ...(wide ? { width: 128, height: 72 } : { width: 88, height: 117 }) })}</div></div>`
+    : '';
+  return `  <li><a class="link-card" href="${esc(item.url)}" ${EXT_ATTRS}>
+    ${thumb}
+    <div class="link-card__body">
+      <span class="link-card__title">${esc(item.title)}</span>
+      ${when(item.description, () => `<span class="link-card__note">${esc(item.description)}</span>`)}
+      <span class="link-card__footer">
+        <span class="link-card__site">${p ? platformIcon(ctx, p) : ''}${esc(footer)}</span>
+        <span class="link-card__ext">${EXT_SVG}</span>
+      </span>
+    </div>${EXT_NOTE}
   </a></li>`;
 }
 
-/** 特集ページの控えめなテキストリンク（声劇台本版などの別バージョン）。大きなカードにはしない */
-function linkItem(ctx, item) {
-  const p = platformOf(ctx, item.platform);
-  const site = item.siteName || p?.name || '';
-  return `  <li class="feature-link">
-    <a class="feature-link__a" href="${esc(item.url)}" ${EXT_ATTRS}>${p ? platformIcon(ctx, p) : ''}<span class="feature-link__text">${esc(item.title)}${when(site, () => `<span class="feature-link__site">（${esc(site)}）</span>`)}</span>${extIcon()}${EXT_NOTE}</a>
-    ${when(item.description, () => `<p class="feature-link__desc">${esc(item.description)}</p>`)}
-  </li>`;
+/** 特集ページの別バージョン（作品の versions）。通常版の投稿先と同じリンクカード（表紙は省略時は作品の表紙。説明文は任意） */
+function versionItem(ctx, work, item) {
+  const v = versionsOf(ctx.data, work).find((x) => x.label === item.label);
+  if (!v) return '';
+  return linkCard(ctx, work, v.p, { url: v.url, displayTitle: v.title, image: v.cover, note: v.description || undefined });
 }
 
 /**
@@ -757,16 +765,20 @@ function linkItem(ctx, item) {
  */
 export function featureContent(ctx, work, sections) {
   return sections.map((sec, si) => {
+    // 続けて並んだ同じ形のものは1つの一覧にまとめる（作品カード／リンクカード（外部コンテンツ・別バージョン）。動画は1本ずつ全幅）
+    const kind = (t) => (t === 'external' || t === 'version' ? 'cards' : t);
     const runs = [];
     for (const it of sec.items) {
       const last = runs[runs.length - 1];
-      if (last && last.type === it.type && it.type !== 'youtube') last.items.push(it);
-      else runs.push({ type: it.type, items: [it] });
+      if (last && last.type === kind(it.type) && it.type !== 'youtube') last.items.push(it);
+      else runs.push({ type: kind(it.type), items: [it] });
     }
     const body = runs.map((r) => {
       if (r.type === 'work') return workList(ctx, r.items.map((it) => ctx.data.workMap.get(it.workId)).filter(Boolean), { headingLevel: 3, showCategory: true });
-      if (r.type === 'external') return `<ul class="feature-exts">\n${r.items.map((it) => externalItem(ctx, it)).join('\n')}\n</ul>`;
-      if (r.type === 'link') return `<ul class="feature-links">\n${r.items.map((it) => linkItem(ctx, it)).join('\n')}\n</ul>`;
+      if (r.type === 'cards') {
+        const cards = r.items.map((it) => (it.type === 'version' ? versionItem(ctx, work, it) : externalItem(ctx, it))).filter(Boolean);
+        return cards.length ? `<ul class="link-cards">\n${cards.join('\n')}\n</ul>` : '';
+      }
       return youtubeItem(ctx, r.items[0], sec.title);
     }).filter(Boolean).join('\n');
     if (!body) return '';

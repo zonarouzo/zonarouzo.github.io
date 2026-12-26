@@ -10,13 +10,14 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature',
+  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature', 'versions',
 ]);
+const VERSION_FIELDS = ['label', 'title', 'platform', 'url', 'cover', 'description', 'showOnCard'];
 const FEATURE_ITEM_FIELDS = {
   work: ['type', 'workId'],
   external: ['type', 'title', 'url', 'description', 'image', 'imageAlt', 'imageShape', 'platform', 'siteName', 'action'],
   youtube: ['type', 'url', 'title', 'description', 'start'],
-  link: ['type', 'title', 'url', 'platform', 'siteName', 'description'],
+  version: ['type', 'label'],
 };
 const AWARD_FIELDS = new Set(['contest', 'prize', 'kind', 'year', 'organizer', 'url', 'shortName']);
 const LINK_FIELDS = new Set(['url', 'label', 'title', 'displayTitle', 'note', 'image', 'imageAlt', 'main']);
@@ -124,22 +125,47 @@ export function validate(data) {
         if (it.type === 'work') {
           if (typeof it.workId !== 'string' || !it.workId) errors.push(`${wi}: workId（作品ID）は必須です`);
           else featureRefs.push({ wi, self: w.id, id: it.workId });
-        } else if (it.type === 'external' || it.type === 'link') {
+        } else if (it.type === 'version') {
+          const labels = (Array.isArray(w.versions) ? w.versions : []).map((v) => v?.label);
+          if (typeof it.label !== 'string' || !it.label) errors.push(`${wi}: label（別バージョンの区別名）は必須です`);
+          else if (!labels.includes(it.label)) errors.push(`${wi}: 作品の versions に label「${it.label}」の別バージョンがありません`);
+        } else if (it.type === 'external') {
           if (typeof it.title !== 'string' || !it.title.trim()) errors.push(`${wi}: title（表示タイトル）は必須です`);
           checkUrl(`${wi} url`, it.url);
           if (it.platform != null && !platformIds.has(it.platform)) errors.push(`${wi}: 未定義の投稿サイトID "${it.platform}"`);
           for (const k of ['description', 'siteName', 'action', 'imageAlt']) if (it[k] != null && typeof it[k] !== 'string') errors.push(`${wi}: ${k} は文字列で指定してください`);
-          if (it.type === 'external') {
-            checkImage(`${wi} image`, it.image);
-            if (it.imageShape != null && !FEATURE_IMAGE_SHAPES.includes(it.imageShape)) errors.push(`${wi}: imageShape は ${FEATURE_IMAGE_SHAPES.join(' / ')} のいずれかです`);
-            if (it.imageShape != null && !it.image) warnings.push(`${wi}: image がないため imageShape は使われません`);
-          }
+          checkImage(`${wi} image`, it.image);
+          if (it.imageShape != null && !FEATURE_IMAGE_SHAPES.includes(it.imageShape)) errors.push(`${wi}: imageShape は ${FEATURE_IMAGE_SHAPES.join(' / ')} のいずれかです`);
+          if (it.imageShape != null && !it.image) warnings.push(`${wi}: image がないため imageShape は使われません`);
         } else {
           checkUrl(`${wi} url`, it.url);
           if (typeof it.url === 'string' && !youtubeId(it.url)) errors.push(`${wi}: YouTube の動画URLではないか、動画IDを読み取れません (${it.url})`);
           if (it.start != null && parseStart(it.start) == null) errors.push(`${wi}: start（再生開始時間）は秒の数値か "1:23:45" 形式で指定してください`);
         }
       });
+    });
+  };
+
+  // 作品の別バージョン（works.json の versions。声劇台本版など）
+  const checkVersions = (where, w) => {
+    if (w.versions == null) return;
+    if (!Array.isArray(w.versions)) return errors.push(`${where}: versions は配列で指定してください`);
+    const seen = new Set();
+    w.versions.forEach((v, i) => {
+      const wv = `${where} versions[${i}]`;
+      if (!v || typeof v !== 'object') return errors.push(`${wv}: オブジェクトで指定してください`);
+      for (const k of Object.keys(v)) if (!VERSION_FIELDS.includes(k)) warnings.push(`${wv}: 未知の項目 "${k}"`);
+      if (typeof v.label !== 'string' || !v.label.trim()) errors.push(`${wv}: label（区別名。例：声劇台本版）は必須です`);
+      else if (seen.has(v.label)) errors.push(`${wv}: label「${v.label}」が重複しています`);
+      else seen.add(v.label);
+      if (v.title != null && (typeof v.title !== 'string' || !v.title.trim())) errors.push(`${wv}: title は文字列で指定してください`);
+      if (v.description != null && typeof v.description !== 'string') errors.push(`${wv}: description は文字列で指定してください`);
+      if (!platformIds.has(v.platform)) errors.push(`${wv}: platform（投稿サイトID）が未定義です (${v.platform})`);
+      checkUrl(`${wv} url`, v.url);
+      checkImage(`${wv} cover`, v.cover);
+      if (v.showOnCard != null && typeof v.showOnCard !== 'boolean') errors.push(`${wv}: showOnCard は true / false で指定してください`);
+      const dup = Object.values(w.links ?? {}).flat().some((l) => l?.url && l.url === v.url);
+      if (dup) errors.push(`${wv}: 通常版の links と同じURLです（別バージョンは versions だけに登録してください）`);
     });
   };
 
@@ -210,6 +236,7 @@ export function validate(data) {
       warnings.push(`${where}: 投稿サイトのURLが1件も登録されていません（カードはリンクなしで表示されます）`);
     }
     checkAwards(where, w);
+    checkVersions(where, w);
     checkFeature(where, w);
     for (const k of Object.keys(w)) if (!WORK_FIELDS.has(k)) warnings.push(`${where}: 未知の項目 "${k}"（綴りを確認してください）`);
   });
