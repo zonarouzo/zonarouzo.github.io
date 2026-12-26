@@ -383,10 +383,27 @@ ${works.map((w) => workCard(ctx, w, { showCategory: true })).join('\n')}
 
 const SEARCH_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
 
+/**
+ * 掲載順マネージャーの「コピー」タブのタグ一覧。data/tags.json の order（作品へのタグの登録順に合わせたグループと順番）のとおりに並べる。
+ * order にないタグ（登録済み・作品で使用中）は末尾の「その他」。色は配色カテゴリ（category）。
+ */
 function tagListOf(data) {
-  const list = [...data.tagMap].map(([name, category]) => ({ name, category: TAG_CATEGORIES.includes(category) ? category : 'other' }));
-  const known = new Set(list.map((t) => t.name));
-  for (const w of data.works) for (const t of w.tags ?? []) if (!known.has(t)) { known.add(t); list.push({ name: t, category: 'other' }); }
+  const catOf = (name) => {
+    const c = data.tagMap.get(name);
+    return TAG_CATEGORIES.includes(c) ? c : 'other';
+  };
+  const list = [];
+  const known = new Set();
+  for (const g of data.tagOrder ?? []) {
+    for (const name of Array.isArray(g?.tags) ? g.tags : []) {
+      if (typeof name !== 'string' || known.has(name)) continue;
+      known.add(name);
+      list.push({ name, category: catOf(name), group: String(g.label ?? '') });
+    }
+  }
+  const rest = [...data.tagMap.keys()];
+  for (const w of data.works) rest.push(...(w.tags ?? []));
+  for (const name of rest) if (!known.has(name)) { known.add(name); list.push({ name, category: catOf(name), group: 'その他' }); }
   return list;
 }
 

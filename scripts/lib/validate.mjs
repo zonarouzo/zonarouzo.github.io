@@ -301,6 +301,22 @@ function featureSectionsHas(w, type) {
       for (const t of mermaid.homeTags) if (!mainTags.includes(t)) warnings.push(`mermaid.json homeTags の "${t}" が本編のタグにありません`);
     }
   }
+  // タグの並び順（data/tags.json の order。掲載順マネージャーの「コピー」タブ用）
+  {
+    const seen = new Set();
+    for (const [gi, g] of (data.tagOrder ?? []).entries()) {
+      if (!g || typeof g.label !== 'string' || !g.label) errors.push(`tags.json order[${gi}]: label（グループ名）は必須です`);
+      if (!Array.isArray(g?.tags)) { errors.push(`tags.json order[${gi}]: tags はタグ名の配列です`); continue; }
+      for (const t of g.tags) {
+        if (seen.has(t)) errors.push(`tags.json order: "${t}" が複数のグループにあります`);
+        seen.add(t);
+        if (!data.tagMap?.has(t)) warnings.push(`tags.json order: "${t}" は tags（配色分類）に登録されていません`);
+      }
+    }
+    const missing = [...(data.tagMap?.keys() ?? [])].filter((t) => !seen.has(t));
+    if ((data.tagOrder ?? []).length && missing.length) warnings.push(`tags.json order に並び順が未登録のタグ（「コピー」タブでは末尾の「その他」に表示）: ${missing.join('、')}`);
+  }
+
   // タグの配色カテゴリ（data/tags.json）
   for (const [tag, c] of data.tagMap ?? []) {
     if (!TAG_CATEGORIES.includes(c)) errors.push(`tags.json "${tag}": "${c}" は使えません（${TAG_CATEGORIES.join(' / ')} のいずれか）`);

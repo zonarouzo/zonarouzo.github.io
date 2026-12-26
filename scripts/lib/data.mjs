@@ -40,8 +40,10 @@ export function loadData() {
   const platformMap = new Map((site.platforms ?? []).map((p) => [p.id, p]));
 
   const tagMap = new Map(Object.entries(tagDefs.tags ?? {}));
+  // タグの並び順（掲載順マネージャーの「コピー」タブ用。作品へのタグの登録順に合わせたグループと順番）
+  const tagOrder = Array.isArray(tagDefs.order) ? tagDefs.order : [];
 
-  return { site, mermaid, works, layout, workMap, platformMap, tagMap };
+  return { site, mermaid, works, layout, workMap, platformMap, tagMap, tagOrder };
 }
 
 /** タグの配色カテゴリ（data/tags.json の値として使えるもの。作者の指示なく増やさない） */

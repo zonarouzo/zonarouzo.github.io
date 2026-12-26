@@ -427,11 +427,15 @@ function renderCopy() {
   frag.append(h('div', { class: 'oe-panel__head' },
     h('h2', { class: 'oe-panel__title', text: 'タグ・グループのコピー' }),
     h('p', { class: 'oe-panel__note', text: '登録済みのタグ・グループを押して選ぶと、選んだ順に「、」区切りのテキストになります。GitHub Actions の入力欄やチャットでの指示に貼り付けて使えます。グループは公開中の内容です（編集中の下書きは含みません）。' })));
-  const catLabel = { relationship: '恋愛・関係性', genre: 'ジャンル・世界観', tone: '読後感', format: '形式・状態', other: '未分類' };
-  const tagBlocks = Object.keys(catLabel).map((cat) => {
-    const names = pub.tagList.filter((t) => t.category === cat).map((t) => t.name);
-    return names.length ? { heading: catLabel[cat], items: names.map((n) => ({ value: n, label: n, cls: `tag tag--${cat}` })) } : null;
-  }).filter(Boolean);
+  // タグは作品への登録順に合わせたグループ・順番（data/tags.json の order。メインジャンル → サブジャンル → … → 朗読配信）で並べる。色は配色カテゴリ
+  const cats = ['relationship', 'genre', 'tone', 'format'];
+  const tagBlocks = [];
+  for (const t of pub.tagList) {
+    const heading = t.group || 'その他';
+    let block = tagBlocks.find((b) => b.heading === heading);
+    if (!block) tagBlocks.push((block = { heading, items: [] }));
+    block.items.push({ value: t.name, label: t.name, cls: `tag tag--${cats.includes(t.category) ? t.category : 'other'}` });
+  }
   frag.append(pickSection('tags', 'タグ', tagBlocks));
   for (const [key, name] of [['spinoffGroups', 'スピンオフのグループ'], ['otherNovelGroups', 'その他の小説のグループ']]) {
     const groups = (pub.layout[key] ?? []).filter((g) => g && g.title);
