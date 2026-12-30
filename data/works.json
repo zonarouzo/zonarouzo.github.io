@@ -350,6 +350,15 @@
       "feature": {
         "sections": [
           {
+            "title": "PV",
+            "items": [
+              {
+                "type": "youtube",
+                "url": "https://youtu.be/KSCg_TR9OEA"
+              }
+            ]
+          },
+          {
             "title": "スピンオフ",
             "items": [
               {
