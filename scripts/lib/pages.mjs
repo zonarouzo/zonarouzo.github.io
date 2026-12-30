@@ -3,7 +3,7 @@ import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderR
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
   esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
-  groupTabs, awardList, medalIcon, extIcon, seriesSubNav, readSection, featureContent, categoryLabel, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
+  groupTabs, awardList, medalIcon, extIcon, seriesSubNav, readSection, featureContent, pvSection, categoryLabel, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
 const resolveIds = (data, ids) => (ids ?? []).map((id) => data.workMap.get(id)).filter(Boolean);
@@ -83,6 +83,7 @@ export function mermaidMainPage(data) {
     <div class="prose">${paragraphs(main.synopsis)}</div>
   </section>`)}
   ${platformLinks(ctx, main, main?.links)}
+  ${when(main, () => pvSection(ctx, main))}
   <section class="guide-card-section" aria-labelledby="guide-spinoff-title">
     <a class="guide-card" href="${ctx.url('mermaid/spinoffs/')}">
       <span class="guide-card__text">
@@ -273,6 +274,7 @@ export function workPage(data, work) {
       <div class="prose">${paragraphs(work.synopsis)}</div>
     </section>`)}
     ${readSection(ctx, work)}
+    ${pvSection(ctx, work)}
     ${featureContent(ctx, work, sections)}
     ${when(related.length, () => `<section class="feature-section">
       <h2 class="section-title">関連作品</h2>

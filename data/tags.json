@@ -51,6 +51,7 @@
     "作家コラボ": "format",
     "Caita表紙連携": "format",
     "Caita独占掲載": "format",
+    "作品PV": "format",
     "朗読配信": "format"
   },
   "order": [
@@ -146,8 +147,9 @@
       ]
     },
     {
-      "label": "朗読配信",
+      "label": "作品PV・朗読配信",
       "tags": [
+        "作品PV",
         "朗読配信"
       ]
     }

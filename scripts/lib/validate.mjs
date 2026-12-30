@@ -10,7 +10,7 @@ const SERIES = ['mermaid'];
 const WORK_FIELDS = new Set([
   'id', 'title', 'series', 'category', 'cover', 'coverAlt', 'ogImage', 'tagline', 'synopsis',
   'tags', 'length', 'status', 'links', 'related', 'readingGuide', 'readableWithoutMain',
-  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature', 'versions', 'spinoffs',
+  'spoilerWarning', 'description', 'listTags', 'mainPlatform', 'specialPage', 'awards', 'feature', 'versions', 'spinoffs', 'pvs',
 ]);
 const VERSION_FIELDS = ['label', 'title', 'platform', 'url', 'cover', 'description', 'showOnCard'];
 const FEATURE_ITEM_FIELDS = {
@@ -246,6 +246,19 @@ function featureSectionsHas(w, type) {
     checkAwards(where, w);
     checkVersions(where, w);
     checkFeature(where, w);
+    // 作品PV（YouTube 動画の URL、または { url, title, description, start } の配列）
+    if (w.pvs != null) {
+      if (!Array.isArray(w.pvs)) errors.push(`${where} pvs: 配列で指定してください`);
+      else w.pvs.forEach((v, i) => {
+        const pi = `${where} pvs[${i}]`;
+        const it = typeof v === 'string' ? { url: v } : v;
+        if (!it || typeof it !== 'object') return errors.push(`${pi}: URL の文字列か { "url": … } で指定してください`);
+        for (const k of Object.keys(it)) if (!['url', 'title', 'description', 'start'].includes(k)) warnings.push(`${pi}: 未知の項目 "${k}"`);
+        checkUrl(`${pi} url`, it.url);
+        if (typeof it.url === 'string' && !youtubeId(it.url)) errors.push(`${pi}: YouTube の動画URLではないか、動画IDを読み取れません (${it.url})`);
+        if (it.start != null && parseStart(it.start) == null) errors.push(`${pi}: start（再生開始時間）は秒の数値か "1:23:45" 形式で指定してください`);
+      });
+    }
     for (const k of Object.keys(w)) if (!WORK_FIELDS.has(k)) warnings.push(`${where}: 未知の項目 "${k}"（綴りを確認してください）`);
   });
 

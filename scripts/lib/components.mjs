@@ -1,6 +1,6 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf, parentOf, spinoffsOf } from './data.mjs';
+import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf, parentOf, spinoffsOf, pvsOf } from './data.mjs';
 
 /** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
 const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
@@ -767,6 +767,22 @@ function youtubeItem(ctx, item, sectionTitle) {
     <p class="feature-video__more"><a href="${esc(youtubeWatchUrl(item.url, start))}" ${EXT_ATTRS}>YouTubeで見る${extIcon()}${EXT_NOTE}</a></p>
   </figcaption>
 </figure>`;
+}
+
+/** 作品PVの見出し（全作品共通。朗読配信など用途の違う動画は feature.sections の見出しのまま） */
+export const PV_HEADING = '作品PV';
+
+/**
+ * 作品PVのセクション（特集ページ・『人魚と姫』本編ページで共通）。作品の pvs を、特集ページの動画と同じ埋め込み（youtubeItem）で順に並べる。
+ * 投稿先へのリンク（小説を読む）の後に置く。未登録なら見出しごと出力しない。
+ */
+export function pvSection(ctx, work) {
+  const items = pvsOf(work).map((v) => youtubeItem(ctx, v, PV_HEADING)).filter(Boolean);
+  if (!items.length) return '';
+  return `<section class="feature-section pv-section" aria-labelledby="pv-title">
+  <h2 class="section-title" id="pv-title">${PV_HEADING}</h2>
+  ${items.join('\n  ')}
+</section>`;
 }
 
 const platformOf = (ctx, id) => (id ? (ctx.data.site.platforms ?? []).find((x) => x.id === id) : null) ?? null;

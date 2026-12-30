@@ -53,6 +53,16 @@ export const TAG_CATEGORIES = ['relationship', 'genre', 'tone', 'format'];
  * 作品の全タグを表示順で返す：tags（作者指定の順）→ length → status。
  * 同じ名前が重複した場合は最初の1つだけ。
  */
+/**
+ * 作品PV（作品の pvs。YouTube 動画の配列。配列の順＝表示順）。文字列の URL か { url, title, description, start } で登録できる。
+ * 動画IDを読み取れないものは除く。未登録なら空配列（作品PVのセクションごと出さない）
+ */
+export function pvsOf(work) {
+  return (Array.isArray(work?.pvs) ? work.pvs : [])
+    .map((v) => (typeof v === 'string' ? { url: v } : v))
+    .filter((v) => v && typeof v.url === 'string' && youtubeId(v.url));
+}
+
 export function workTagNames(work) {
   const names = [...(work?.tags ?? []), work?.length, work?.status]
     .filter((t) => typeof t === 'string' && t.trim() !== '');
