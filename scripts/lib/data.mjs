@@ -114,7 +114,13 @@ export function specialPageOf(work) {
   return null;
 }
 
-/** サイト内に特集ページを生成する作品か */
+/**
+ * サイト内に作品ページ（works/{id}/）を生成する作品か。『人魚と姫』本編（シリーズページ mermaid/）以外の全作品。
+ * 特集ページ（specialPage: true）のない作品のページは、共有（リンクカード）・検索からの入口。作品カードのリンク先は変えない。
+ */
+export const hasWorkPage = (work) => !!work && !(work.category === 'main' && work.series === 'mermaid');
+
+/** サイト内に特集ページを生成する作品か（作品カードのメイン領域が特集ページへのリンクになる） */
 export const hasInternalPage = (work) => specialPageOf(work)?.internal === true;
 
 /**

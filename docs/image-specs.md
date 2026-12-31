@@ -136,4 +136,4 @@
 |---|---|---|
 | 『人魚と姫』タイトルロゴ | 透過 PNG/WebP、横長。公開用は幅 1200px に縮小（縦横比 2.5 : 1 前提で幅を計算）。表示幅は本編 最大520px、コンパクトは PC 200〜340px（スマートフォンは高さ 52px） | `static/images/mermaid/logo.webp` → `mermaid.json` の `logo` |
 | 作品の表紙 | 3 : 4（表示枠）。Caita 掲載作品は Caita の表紙URLを直接指定可 | `works.json` の `cover` |
-| OGP（任意） | 1200 × 630 の JPEG/PNG | `static/images/ogp/` |
+| OGP（任意） | 1200 × 630 の JPEG/PNG。作品の `ogImage` に指定した作品だけ自動生成の画像の代わりに使う | `static/images/ogp/` |

@@ -125,7 +125,7 @@ static/               そのまま公開されるファイル
   images/covers/      表紙画像
   images/cards/       リンクカード用画像
   images/mermaid/     『人魚と姫』ロゴ・メインビジュアル
-  images/ogp/         OGP画像（default.jpg はロゴ入りの共通画像）
+  images/ogp/         OGP画像（default.jpg はロゴ入りの共通画像。作者が用意した作品のリンクカード画像もここ。自動生成分は _site/images/ogp/works/ に出力）
   images/site/        サイトロゴ（Web用に縮小済み）・アイコン・作者アイコン
   favicon.png / apple-touch-icon.png  ファビコン（正方形ロゴから生成）
 design/logo/          ロゴの原本（公開されない。縮小版を作り直すときに使用）

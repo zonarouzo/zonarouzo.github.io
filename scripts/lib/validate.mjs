@@ -227,7 +227,9 @@ function featureSectionsHas(w, type) {
     if (w.related != null && !Array.isArray(w.related)) errors.push(`${where}: related は作品IDの配列です`);
     if (w.readableWithoutMain != null && typeof w.readableWithoutMain !== 'boolean') errors.push(`${where}: readableWithoutMain は true / false です`);
     checkImage(`${where} cover`, w.cover);
-    checkImage(`${where} ogImage`, w.ogImage);
+    // リンクカード画像は作者が用意して static/ に保存した画像だけ（Caita の表紙など外部の画像は使わない。作者の指定）
+    if (typeof w.ogImage === 'string' && /^([a-z]+:)?\/\//i.test(w.ogImage)) errors.push(`${where} ogImage: リンクカード画像は static/images/ogp/ に保存した画像のパスで指定してください（外部の画像URLは使えません）`);
+    else checkImage(`${where} ogImage`, w.ogImage);
     checkLinks(`${where} links`, w.links);
     // 一覧カードのリンク（メインの投稿サイト・特集ページ）
     if (w.mainPlatform != null) {

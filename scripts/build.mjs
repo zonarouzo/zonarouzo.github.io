@@ -3,10 +3,12 @@
 //   2. static/ を _site/ にコピー
 //   3. 全ページの HTML（OGPタグ込み）と sitemap.xml / robots.txt を生成
 //      （作品検索ページ・掲載順マネージャーとその公開データも生成。管理ツールはサイトマップに含めない）
-//      ※ 作品の個別ページは、作者が指定した作品（works.json の specialPage: true）の特集ページだけを生成する
+//      ※ 作品ページ（works/{id}/）は『人魚と姫』本編以外の全作品に生成する（specialPage: true の作品は特集ページとして作品カードからリンク）
+//   4. 作品のリンクカード画像（OGP画像）を生成（scripts/lib/ogp.mjs。作者が ogImage を指定した作品は除く）
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadData, OUT_DIR, STATIC_DIR, hasInternalPage } from './lib/data.mjs';
+import { loadData, OUT_DIR, STATIC_DIR, hasWorkPage } from './lib/data.mjs';
+import { generateOgpImages } from './lib/ogp.mjs';
 import { validate, report } from './lib/validate.mjs';
 import {
   homePage, mermaidMainPage, spinoffsPage, timelinePage, novelsPage, aboutPage, workPage, notFoundPage, searchPage, orderData, orderEditorPage,
@@ -25,6 +27,14 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.cpSync(STATIC_DIR, OUT_DIR, { recursive: true, filter: (src) => !path.basename(src).startsWith('.') || src === STATIC_DIR });
 fs.writeFileSync(path.join(OUT_DIR, '.nojekyll'), '');
 
+// 作品のリンクカード画像（生成できた作品だけ og:image に使う。失敗時は共通のOGP画像）
+try {
+  data.ogpGenerated = await generateOgpImages(data, OUT_DIR);
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}
+
 const pages = [
   homePage(data),
   mermaidMainPage(data),
@@ -33,7 +43,7 @@ const pages = [
   novelsPage(data),
   aboutPage(data),
   searchPage(data),
-  ...data.works.filter(hasInternalPage).map((w) => workPage(data, w)),
+  ...data.works.filter(hasWorkPage).map((w) => workPage(data, w)),
 ];
 
 for (const p of pages) {

@@ -2,7 +2,7 @@
 import { workPath, workTagNames, searchOrder, TAG_CATEGORIES, orderWorks, orderRevision, listing, isAwarded, featureSections } from './data.mjs';
 import { normalizeOrder } from '../../static/assets/js/order-core.mjs';
 import {
-  esc, paragraphs, when, makeCtx, layout, cover, tagChips, workList, workCard,
+  esc, paragraphs, when, makeCtx, layout, workOgImage, cover, tagChips, workList, workCard,
   groupTabs, awardList, medalIcon, extIcon, seriesSubNav, readSection, featureContent, pvSection, categoryLabel, resized, platformLinks, platformIcon, mermaidHero, shareSection, workShareText, heroCatch, seriesLogo, visualPositionStyle, img, authorIcon, accountLinks,
 } from './components.mjs';
 
@@ -101,7 +101,7 @@ export function mermaidMainPage(data) {
     html: layout(ctx, {
       title: mermaid.title,
       description: mermaid.description || main?.tagline,
-      ogImage: mermaid.ogImage || main?.ogImage,
+      ogImage: mermaid.ogImage || workOgImage(data, main),
       section: 'mermaid',
       mainClass: 'theme-mermaid page-mermaid',
       body,
@@ -230,7 +230,9 @@ export function aboutPage(data) {
 }
 
 /**
- * 作品の特集ページ（works/{id}/。works.json の specialPage: true の作品だけ生成。共通テンプレート）。
+ * 作品ページ（works/{id}/。『人魚と姫』本編以外の全作品に生成。共通テンプレート）。
+ * specialPage: true の作品は「特集ページ」として作品カードからリンクし、関連コンテンツ（feature）を表示する。
+ * それ以外の作品のページは共有（リンクカード）・検索からの入口で、作品カードのリンク先は変えない（投稿サイトへ直接）。
  * 構成：共通ヘッダー →（『人魚と姫』のスピンオフはサブナビ）→ 一覧への戻りリンク → 作品情報（表紙・所属・受賞歴・タイトル・紹介文・タグ）
  *       → あらすじ（あれば）→ 小説を読む → 関連コンテンツ（feature.sections。作者指定の見出し・順）→ シェア → 共通フッター
  * 配色は所属に応じた既存テーマ（シリーズ作品は main.theme-mermaid、その他の小説は ZOvel 共通）。専用のバナー・背景・ロゴは使わない。
@@ -289,7 +291,7 @@ export function workPage(data, work) {
     html: layout(ctx, {
       title: work.title,
       description: work.description || work.tagline,
-      ogImage: work.ogImage || work.cover,
+      ogImage: workOgImage(data, work),
       ogType: 'article',
       section: isSeries ? 'mermaid' : 'novels',
       mainClass: `${isSeries ? 'theme-mermaid ' : ''}page-work page-feature`,

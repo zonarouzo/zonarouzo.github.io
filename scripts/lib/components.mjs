@@ -1,6 +1,7 @@
 // 共通部品（ヘッダー・フッター・作品カード・リンクカードなど）
 // すべてのページはここの部品を組み合わせて生成する。
-import { workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf, parentOf, spinoffsOf, pvsOf } from './data.mjs';
+import { ogpPathOf, OGP_WIDTH, OGP_HEIGHT } from './ogp.mjs';
+import { hasWorkPage, workPath, workListTagNames, TAG_CATEGORIES, readLinksOf, specialPageOf, hasInternalPage, awardsOf, youtubeId, parseStart, versionsOf, parentOf, spinoffsOf, pvsOf } from './data.mjs';
 
 /** 虫眼鏡アイコン（Lucide「search」ISC License をもとにしたインラインSVG） */
 const SEARCH_SVG = '<svg class="search-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></g></svg>';
@@ -146,12 +147,25 @@ ${NAV.map((n) => `        <li><a href="${ctx.url(n.path)}">${esc(n.label)}</a></
 </footer>`;
 }
 
-/** ページ全体のHTML（head の OGP タグは静的に出力する） */
+/**
+ * 作品のリンクカード画像（og:image）：作者が用意した画像（作品の ogImage。static/ に保存したもの）→ ビルドで自動生成した画像（ogp.mjs）。
+ * Caita の表紙など外部の画像は使わない（作者の指定）。どちらもなければ null（共通のOGP画像）。
+ */
+export function workOgImage(data, work) {
+  if (!work) return null;
+  if (work.ogImage) return { path: work.ogImage };
+  if (data.ogpGenerated?.has(work.id)) return { path: ogpPathOf(work), width: OGP_WIDTH, height: OGP_HEIGHT };
+  return null;
+}
+
+/** ページ全体のHTML（head の OGP タグは静的に出力する。ogImage はパス、または workOgImage() の結果） */
 export function layout(ctx, { title, description, ogImage, ogType = 'website', section, mainClass = '', body, noindex = false, baseHref, scripts = [] }) {
   const { site } = ctx.data;
   const fullTitle = title ? `${title} | ${site.siteName}` : site.siteName;
   const desc = description || site.description || '';
-  const image = ctx.abs(ogImage || site.ogImage || '');
+  const og = typeof ogImage === 'string' ? { path: ogImage } : (ogImage || null);
+  const image = ctx.abs(og?.path || site.ogImage || '');
+  const imageSize = og?.width ? `<meta property="og:image:width" content="${og.width}">\n<meta property="og:image:height" content="${og.height}">\n` : '';
   const pageUrl = ctx.abs(ctx.pagePath);
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -167,7 +181,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" 
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(pageUrl)}">
 <meta property="og:image" content="${esc(image)}">
-<meta name="twitter:card" content="summary_large_image">
+${imageSize}<meta name="twitter:card" content="summary_large_image">
 ${site.xAccount ? `<meta name="twitter:site" content="${esc(site.xAccount)}">\n` : ''}<meta name="twitter:title" content="${esc(fullTitle)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(image)}">
@@ -327,10 +341,9 @@ export const CATEGORY_LABEL = { main: '人魚と姫・本編', spinoff: '人魚�
 /** 所属ラベルの区切り（小さな右向きのシェブロン） */
 const CHEVRON_SVG = '<svg class="crumb__chevron" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/** 親作品のページ（『人魚と姫』本編はシリーズページ、それ以外はサイト内の特集ページ。なければ null） */
+/** 親作品のページ（『人魚と姫』本編はシリーズページ、それ以外はサイト内の作品ページ） */
 function parentHref(parent) {
-  if (parent.category === 'main') return 'mermaid/';
-  return hasInternalPage(parent) ? workPath(parent) : null;
+  return workPath(parent);
 }
 
 /**
@@ -639,20 +652,30 @@ function linkNote(work, l) {
   return `${head}${l.label ?? ''}`.trim();
 }
 
-/** 作品の特集ページの絶対URL（本編は『人魚と姫』本編ページ）。なければ null */
-function specialPageAbs(ctx, work) {
-  if (work.category === 'main' && work.series === 'mermaid') return ctx.abs(workPath(work));
+/**
+ * ZOvel 上の作品のページ（共有用。本編は『人魚と姫』本編ページ、それ以外は作品ページ works/{id}/）。
+ * label は「URLだけコピー」での補足（特設ページ／特集ページ／作品ページ）
+ */
+function zovelPageOf(ctx, work) {
+  if (work.category === 'main' && work.series === 'mermaid') return { url: ctx.abs(workPath(work)), label: '特設ページ' };
+  if (!hasWorkPage(work)) return null;
+  return { url: ctx.abs(workPath(work)), label: specialPageOf(work)?.internal ? '特集ページ' : '作品ページ' };
+}
+
+/** 外部の特集ページ（specialPage に URL を指定した作品）。なければ null */
+function externalSpecialPage(work) {
   const sp = specialPageOf(work);
-  if (!sp) return null;
-  return sp.internal ? ctx.abs(sp.href) : sp.href;
+  return sp && !sp.internal ? sp.href : null;
 }
 
 /**
- * 作品の共有テキスト：『タイトル』／受賞歴（あれば。🏅＋正式名称。受賞以外の実績は ◇）／一行紹介文／投稿サイトごとの全URL（site.json の platforms の順、サイト内は登録順）／特設ページ。
+ * 作品の共有テキスト：『タイトル』と ZOvel の作品ページURL（本編は特設ページ）／受賞歴（あれば。🏅＋正式名称。受賞以外の実績は ◇）／一行紹介文／投稿サイトごとの全URL（site.json の platforms の順、サイト内は登録順）／別バージョン。
  * 未登録の項目は行ごと省略する。URLは登録されたものをそのまま使う。
  */
 export function workShareText(ctx, work) {
-  const blocks = [`『${work.title}』`];
+  // 先頭：作品名と ZOvel の作品ページ（X などではこのページのリンクカード（作品名・紹介文・タグ入りの画像）が表示される）
+  const page = zovelPageOf(ctx, work);
+  const blocks = [[`『${work.title}』`, page?.url].filter(Boolean).join('\n')];
   // 受賞歴（作者指定の順にすべて。正式名称で、受賞発表ページの URL は含めない）
   const awards = awardsOf(work);
   if (awards.length) blocks.push(awards.map((a) => `${a.kind === 'award' ? '🏅' : '◇'} ${awardFullName(a)}`).join('\n'));
@@ -671,23 +694,25 @@ export function workShareText(ctx, work) {
   }
   // 別バージョン（声劇台本版など）は通常版の後に「■ Caita（声劇台本版）」として
   for (const v of versionsOf(ctx.data, work)) blocks.push(`■ ${v.p.name}（${v.label}）\n${v.url}`);
-  const sp = specialPageAbs(ctx, work);
-  if (sp) blocks.push(`■ ${work.category === 'main' ? '特設ページ' : '特集ページ'}\n${sp}`);
+  const ext = externalSpecialPage(work);
+  if (ext) blocks.push(`■ 特集ページ\n${ext}`);
   return blocks.join('\n\n');
 }
 
 /**
  * 作品の URL だけをコピーするための一覧（シェアのウィンドウの「URLだけコピー」）。
- * 投稿サイトは site.json の platforms の順、同じサイトの複数URLは登録順（補足は共有テキストと同じ）。最後に特設ページ。
+ * 先頭に ZOvel の作品ページ（特設ページ／特集ページ／作品ページ）、続いて投稿サイト（site.json の platforms の順、同じサイトの複数URLは登録順。補足は共有テキストと同じ）。
  */
 export function workShareLinks(ctx, work) {
   const out = [];
+  const page = zovelPageOf(ctx, work);
+  if (page) out.push({ site: ctx.data.site.siteName, note: page.label, url: page.url });
   for (const p of ctx.data.site.platforms ?? []) {
     for (const l of (work.links?.[p.id] ?? []).filter((x) => x?.url)) out.push({ site: p.name, note: linkNote(work, l), url: l.url });
   }
   for (const v of versionsOf(ctx.data, work)) out.push({ site: `${v.p.name}（${v.label}）`, note: '', url: v.url });
-  const sp = specialPageAbs(ctx, work);
-  if (sp) out.push({ site: work.category === 'main' ? '特設ページ' : '特集ページ', note: '', url: sp });
+  const ext = externalSpecialPage(work);
+  if (ext) out.push({ site: '特集ページ', note: '', url: ext });
   return out;
 }
 

@@ -33,6 +33,8 @@ jobs:
         env:
           # 実際の公開URL（リポジトリ名付きURLの場合も自動で反映される）
           SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # 作品のリンクカード画像（OGP画像）を必ず生成する（ランナーの Google Chrome を使用。生成できなければビルド失敗）
+          OGP_REQUIRED: '1'
       - name: Upload artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
